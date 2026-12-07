@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#cfe7ee">
-<title>MAGNET MATES | 三人称試作版</title>
+<title>MAGNET MATES | 練習モード</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#cfe7ee;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -39,7 +39,18 @@ button{font:inherit;border:0;cursor:pointer}
 #mag.active{background:#e0a03d;box-shadow:0 0 0 5px rgba(255,214,119,.35),0 4px 0 #af7a31,0 5px 15px rgba(35,59,74,.18)}
 #controls small{font-size:9px;margin-top:4px}
 #overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(30,54,67,.33);z-index:8;padding:14px}
-#overlay[hidden]{display:none}
+#overlay[hidden],#hud[hidden]{display:none}
+#overlay.menu-screen{background:linear-gradient(145deg,#eaf5f5d9,#dcecdfd9)}
+#overlay.menu-screen .panel{background:#fffdf6f5;max-width:400px}
+.menu-kicker{font-size:10px;color:#52727c;font-weight:900;letter-spacing:.17em;margin-bottom:10px}
+.menu-icon{display:block;width:64px;height:64px;margin:0 auto 8px}
+.menu-subtitle{font-weight:800;letter-spacing:.07em;color:#58737d;font-size:12px;margin:8px 0 16px}
+.panel .secondary{background:#e7eeea;color:#365562;box-shadow:none;font-size:13px;padding:9px 16px}
+.panel .mode-choice{text-align:left;padding:13px 17px;background:#264b5b;line-height:1.4}
+.mode-choice small{display:block;color:#d2e3e9;font-size:11px;font-weight:600;margin-top:3px}
+.hud-actions{display:flex;gap:5px;position:relative;z-index:4;pointer-events:auto}
+#menu{background:#fffdf4ee;border-radius:15px;padding:10px 12px;font-weight:900;box-shadow:0 4px 14px rgba(30,60,75,.12)}
+@media(max-height:390px){.panel{padding:12px 20px}.menu-icon{width:46px;height:46px;margin-bottom:5px}.menu-subtitle{margin:6px 0 10px}.menu-kicker{margin-bottom:6px}.panel button{margin-top:6px;padding:9px 16px}.panel p{font-size:11px}}
 .panel{width:min(460px,94vw);max-height:94vh;overflow:auto;background:#fffdf4;border:2px solid #fff;border-radius:26px;padding:18px 22px;box-shadow:0 14px 54px rgba(30,54,67,.25);text-align:center}
 .logo{font-size:clamp(28px,6vw,42px);font-weight:1000;line-height:1;letter-spacing:-.04em;color:#274955}
 .logo span:first-child{color:#dd5b60}.logo span:last-child{color:#438bdb}
@@ -49,11 +60,11 @@ button{font:inherit;border:0;cursor:pointer}
 </head>
 <body>
 <div id="app">
-  <div id="hud">
+  <div id="hud" hidden>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small">STAGE 01 / v0.3</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small">練習モード / v0.5</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
-      <button id="reset">↻ リセット</button>
+      <div class="hud-actions"><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
     <div id="pol"><b>S</b><span>自分の極性</span></div>
     <div id="notice"></div>
@@ -69,11 +80,7 @@ button{font:inherit;border:0;cursor:pointer}
   <div id="overlay">
     <div class="panel" id="panel">
       <div class="logo"><span>MAGNET</span> <span>MATES</span></div>
-      <h2>STAGE 01　磁力研究所（TPS版）</h2>
-      <p>今度は三人称視点。<br>左スティックで移動、右側ドラッグでカメラ回転。<br>磁力で箱を動かし、決まった場所でだけ極性変更できる。</p>
-      <button id="start">ひとりで試す</button>
-      <div class="hintkeys">PC：WASD / 矢印移動・ドラッグで視点・M磁力・E極性変更・Spaceジャンプ</div>
-      <div class="sub">PROTOTYPE 0.3　CONTROL FIX</div>
+      <p>読み込み中…</p>
     </div>
   </div>
 </div>
@@ -223,11 +230,32 @@ function signTexture(title, subtitle){
   ctx.fillStyle='#234652'; ctx.fillRect(4,4,504,184);
   ctx.strokeStyle='#ffffff'; ctx.lineWidth=8; ctx.strokeRect(8,8,496,176);
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillStyle='#ffffff'; ctx.font='bold 48px sans-serif'; ctx.fillText(title,256,49);
-  ctx.fillStyle='#ef7777'; ctx.font='bold 72px sans-serif'; ctx.fillText('N',137,129);
-  ctx.fillStyle='#ffffff'; ctx.font='bold 54px sans-serif'; ctx.fillText('⇄',256,129);
-  ctx.fillStyle='#7dbdff'; ctx.font='bold 72px sans-serif'; ctx.fillText('S',375,129);
+  ctx.fillStyle='#ffffff'; ctx.font='bold 48px sans-serif'; ctx.fillText(title,256,96,478);
   const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+// U-shaped magnet: two coloured halves, with rounded metal pole tips.
+function makeFloatingMagnet(){
+  const root=new THREE.Group();
+  const red=new THREE.MeshStandardMaterial({color:RED,roughness:.36,metalness:.15,emissive:RED,emissiveIntensity:.10});
+  const blue=new THREE.MeshStandardMaterial({color:BLUE,roughness:.36,metalness:.15,emissive:BLUE,emissiveIntensity:.10});
+  const tip=new THREE.MeshStandardMaterial({color:0xf0f3f5,roughness:.3,metalness:.4});
+  const r=.46, thickness=.18;
+  for(const [side,mat] of [[-1,red],[1,blue]]){
+    const pts=[new THREE.Vector3(side*r,.58,0),new THREE.Vector3(side*r,0,0)];
+    for(let i=1;i<=12;i++){
+      const a=Math.PI*i/24;
+      pts.push(new THREE.Vector3(side*r*Math.cos(a),-r*Math.sin(a),0));
+    }
+    const path=new THREE.CurvePath();
+    for(let i=1;i<pts.length;i++)path.add(new THREE.LineCurve3(pts[i-1],pts[i]));
+    const arm=new THREE.Mesh(new THREE.TubeGeometry(path,36,thickness,12,false),mat);root.add(arm);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(thickness,thickness,.22,20),tip);
+    cap.position.set(side*r,.64,0);root.add(cap);
+    const end=new THREE.Mesh(new THREE.SphereGeometry(thickness,16,10),tip);
+    end.scale.y=.35;end.position.set(side*r,.75,0);root.add(end);
+  }
+  root.rotation.z=-.12;
+  return root;
 }
 function makeStation(s){
   const g = new THREE.Group();
@@ -240,9 +268,11 @@ function makeStation(s){
     letter.rotation.x=-Math.PI/2; letter.position.set(x,.18,0); g.add(letter);
   }
   const glow = makeRing(0x55e3a3,1.25); glow.position.y=.21; glow.visible=true; g.add(glow);
-  const sign = new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture('極性変更装置'), transparent:true,depthWrite:false}));
-  sign.position.set(0,2.2,0); sign.scale.set(2.7,1.01,1); g.add(sign);
-  g.position.set(s.x,0,s.z); g.userData.glow=glow; g.userData.sign=sign;
+  const float=new THREE.Group();float.position.y=2.55;float.add(makeFloatingMagnet());g.add(float);
+  const sign = new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture('マグネットスポット'), transparent:true,depthWrite:false}));
+  sign.position.set(0,3.80,0); sign.scale.set(2.8,.82,1); g.add(sign);
+  g.position.set(s.x,0,s.z); g.userData.glow=glow; g.userData.sign=sign; g.userData.float=float;
+  s.spin=0;s.flash=0;
   world.add(g); s.mesh=g;
 }
 stations.forEach(makeStation);
@@ -384,12 +414,60 @@ const keys = {};
 let lookPointer = null;
 let stickPointer = null;
 let cameraYaw = 0;
-let cameraPitch = 0.34;
+let cameraPitch = 0.48;
 let timer = 0;
 let last = 0;
 let running = false;
 let cleared = false;
 let noticeTimer = 0;
+let screen='title';
+let floatClock=0;
+function animateSpots(dt){
+  floatClock+=dt;
+  stations.forEach((s,i)=>{
+    const active=running && player.nearStation===s;
+    s.flash=Math.max(0,s.flash-dt);
+    s.spin+=dt*(s.flash>0?8:active?1.75:.85);
+    const f=s.mesh.userData.float;
+    f.rotation.y=s.spin;
+    f.position.y=2.55+.18*Math.sin(floatClock*2+i*.7)+(active?.12:0);
+    s.mesh.userData.glow.material.color.setHex(active?0x44e69b:GOLD);
+    s.mesh.userData.glow.material.opacity=active?1:.75;
+  });
+}
+const menuLogo='<div class="logo"><span>MAGNET</span> <span>MATES</span></div>';
+const menuIcon='<svg class="menu-icon" viewBox="0 0 80 80" aria-hidden="true"><path d="M20 12V43 A20 20 0 0 0 40 63" fill="none" stroke="#dd5b60" stroke-width="19"/><path d="M60 12V43 A20 20 0 0 1 40 63" fill="none" stroke="#438bdb" stroke-width="19"/><path d="M20 10V23M60 10V23" fill="none" stroke="#d5dfe1" stroke-width="19"/></svg>';
+function clearInput(){
+  for(const k in keys) keys[k]=false;
+  move.x=move.y=0;stickPointer=null;lookPointer=null;prevLook=null;
+  $('#knob').style.transform='';
+}
+function showPanel(name, html, menuStyle=true){
+  running=false; screen=name; clearInput();
+  $('#hud').hidden=true;
+  $('#overlay').classList.toggle('menu-screen',menuStyle);
+  $('#panel').innerHTML=html; $('#overlay').hidden=false;
+}
+function showTitle(){
+  resetGame();
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ</div><button id="start">ゲームスタート</button><div class="sub" style="margin-top:10px">Ver. 0.5</div>');
+  $('#start').onclick=showModes;
+}
+function showModes(){
+  showPanel('modes','<div class="menu-kicker">MAGNET MATES</div><h2>モード選択</h2><button class="mode-choice" id="practice">練習モード<small>ひとりで磁力の使い方を練習しよう</small></button><button class="secondary" id="backTitle">戻る</button>');
+  $('#practice').onclick=startPractice;$('#backTitle').onclick=showTitle;
+}
+function resumePractice(){
+  screen='practice';clearInput();running=true;$('#hud').hidden=false;$('#overlay').hidden=true;
+}
+function startPractice(){
+  resetGame();resumePractice();notify('マグスポに乗ってN極にしよう！',3);
+}
+function pausePractice(){
+  if(!running)return;
+  showPanel('pause','<div class="menu-kicker">MAGNET MATES</div><h2>メニュー</h2><button id="resume">練習に戻る</button><button class="secondary" id="restart">最初から</button><button class="secondary" id="quit">タイトルへ戻る</button>');
+  $('#resume').onclick=resumePractice;$('#restart').onclick=startPractice;$('#quit').onclick=showTitle;
+}
 
 function notify(text, seconds=2.2){
   const n = $('#notice');
@@ -419,7 +497,7 @@ function resetBoxPositions(){
 function resetGame(){
   const cp = checkpoints[0];
   player.pos.set(cp.x,0,cp.z); player.vel.set(0,0,0); player.pol = cp.pol; player.ground = true; player.canLaunch = true; player.checkpoint = 0; player.mag = false; player.stage = 0; player.falling = false;
-  cameraYaw = 0; cameraPitch = 0.34; timer = 0; last = 0; running = false; cleared = false;
+  cameraYaw = 0; cameraPitch = 0.48; timer = 0; last = 0; running = false; cleared = false;
   bridge.visible = false; gate.userData.bars.visible = true;
   boxes[0].locked = false; boxes[1].locked = false;
   boxes[0].mesh.visible = true; boxes[1].mesh.visible = true;
@@ -427,7 +505,9 @@ function resetGame(){
   boxes.forEach(b=>{b.mesh.position.copy(b.pos);b.glow.visible=false;});
   player.nearStation=null; player.moveYaw=0; playerMesh.rotation.y=0; playerMesh.position.copy(player.pos); cameraReady=false;
   setPlayerColors(); updateHUD(); $('#mag').classList.remove('active'); $('#mag small').textContent = 'OFF';
-  $('#overlay').hidden = false;
+  magnetRing.visible=false; $('#notice').classList.remove('show');noticeTimer=0;
+  stations.forEach(s=>s.flash=0);
+  for(const p of particles){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();}particles.length=0;
 }
 
 function respawn(){
@@ -443,9 +523,9 @@ function respawn(){
 function updateHUD(){
   const titles = ['① 青い箱を引き寄せる', '② 磁力で谷を飛び越える', '③ 赤い箱を押し出す'];
   const desc = [
-    boxes[0].locked ? '開いた橋を渡って次の島へ' : (player.pol === 1 ? '磁力ONで青い箱を黄色い台へ' : '切替装置でN極に変更'),
-    player.pol === -1 ? '磁力ONで黄色い発射台から反発' : '切替装置でS極に変更',
-    boxes[1].locked ? '開いたゲートをくぐってゴールへ' : (player.pol === 1 ? 'N極同士の反発で赤い箱を押す' : '切替装置でN極に変更')
+    boxes[0].locked ? '開いた橋を渡って次の島へ' : (player.pol === 1 ? '磁力ONで青い箱を黄色い台へ' : 'マグスポでN極に変更'),
+    player.pol === -1 ? '磁力ONで黄色い発射台から反発' : 'マグスポでS極に変更',
+    boxes[1].locked ? '開いたゲートをくぐってゴールへ' : (player.pol === 1 ? 'N極同士の反発で赤い箱を押す' : 'マグスポでN極に変更')
   ];
   $('#objective').textContent = titles[player.stage];
   $('#detail').textContent = desc[player.stage];
@@ -453,14 +533,13 @@ function updateHUD(){
     el.className = i < player.stage ? 'done' : i === player.stage ? 'on' : '';
   });
   $('#switch').classList.toggle('ready', !!player.nearStation);
-  $('#switch small').textContent = player.nearStation ? '変更可能' : '装置の上で';
+  $('#switch small').textContent = player.nearStation ? '変更可能' : 'マグスポで';
 }
 
 function finish(){
-  running = false; cleared = true; player.mag = false;
-  $('#panel').innerHTML = `<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>三人称試作ステージ クリア！</h2><p>クリアタイム　${Math.floor(timer/60)}分 ${String(Math.floor(timer%60)).padStart(2,'0')}秒<br>三人称視点と磁力ギミックの相性チェック完了。</p><button id="again">もう一度遊ぶ</button><div class="sub">次はマルチ化やカメラ補正を入れていける。</div>`;
-  $('#overlay').hidden = false;
-  $('#again').onclick = ()=>{ resetGame(); running = true; $('#overlay').hidden = true; notify('赤青の切替装置に乗ってN極にしよう！',2.8); };
+  cleared=true;player.mag=false;magnetRing.visible=false;
+  showPanel('clear',`<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>練習モード クリア！</h2><p>クリアタイム　${Math.floor(timer/60)}分 ${String(Math.floor(timer%60)).padStart(2,'0')}秒</p><button id="again">もう一度遊ぶ</button><button class="secondary" id="modeReturn">モード選択へ</button>`);
+  $('#again').onclick=startPractice;$('#modeReturn').onclick=showModes;
 }
 
 function toggleMag(){
@@ -472,8 +551,9 @@ function toggleMag(){
 
 function switchPol(){
   if(!running || player.falling) return;
-  if(!player.ground || !stations.some(s=>Math.hypot(player.pos.x-s.x, player.pos.z-s.z)<1.25)){ notify('極性変更は切替装置の上だけ！'); return; }
-  player.pol *= -1;
+  const spot=player.ground && stations.find(s=>Math.hypot(player.pos.x-s.x, player.pos.z-s.z)<1.25);
+  if(!spot){notify('極性変更はマグスポの上だけ！');return;}
+  spot.flash=.65;player.pol *= -1;
   setPlayerColors();
   burst(player.pos.x, 0.8, player.pos.z, colorByPol(player.pol));
   notify(labelByPol(player.pol) + '極に変更！', 1.3);
@@ -642,7 +722,7 @@ let cameraReady=false;
 function updateCamera(dt){
   cameraPitch = clamp(cameraPitch, 0.08, 0.95);
   const focus = player.pos.clone().add(new THREE.Vector3(0,1.35,0));
-  const dist = 6.2;
+  const dist = 9.3;
   const offset = new THREE.Vector3(
     -Math.sin(cameraYaw) * Math.cos(cameraPitch) * dist,
     Math.sin(cameraPitch) * dist + 0.4,
@@ -658,6 +738,7 @@ function animate(t){
   const dt = last ? Math.min(0.04, (t-last)/1000) : 0;
   last = t;
   if(running) step(dt); else updateCamera(dt || 0.016), hideNoticeIfNeeded();
+  animateSpots(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
 }
@@ -670,8 +751,8 @@ function resize(){
 }
 addEventListener('resize', resize);
 
-$('#start').onclick = ()=>{ running = true; $('#overlay').hidden = true; notify('赤青の切替装置に乗ってN極にしよう！',2.8); };
-$('#reset').onclick = ()=>{ resetGame(); running = true; $('#overlay').hidden = true; notify('最初からやり直し',1.4); };
+$('#reset').onclick = startPractice;
+$('#menu').onclick = pausePractice;
 $('#mag').onclick = toggleMag;
 $('#switch').onclick = switchPol;
 $('#jump').onclick = jump;
@@ -716,13 +797,14 @@ addEventListener('keydown', e=>{
   if(e.code === 'KeyM') toggleMag();
   if(e.code === 'KeyE') switchPol();
   if(e.code === 'Space') jump();
-  if(e.code === 'KeyR'){ resetGame(); running = true; $('#overlay').hidden = true; }
+  if(e.code === 'KeyR' && running)startPractice();
+  if(e.code === 'Escape'){if(screen==='practice')pausePractice();else if(screen==='pause')resumePractice();}
 });
 addEventListener('keyup', e=>{ keys[e.code] = false; });
 addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; move.x = move.y = 0; knob.style.transform=''; stickPointer = null; lookPointer = null; prevLook = null; });
 document.addEventListener('contextmenu', e=>e.preventDefault());
 
-resetGame();
+showTitle();
 playerMesh.position.copy(player.pos);
 updateCamera(0.016);
 renderer.render(scene, camera);
