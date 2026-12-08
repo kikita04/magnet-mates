@@ -87,6 +87,13 @@ html:has(#overlay.profile-screen:not([hidden])),body:has(#overlay.profile-screen
 .panel .stage-theme-0:not(:disabled){background:#47764b!important}.panel .stage-theme-1{background:#62899e!important}.panel .stage-theme-2{background:#8a6b4a!important}.panel .stage-theme-3{background:#b8736c!important}
 .skin-thumb{width:100%;height:clamp(40px,16vh,86px);object-fit:contain;display:block;border-radius:7px}.skin-screen .panel{max-width:800px!important}
 html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([hidden])),#app:has(#overlay.menu-screen:not([hidden])),#overlay.menu-screen{touch-action:pan-y}
+/* Exploration HUD: tutorial prompts remain exclusive to training. */
+#hud.exploration .mission,#hud.exploration #lookHint,#hud.exploration #notice{display:none}
+#help{background:#fffdf4ee;color:#294b55;border-radius:15px;padding:10px 12px;font-weight:900;box-shadow:0 4px 14px rgba(30,60,75,.12);touch-action:manipulation}
+#help:active{background:#dbe9dd}
+#overlay .help-copy{text-align:left;background:#edf2e8;border-radius:14px;padding:12px 14px;line-height:1.7;color:#365562;font-size:14px;font-weight:650;margin:10px 0}
+#overlay .help-detail{border-top:1px solid #c4d2c4;padding-top:10px;margin-top:10px}
+@media(max-height:390px){#overlay .help-copy{padding:8px 12px;margin:6px 0;font-size:13px}}
 </style>
 </head>
 <body>
@@ -94,9 +101,9 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.12</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.13</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
-      <div class="hud-actions"><button id="reset">↻</button><button id="menu">メニュー</button></div>
+      <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
     <div id="pol"><b>S</b><span>自分の極性</span></div>
     <div id="notice"></div>
@@ -343,12 +350,12 @@ function makeTargetPad(p){
   p.base=base;p.center=center;p.ring=ring;
   if(p.id==='pad0'){
     const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture('重さスイッチ'),transparent:true,depthWrite:false}));
-    sign.position.set(0,.95,-1.15);sign.scale.set(2.1,.62,1);g.add(sign);
+    sign.position.set(0,.95,-1.15);sign.scale.set(2.1,.62,1);g.add(sign);p.sign=sign;
   }
 }
 targetPads.forEach(makeTargetPad);
 const factoryPads=[{x:-6,z:13,room:0},{x:6,z:50,room:1},{x:-6,z:81,room:2},{x:6,z:81,room:2},{x:-6,z:115,room:3}];
-factoryPads.forEach((p,i)=>{p.id='fp'+i;makeTargetPad(p);p.mesh.visible=false;const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(i===2?'スイッチ A':i===3?'スイッチ B':'重さスイッチ'),transparent:true,depthWrite:false}));sign.position.set(0,1.05,-1.15);sign.scale.set(2.25,.65,1);p.mesh.add(sign);});
+factoryPads.forEach((p,i)=>{p.id='fp'+i;makeTargetPad(p);p.mesh.visible=false;const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(i===2?'スイッチ A':i===3?'スイッチ B':'重さスイッチ'),transparent:true,depthWrite:false}));sign.position.set(0,1.05,-1.15);sign.scale.set(2.25,.65,1);p.mesh.add(sign);p.sign=sign;});
 
 const gate = new THREE.Group();
 function buildGate(){
@@ -368,8 +375,9 @@ function buildGate(){
   world.add(gate);
 }
 buildGate();
+const factoryTextSigns=[];
 const factoryDecor=new THREE.Group();world.add(factoryDecor);factoryDecor.visible=false;
-function factorySign(text,x,z,y=1.0){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(text),transparent:true,depthWrite:false}));m.position.set(x,y,z);m.scale.set(2.6,.80,1);factoryDecor.add(m);}
+function factorySign(text,x,z,y=1.0){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(text),transparent:true,depthWrite:false}));m.position.set(x,y,z);m.scale.set(2.6,.80,1);factoryDecor.add(m);factoryTextSigns.push(m);}
 factorySign('① 引き寄せエリア',0,8,2.4);factorySign('② 反発エリア',0,35,2.4);factorySign('③ 2つ同時にON',0,70,2.4);factorySign('④ 迂回ルート',0,101,2.4);factorySign('GOAL',0,145,3.3);
 const stripeGeo=new THREE.BoxGeometry(.36,.018,.36),stripeMats=[new THREE.MeshStandardMaterial({color:0xe5b64d}),new THREE.MeshStandardMaterial({color:0x52616c})];
 for(const span of factorySpans){for(const z of [span.z-span.d/2-.24,span.z+span.d/2+.24])for(let i=0;i<Math.floor(span.w/.36);i++){const a=new THREE.Mesh(stripeGeo,stripeMats[i%2]);a.position.set(span.x-span.w/2+.23+i*.36,.015,z);factoryDecor.add(a);}const g=new THREE.Group();const m=new THREE.Mesh(new THREE.BoxGeometry(span.w,.22,span.d),new THREE.MeshStandardMaterial({color:0x89b5ac,roughness:.85}));m.position.y=-.11;m.castShadow=m.receiveShadow=true;g.add(m);for(let z=-span.d/2+.35;z<span.d/2;z+=.7){const bar=new THREE.Mesh(new THREE.BoxGeometry(span.w-.12,.035,.085),stripeMats[1]);bar.position.set(0,.01,z);g.add(bar);}g.position.set(span.x,0,span.z);world.add(g);g.visible=false;span.mesh=g;}
@@ -732,12 +740,12 @@ function showPanel(name, html, menuStyle=true){
 }
 function showTitle(){
   level="practice";resetGame();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.12</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.13</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;
 }
 function showNickname(){
-  showPanel('profile','<div class="menu-kicker">PLAYER PROFILE</div><h2>ニックネーム設定</h2><p>ゲーム中、キャラクターの頭上に表示される名前です。</p><form id="nicknameForm"><label for="nicknameInput">ニックネーム（12文字まで）</label><input id="nicknameInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="プレイヤー"><div id="nicknameStatus" aria-live="polite"></div><div class="nickname-actions"><button type="button" class="secondary" id="nicknameCancel">戻る</button><button type="submit" id="nicknameSave">決定</button></div></form>');
+  showPanel('profile','<div class="menu-kicker">PLAYER PROFILE</div><h2>ニックネーム設定</h2><p>タイトル画面や今後の協力モードで使う名前です。自分の頭上には表示されません。</p><form id="nicknameForm"><label for="nicknameInput">ニックネーム（12文字まで）</label><input id="nicknameInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="プレイヤー"><div id="nicknameStatus" aria-live="polite"></div><div class="nickname-actions"><button type="button" class="secondary" id="nicknameCancel">戻る</button><button type="submit" id="nicknameSave">決定</button></div></form>');
   const input=$('#nicknameInput'),status=$('#nicknameStatus');
   input.value=nickname;
   let composing=false;
@@ -789,7 +797,7 @@ function showModes(){
 }
 function showStages(){
  if(!progress.practice){showModes();return;}
- const stages=[['緑に眠る遺跡','森・石橋・磁力石の謎解き'],['浮遊石の島','雲海・反発ジャンプ'],['磁導機関の神殿','巨大歯車・古代からくり'],['マグトイ遺跡','巨大な積み木・汽車・おもちゃの世界']];
+ const stages=[['緑に眠る遺跡','森に眠る古代文明を探検'],['浮遊石の島','雲海・反発ジャンプ'],['磁導機関の神殿','巨大歯車・古代からくり'],['マグトイ遺跡','巨大な積み木・汽車・おもちゃの世界']];
  showPanel('stages',`<div class="menu-kicker">SOLO ADVENTURE</div><h2>ステージ選択</h2>${stages.map((a,i)=>`<button class="mode-choice stage-theme-${i} ${i?'stage-locked':''}" id="stage${i}" ${i?'disabled':''}>STAGE 0${i+1}　${a[0]} <span class="stage-result">${i?(i===1&&progress.factory?'開発中':'🔒 開発中'):progress.factory?'CLEAR ✓':'START'}</span><small>${a[1]}</small></button>`).join('')}<button class="secondary" id="backModes">戻る</button>`);$('#stage0').onclick=()=>startLevel('factory');$('#backModes').onclick=showModes;
 }
 function resumePractice(){
@@ -797,7 +805,7 @@ function resumePractice(){
 }
 function startLevel(id){
   if(!['practice','factory'].includes(id)||id==='factory'&&!progress.practice){showModes();return;}
-  level=id;resetGame();resumePractice();notify(factory()?'全4エリア！ 青い箱を左の台まで運ぼう！':'まず黄色い台を踏んでみよう！',3);
+  level=id;resetGame();resumePractice();if(!factory())notify('まず黄色い台を踏んでみよう！',3);
 }
 function startPractice(){startLevel(level);}
 function pausePractice(){
@@ -806,7 +814,33 @@ function pausePractice(){
   $('#resume').onclick=resumePractice;$('#restart').onclick=startPractice;$('#stageReturn').onclick=factory()?showStages:showModes;$('#quit').onclick=showTitle;
 }
 
+// The hint provider is independent of the display, ready for a future optional reward gate.
+function getHelp(){
+  const i=player.stage;
+  if(!factory()){
+    if(i===0)return padOccupiedByBox(0)?['橋が出ているね。','磁力をOFFにし、箱を台に残したまま橋を渡ろう。']:['黄色い台は重さに反応するよ。','マグスポでN極に変えて、S極の箱を黄色い台に引き寄せよう。'];
+    if(i===1)return ['同じ極どうしは反発するよ。','マグスポでS極にして、磁力ONのまま黄色い発射台に乗ろう。'];
+    return boxes[1].locked?['もう道は開いているよ。','ゴールゲートをくぐろう。']:['引き寄せるだけが磁力じゃないよ。','N極に切り替え、赤い箱の手前から磁力で押して黄色い台へ運ぼう。'];
+  }
+  if(i<4 && factorySpans[i].pads.every(factoryPadByBox))return ['仕掛けは起動しているみたい。','磁力をOFFにして、箱を台に残したまま出現した橋を渡ろう。'];
+  return [
+    ['箱と台の位置をよく見てみよう。','マグスポでN極に変え、黄色い台の左側から青い箱を引き寄せよう。箱が台に乗ったら磁力OFFにしよう。'],
+    ['今度は引くよりも押す力が役に立つかも。','N極で赤い箱の手前に立ち、反発させて奥の黄色い台へ運ぼう。'],
+    ['台が2つあるね。片方だけでは足りないかも。','青い箱と赤い箱をそれぞれ黄色い台に置こう。箱に近づく向きや極性を調整し、片方を置いたら磁力OFFにして次の箱へ移動しよう。'],
+    ['箱は壁を通り抜けられない。別の通り道はあるかな？','青い箱をN極で引き寄せ、壁の端を回り込ませてから黄色い台に運ぼう。'],
+    ['遺跡の奥に何かありそう。','奥のゴールゲートをくぐろう。']
+  ][Math.max(0,Math.min(4,i))];
+}
+function showHelp(){
+  if(!running)return;
+  const [hint,detail]=getHelp();
+  showPanel('help','<div class="menu-kicker">MAGNET MATES</div><h2>ヘルプ</h2><div class="help-copy"><div id="gentleHint"></div><div class="help-detail" id="detailedHint" hidden></div></div><button class="secondary" id="moreHint">もっと詳しいヒントを見る</button><button id="helpBack">ゲームに戻る</button>',false);
+  $('#gentleHint').textContent=hint;$('#detailedHint').textContent=detail;
+  $('#moreHint').onclick=()=>{$('#detailedHint').hidden=false;$('#moreHint').hidden=true;};
+  $('#helpBack').onclick=resumePractice;
+}
 function notify(text, seconds=2.2){
+  if(factory())return; // no unsolicited puzzle hints in the adventure
   const n = $('#notice');
   n.textContent = text; n.classList.add('show'); noticeTimer = timer + seconds;
 }
@@ -884,12 +918,14 @@ function configureLevel(){
   bridge.position.x=0;bridge.visible=false;bridge2.visible=false;
   launchMesh.visible=anchor.visible=!f;factoryDecor.visible=f;secondPadSign.visible=false;
   platformMeshes.forEach(m=>m.visible=!f);factoryPlatformMeshes.forEach(m=>m.visible=f);
-  stations.forEach(a=>a.mesh.visible=!f);factoryStations.forEach(a=>a.mesh.visible=f);
+  stations.forEach(a=>{a.mesh.visible=!f;a.mesh.userData.sign.visible=!f;});factoryStations.forEach(a=>{a.mesh.visible=f;a.mesh.userData.sign.visible=false;});
+  targetPads.forEach(p=>{if(p.sign)p.sign.visible=!f;});factoryPads.forEach(p=>{if(p.sign)p.sign.visible=false;});factoryTextSigns.forEach(sign=>sign.visible=false);
+  $('#hud').classList.toggle('exploration',f);$('#notice').classList.remove('show');noticeTimer=0;
   targetPads.forEach(p=>{p.mesh.visible=!f;setPadActive(p,false);});factoryPads.forEach(p=>{p.mesh.visible=f;setPadActive(p,false);});
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.12';
+  $('#levelLabel').textContent=levelName()+' / v0.13';
 }
 function resetFactoryBox(i){const a=factoryCrateSpecs[i],b=factoryBoxes[i];b.pos.set(a.x,0,a.z);b.vel.set(0,0,0);b.locked=false;b.glow.visible=false;b.mesh.position.copy(b.pos);}
 
@@ -941,7 +977,7 @@ function updateHUD(){
     el.className = i < player.stage ? 'done' : i === player.stage ? 'on' : '';
   });
   $('#switch').classList.toggle('ready', !!player.nearStation);
-  $('#switch small').textContent = player.nearStation ? '変更可能' : 'マグスポで';
+  $('#switch small').textContent = factory() ? '極性変更' : player.nearStation ? '変更可能' : 'マグスポで';
 }
 
 function finish(){
@@ -1157,21 +1193,6 @@ function updateCamera(dt){
   else{sun.position.set(7,16,8);sun.target.position.set(0,0,0);groundPlane.position.z=0;}
 }
 
-const nameProjection=new THREE.Vector3();
-function updateNicknameTag(){
-  const tag=$('#playerNameTag');
-  if(screen!=='practice'||!running){tag.hidden=true;return;}
-  // Screen-space label stays legible at the existing zoom and above every skin.
-  const skin=selectedSkin(player.pol);
-  const height=costumeColors[skin]?3.15:skin==='rabbit'?2.85:2.65;
-  camera.updateMatrixWorld();
-  nameProjection.copy(player.pos);nameProjection.y+=height;nameProjection.project(camera);
-  if(nameProjection.z < -1||nameProjection.z > 1||Math.abs(nameProjection.x)>1||Math.abs(nameProjection.y)>1){tag.hidden=true;return;}
-  const label=labelByPol(player.pol)+" · "+nickname;if(tag.textContent!==label)tag.textContent=label;tag.style.borderColor=player.pol===1?"#f17c83":"#78baff";
-  tag.style.left=((nameProjection.x+1)*.5*innerWidth)+'px';
-  tag.style.top=((1-nameProjection.y)*.5*innerHeight)+'px';
-  tag.hidden=false;
-}
 function animate(t){
   const dt = last ? Math.min(0.04, (t-last)/1000) : 0;
   last = t;
@@ -1180,7 +1201,6 @@ function animate(t){
   animateRuins(dt);
   updateSparks(dt);
   updateSkinFX(dt);
-  updateNicknameTag();
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
 }
@@ -1197,6 +1217,7 @@ window.visualViewport?.addEventListener('resize',fitProfileViewport);window.visu
 
 $('#reset').onclick = startPractice;
 $('#menu').onclick = pausePractice;
+$('#help').onclick = showHelp;
 $('#mag').onclick = toggleMag;
 $('#switch').onclick = switchPol;
 $('#jump').onclick = jump;
@@ -1243,7 +1264,7 @@ addEventListener('keydown', e=>{
   if(e.code === 'KeyE') switchPol();
   if(e.code === 'Space') jump();
   if(e.code === 'KeyR' && running)startPractice();
-  if(e.code === 'Escape'){if(screen==='practice')pausePractice();else if(screen==='pause')resumePractice();}
+  if(e.code === 'Escape'){if(screen==='practice')pausePractice();else if(screen==='pause'||screen==='help')resumePractice();}
 });
 addEventListener('keyup', e=>{ keys[e.code] = false; });
 addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; move.x = move.y = 0; knob.style.transform=''; stickPointer = null; lookPointer = null; prevLook = null; });
