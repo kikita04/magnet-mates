@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#cfe7ee">
-<title>MAGNET MATES | 練習モード</title>
+<title>MAGNET MATES | ステージ選択</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#cfe7ee;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -78,6 +78,15 @@ html:has(#overlay.skin-screen:not([hidden])),body:has(#overlay.skin-screen:not([
 #nicknameStatus{font-size:11px;color:#56707a;min-height:1.4em;margin-top:6px;line-height:1.4}.nickname-actions{display:flex;gap:8px}.nickname-actions button{flex:1}
 html:has(#overlay.profile-screen:not([hidden])),body:has(#overlay.profile-screen:not([hidden])),#app:has(#overlay.profile-screen:not([hidden])),#overlay.profile-screen,#overlay.profile-screen .panel{touch-action:pan-y}.profile-screen .panel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:calc(var(--profile-vh,100dvh) - 20px)}#overlay.profile-screen{bottom:auto;height:var(--profile-vh,100dvh);top:var(--profile-top,0px);padding:10px}
 @media(max-height:430px) and (orientation:landscape){#overlay.menu-screen:not(.skin-screen) .panel{padding:10px 16px}.menu-icon{width:40px;height:40px;margin-bottom:4px}.menu-subtitle{margin:3px 0 5px}.title-settings .secondary{padding:8px 6px}.title-profile{margin-top:4px}}
+
+.panel .stage-locked{background:#e3e9e7;color:#73858b;opacity:.85;cursor:default}.stage-locked small{color:#73858b}.stage-result{float:right;font-size:11px;color:#b9f2d0}.stage-locked .stage-result{color:#73858b}
+
+#overlay.menu-screen{background:linear-gradient(135deg,#163c3690,#6a91734a)}
+#overlay.menu-screen .panel{background:#f9f6eaeF;border-color:#f8f1da;color:#254d42;max-height:94dvh;overflow-y:auto;touch-action:pan-y}
+#overlay.menu-screen .mode-choice{background:#355d4d}.panel .stage-locked:disabled{background:#778680;opacity:.65;cursor:default}
+.panel .stage-theme-0:not(:disabled){background:#47764b!important}.panel .stage-theme-1{background:#62899e!important}.panel .stage-theme-2{background:#8a6b4a!important}.panel .stage-theme-3{background:#b8736c!important}
+.skin-thumb{width:100%;height:clamp(40px,16vh,86px);object-fit:contain;display:block;border-radius:7px}.skin-screen .panel{max-width:800px!important}
+html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([hidden])),#app:has(#overlay.menu-screen:not([hidden])),#overlay.menu-screen{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -85,7 +94,7 @@ html:has(#overlay.profile-screen:not([hidden])),body:has(#overlay.profile-screen
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small">練習モード / v0.9</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.12</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div class="hud-actions"><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
@@ -139,7 +148,7 @@ sun.position.set(7, 16, 8);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left = -18; sun.shadow.camera.right = 18; sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
-scene.add(sun);
+scene.add(sun);scene.add(sun.target);
 
 const world = new THREE.Group();
 scene.add(world);
@@ -154,6 +163,13 @@ scene.add(groundPlane);
 const sky = new THREE.Mesh(new THREE.SphereGeometry(90,24,24), new THREE.MeshBasicMaterial({color:0xe9f5ff, side:THREE.BackSide}));
 scene.add(sky);
 
+const PROGRESS_KEY="magnet-mates-progress-v1";
+let progress={practice:false,factory:false};
+try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");progress.practice=saved?.practice===true;progress.factory=progress.practice&&saved?.factory===true;}catch(e){}
+function recordClear(id){progress[id]=true;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));return true;}catch(e){return false;}}
+let level="practice";
+const factory=()=>level==="factory";
+const levelName=()=>factory()?"STAGE 01 緑に眠る遺跡":"はじまりのマグ遺跡";
 const platforms = [
   {x:0,z:7.5,w:11,d:15,name:'start'},
   {x:0,z:25.5,w:11,d:11,name:'mid'},
@@ -211,9 +227,21 @@ function makePlatform(p){
     line.position.set(0,0.006,z); group.add(line);
   }
   group.position.set(p.x,0,p.z);
-  world.add(group);
+  world.add(group);return group;
 }
-platforms.forEach(makePlatform);
+const platformMeshes=platforms.map(makePlatform);
+const factoryPlatforms=[
+ {x:0,z:12,w:22,d:24},{x:0,z:43,w:24,d:24},
+ {x:0,z:75,w:26,d:26},{x:0,z:108,w:24,d:26},{x:0,z:138,w:20,d:20}
+];
+const factoryPlatformMeshes=factoryPlatforms.map(makePlatform);
+factoryPlatformMeshes.forEach(m=>{m.visible=false;m.children[0].material.color.setHex(0xdce7e8);m.children[1].material.color.setHex(0x7d9ba4);});
+const factorySpans=[{x:-7,z:27.5,w:3.3,d:7,pads:[0]}, {x:7,z:58.5,w:2.8,d:7,pads:[1]}, {x:-6,z:91.5,w:2.6,d:7,pads:[2,3]}, {x:5,z:124.5,w:2.2,d:7,pads:[4]}];
+const factoryCheckpoints=[{x:0,z:2,pol:-1},{x:-7,z:33,pol:1},{x:7,z:64,pol:1},{x:-6,z:97,pol:1},{x:5,z:130,pol:1}];
+const factoryWalls=[{x:0,z:109,w:2,d:8,h:2.5}];
+const activeCheckpoints=()=>factory()?factoryCheckpoints:checkpoints;
+const activePlatforms=()=>factory()?factoryPlatforms:platforms;
+
 
 const bridge = new THREE.Group();
 bridge.visible = false;
@@ -224,6 +252,7 @@ for(let z=-2.1; z<=2.1; z+=0.7){
   slat.position.set(0,0.012,z); bridge.add(slat);
 }
 bridge.position.set(0,0,17.5); world.add(bridge);
+const bridge2=bridge.clone(true);bridge2.position.set(2.5,0,34);bridge2.scale.z=1.2;bridge2.visible=false;world.add(bridge2);
 
 const launchMesh = new THREE.Group();
 const lBase = new THREE.Mesh(new THREE.BoxGeometry(launchPad.w,0.2,launchPad.d), new THREE.MeshStandardMaterial({color:0xf4c46d, roughness:.9}));
@@ -299,6 +328,9 @@ function makeStation(s){
   world.add(g); s.mesh=g;
 }
 stations.forEach(makeStation);
+const factoryStations=[{x:0,z:5},{x:-7,z:36},{x:0,z:66},{x:-8,z:99}];
+factoryStations.forEach((a,i)=>{a.id='fs'+i;makeStation(a);a.mesh.visible=false;});
+const activeStations=()=>factory()?factoryStations:stations;
 
 function makeTargetPad(p){
   const g = new THREE.Group();
@@ -315,6 +347,8 @@ function makeTargetPad(p){
   }
 }
 targetPads.forEach(makeTargetPad);
+const factoryPads=[{x:-6,z:13,room:0},{x:6,z:50,room:1},{x:-6,z:81,room:2},{x:6,z:81,room:2},{x:-6,z:115,room:3}];
+factoryPads.forEach((p,i)=>{p.id='fp'+i;makeTargetPad(p);p.mesh.visible=false;const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(i===2?'スイッチ A':i===3?'スイッチ B':'重さスイッチ'),transparent:true,depthWrite:false}));sign.position.set(0,1.05,-1.15);sign.scale.set(2.25,.65,1);p.mesh.add(sign);});
 
 const gate = new THREE.Group();
 function buildGate(){
@@ -334,8 +368,15 @@ function buildGate(){
   world.add(gate);
 }
 buildGate();
+const factoryDecor=new THREE.Group();world.add(factoryDecor);factoryDecor.visible=false;
+function factorySign(text,x,z,y=1.0){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(text),transparent:true,depthWrite:false}));m.position.set(x,y,z);m.scale.set(2.6,.80,1);factoryDecor.add(m);}
+factorySign('① 引き寄せエリア',0,8,2.4);factorySign('② 反発エリア',0,35,2.4);factorySign('③ 2つ同時にON',0,70,2.4);factorySign('④ 迂回ルート',0,101,2.4);factorySign('GOAL',0,145,3.3);
+const stripeGeo=new THREE.BoxGeometry(.36,.018,.36),stripeMats=[new THREE.MeshStandardMaterial({color:0xe5b64d}),new THREE.MeshStandardMaterial({color:0x52616c})];
+for(const span of factorySpans){for(const z of [span.z-span.d/2-.24,span.z+span.d/2+.24])for(let i=0;i<Math.floor(span.w/.36);i++){const a=new THREE.Mesh(stripeGeo,stripeMats[i%2]);a.position.set(span.x-span.w/2+.23+i*.36,.015,z);factoryDecor.add(a);}const g=new THREE.Group();const m=new THREE.Mesh(new THREE.BoxGeometry(span.w,.22,span.d),new THREE.MeshStandardMaterial({color:0x89b5ac,roughness:.85}));m.position.y=-.11;m.castShadow=m.receiveShadow=true;g.add(m);for(let z=-span.d/2+.35;z<span.d/2;z+=.7){const bar=new THREE.Mesh(new THREE.BoxGeometry(span.w-.12,.035,.085),stripeMats[1]);bar.position.set(0,.01,z);g.add(bar);}g.position.set(span.x,0,span.z);world.add(g);g.visible=false;span.mesh=g;}
+for(const w of factoryWalls){const m=new THREE.Mesh(new THREE.BoxGeometry(w.w,w.h,w.d),new THREE.MeshStandardMaterial({color:0x8499a6,roughness:.86}));m.position.set(w.x,w.h/2,w.z);m.castShadow=m.receiveShadow=true;factoryDecor.add(m);const cap=new THREE.Mesh(new THREE.BoxGeometry(w.w+.06,.12,w.d+.06),stripeMats[0]);cap.position.set(w.x,w.h+.06,w.z);factoryDecor.add(cap);}
+const secondPadSign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture('重さスイッチ'),transparent:true,depthWrite:false}));secondPadSign.position.set(0,.95,-1.15);secondPadSign.scale.set(2.1,.62,1);targetPads[1].mesh.add(secondPadSign);secondPadSign.visible=false;
 
-const skinCatalog={N:[{id:'basic',name:'マグ'},{id:'cat',name:'マグキャット'},{id:'knight',name:'マグナイト'},{id:'flame',name:'マグフレイム',fx:'炎'},{id:'thunder',name:'サンダーボルト',fx:'雷'},{id:'samurai',name:'マグサムライ',fx:'闘気'},{id:'demon',name:'マグデビル',fx:'暗黒'},{id:'solar',name:'マグソーラー',fx:'太陽'}],S:[{id:'basic',name:'マグ'},{id:'rabbit',name:'マグラビット'},{id:'space',name:'マグスペース'},{id:'ice',name:'マグアイス',fx:'氷'},{id:'cyber',name:'サイバーパルス',fx:'電磁'},{id:'ninja',name:'マグニンジャ',fx:'残光'},{id:'miko',name:'マグミコ',fx:'神秘'},{id:'galaxy',name:'マグギャラクシー',fx:'星'}]};
+const skinCatalog={N:[{id:'basic',name:'マグ'},{id:'cat',name:'マグキャット'},{id:'knight',name:'マグナイト'},{id:'flame',name:'マグフレイム',fx:'炎'},{id:'thunder',name:'サンダーボルト',fx:'雷'},{id:'samurai',name:'マグサムライ',fx:'闘気'},{id:'demon',name:'マグデビル',fx:'暗黒'},{id:'solar',name:'マグソーラー',fx:'太陽'}],S:[{id:'basic',name:'マグ'},{id:'rabbit',name:'マグラビット'},{id:'space',name:'マグスペース'},{id:'ice',name:'マグアイス',fx:'氷'},{id:'cyber',name:'サイバーパルス',fx:'電磁'},{id:'ninja',name:'マグニンジャ',fx:'残光'},{id:'miko',name:'マグエンジェル',fx:'天使'},{id:'galaxy',name:'マグムーン',fx:'月光'}]};
 const skins={N:'basic',S:'basic'};
 try{const saved=JSON.parse(localStorage.getItem('magnet-mates-skins-v1')||'{}');for(const k of ['N','S'])if(skinCatalog[k].some(a=>a.id===saved?.[k]))skins[k]=saved[k];}catch(e){}
 function saveSkins(){try{localStorage.setItem('magnet-mates-skins-v1',JSON.stringify(skins));}catch(e){}}
@@ -388,7 +429,7 @@ function buildPlayerMesh(){
   const backBadge=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture(labelByPol(player.pol),colorByPol(player.pol)),transparent:true}));
   backBadge.position.set(0,1.0,-.47);backBadge.scale.set(.38,.38,.38);root.add(backBadge);
   const details=buildSkinDetails(root);
-  root.userData = {bodyMat, headMat:head.material, badge, backBadge, limbs, details, eyeL, eyeR};
+  root.userData = {bodyMat, headMat:head.material, badge, backBadge, limbs, details, eyeL, eyeR, face, body, head};
   world.add(root);
   return root;
 }
@@ -413,33 +454,33 @@ function buildSkinDetails(root){
   for(const sign of [-1,1]){const ear=sphere(rabbit,0x77b4ef,sign*.19,2.14,0,.13,.38,.12);ear.rotation.z=-sign*.16;const inner=sphere(rabbit,0xe8f4fb,sign*.19,2.16,.09,.065,.27,.044);inner.rotation.z=-sign*.16;}
   sphere(rabbit,0xf6f8f2,0,.85,-.42,.17,.17,.17);
   const space=group('space');sphere(space,0xe2e9ed,0,1.62,0,.54,.51,.54);sphere(space,0x344f60,0,1.65,.44,.38,.26,.15);for(const x of [-.13,.13])sphere(space,0x94d7ff,x,1.65,.581,.043,.062,.018);piece(space,0x859aa6,0,2.13,0,.045,.20,.045);sphere(space,BLUE,0,2.25,0,.08,.08,.08);piece(space,0xe3ebef,0,1.0,-.42,.52,.56,.23);piece(space,BLUE,0,1.03,-.55,.24,.30,.04);
-  // Cosmetic variants share the original rig and collision shape.
-  const cone=(g,c,x,y,z,r,h,rz=0)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,5),mat(c));m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;g.add(m);return m;};
+  // Larger costume silhouettes, independent from collision geometry.
+  const cone=(g,c,x,y,z,r,h,rz=0)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mat(c));m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;g.add(m);return m;};
   const crystal=(g,c,x,y,z,r,h,rz=0)=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(r),mat(c));m.position.set(x,y,z);m.scale.y=h;m.rotation.z=rz;g.add(m);return m;};
-  const visor=(g,c=0x202b3e,eye=0xffbf76)=>{sphere(g,c,0,1.65,.42,.37,.22,.13);for(const x of [-.13,.13])sphere(g,eye,x,1.65,.544,.062,.035,.021);};
-  const flame=group('flame');sphere(flame,0x512630,0,1.61,0,.51,.50,.51);visor(flame,0x3a2028,0xffda7b);
-  for(const [x,y,h,r] of [[-.30,2.01,.42,.17],[0,2.17,.63,.23],[.30,2.04,.43,.17]]){cone(flame,0xff7235,x,y,0,r,h,-x*.8);cone(flame,0xffcd60,x,y-.06,.10,r*.55,h*.65,-x*.8);}
-  for(const sign of [-1,1]){sphere(flame,0x74333a,sign*.40,1.08,0,.24,.18,.24);crystal(flame,0xff7733,sign*.41,1.14,.13,.11,1.4);}
-  const thunder=group('thunder');sphere(thunder,0x352838,0,1.62,0,.51,.49,.51);visor(thunder,0x3d2737,0xffe29b);
-  for(const sign of [-1,1]){const horn=cone(thunder,0xffc14c,sign*.36,1.99,0,.15,.58,-sign*.48);piece(thunder,0xe85a52,sign*.45,1.63,0,.15,.30,.26);}
-  crystal(thunder,0xffdf79,0,1.98,.37,.14,1.5);piece(thunder,0x9b4345,0,1.07,-.36,.48,.49,.23);
-  const samurai=group('samurai');sphere(samurai,0x3d303b,0,1.67,0,.53,.48,.53);visor(samurai,0x50303a,0xffb5a2);
-  for(const sign of [-1,1]){cone(samurai,0xe6b35b,sign*.27,2.12,.25,.12,.50,-sign*.75);for(let k=0;k<3;k++)piece(samurai,k%2?0x8f353e:0xb83c42,sign*.43,1.61-k*.13,-.03,.23,.13,.43);piece(samurai,0x9d333e,sign*.42,1.05,0,.24,.25,.37);}
-  piece(samurai,0xbc863f,0,1.92,.46,.24,.09,.07);
-  const demon=group('demon');sphere(demon,0x41243b,0,1.62,0,.52,.50,.52);visor(demon,0x251f32,0xff7697);for(const sign of [-1,1]){cone(demon,0xc73e65,sign*.32,2.13,0,.17,.55,-sign*.35);cone(demon,0x7b2d51,sign*.42,1.56,-.08,.13,.30,-sign*1.3);}
-  const cape=piece(demon,0x50283e,0,.93,-.39,.68,.72,.08);cape.rotation.x=-.18;demon.userData.cape=cape;
-  const solar=group('solar');sphere(solar,0xf2b85b,0,1.62,0,.51,.50,.51);visor(solar,0x694032,0xfff0bf);
-  for(let i=0;i<10;i++){const a=i*Math.PI*2/10;cone(solar,i%2?0xffb23e:0xf07445,Math.sin(a)*.52,1.62+Math.cos(a)*.52,-.08,.11,.28,-a);}
-  const ice=group('ice');sphere(ice,0x8bcff1,0,1.62,0,.52,.5,.52);visor(ice,0x294e7a,0xdbfbff);
-  for(const [x,y,h] of [[-.32,1.99,1.65],[0,2.13,2.5],[.32,2.0,1.7]])crystal(ice,0xb6f3ff,x,y,0,.17,h,-x*.65);
-  for(const sign of [-1,1])crystal(ice,0x73cbe8,sign*.43,1.09,0,.19,1.4,-sign*.4);
-  const cyber=group('cyber');sphere(cyber,0x263c52,0,1.62,0,.53,.50,.53);visor(cyber,0x14273c,0x78f3ff);
-  for(const sign of [-1,1]){piece(cyber,0x7efaff,sign*.44,1.64,0,.10,.29,.33);piece(cyber,0x405f7f,sign*.40,1.03,0,.21,.26,.32);piece(cyber,0x78f3ff,sign*.40,1.04,.17,.07,.15,.035);}piece(cyber,0x355b77,0,1.0,-.42,.52,.48,.25);
-  const ninja=group('ninja');sphere(ninja,0x233c5c,0,1.62,0,.52,.50,.52);sphere(ninja,0x84bade,0,1.69,.43,.36,.12,.10);for(const x of [-.13,.13])sphere(ninja,0x1f344f,x,1.69,.524,.047,.035,.02);piece(ninja,0x429be6,0,1.9,.32,.70,.10,.12);
-  for(const sign of [-1,1]){const scarf=piece(ninja,0x3678bb,sign*.24,1.23,-.40,.14,.46,.06);scarf.rotation.z=sign*.35;}
-  const miko=group('miko');sphere(miko,0x354b70,0,1.62,0,.52,.50,.52);face(miko);piece(miko,0xe4f2ff,0,1.07,-.35,.62,.58,.16);for(const sign of [-1,1]){sphere(miko,0xeff7ff,sign*.39,1.05,0,.24,.23,.25);crystal(miko,0xb7e7ff,sign*.37,1.97,.12,.14,1.1);const tag=piece(miko,0xf4f3e8,sign*.36,1.75,.15,.09,.24,.025);tag.rotation.z=sign*.12;}
-  const galaxy=group('galaxy');sphere(galaxy,0x36375f,0,1.62,0,.53,.50,.53);visor(galaxy,0x192745,0xd4d3ff);for(let i=0;i<7;i++){const a=i*2.4;crystal(galaxy,i%2?0xc8b5ff:0x9be6ff,Math.sin(a)*.39,1.7+Math.cos(a)*.36,.34,.055+(i%3)*.012,1.35);}
-  const orbit=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,8,36),mat(0x9bb8ff));orbit.position.y=1.70;orbit.rotation.x=1.05;orbit.rotation.y=.35;galaxy.add(orbit);galaxy.userData.orbit=orbit;
+  const visor=(g,c,eye)=>{sphere(g,c,0,1.65,.46,.38,.22,.13);for(const x of [-.14,.14])sphere(g,eye,x,1.65,.582,.063,.042,.023);};
+  function tube(g,c,pts,r=.06){const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),20,r,7,false),mat(c));g.add(m);return m;}
+  function plate(g,c,pts,depth=.07){const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(...p):sh.moveTo(...p));sh.closePath();const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false}),mat(c));g.add(m);return m;}
+  function ring(g,c,r,t,x,y,z){const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,48),mat(c));m.position.set(x,y,z);g.add(m);return m;}
+  function robe(g,c,trim){const m=new THREE.Mesh(new THREE.CylinderGeometry(.35,.53,.72,12),mat(c));m.position.y=.72;g.add(m);const r=ring(g,trim,.49,.035,0,.38,0);r.rotation.x=Math.PI/2;piece(g,trim,0,.78,.49,.15,.43,.055);}
+  function armor(g,c,trim){sphere(g,c,0,.97,0,.47,.44,.43);for(const sign of [-1,1]){sphere(g,c,sign*.46,1.13,0,.25,.19,.26);piece(g,trim,sign*.46,1.13,.24,.26,.075,.055);piece(g,c,sign*.19,.27,.07,.23,.27,.31);piece(g,trim,sign*.19,.16,.20,.24,.08,.15);}piece(g,trim,0,.67,.41,.60,.11,.10);}
+  const flame=group('flame');armor(flame,0x33282b,0xf36b31);sphere(flame,0x35282c,0,1.62,0,.54,.50,.54);visor(flame,0x241e23,0xffcd70);
+  for(let i=0;i<7;i++){const x=(i-3)*.145;const h=.38+.43*(1-Math.abs(i-3)/4);cone(flame,i%2?0xffa337:0xf04a25,x,2.02+h*.29,-.06,.19,h,-x*.75);cone(flame,0xffdf83,x,2.03+h*.16,.09,.09,h*.57,-x*.65);}
+  for(const sign of [-1,1]){crystal(flame,0x544044,sign*.46,1.16,0,.24,1.25,-sign*.55);tube(flame,0xff7939,[[sign*.19,.73,.39],[sign*.30,.94,.37],[sign*.18,1.04,.41],[sign*.28,1.19,.29]],.026);}
+  const thunder=group('thunder');armor(thunder,0x282635,0xe8b74b);sphere(thunder,0x282635,0,1.62,0,.54,.50,.54);visor(thunder,0x211d2b,0xffe2a1);
+  for(const sign of [-1,1]){const b=plate(thunder,0xffcc57,[[0,0],[.26,.34],[.08,.34],[.31,.81],[-.13,.43],[.04,.43],[-.13,0]],.13);b.position.set(sign*.32,1.87,-.05);b.scale.x=sign;const sh=plate(thunder,0xe4aa3f,[[0,0],[.35,.03],[.23,.15],[.48,.33],[.02,.22]],.22);sh.position.set(sign*.34,1.06,-.1);sh.scale.x=sign;}
+  crystal(thunder,0xffe075,0,1.98,.40,.15,1.2);crystal(thunder,0xffcc59,0,.95,.42,.18,1.2);
+  const samurai=group('samurai');armor(samurai,0x342b30,0xcf9c4d);sphere(samurai,0x30292e,0,1.65,0,.58,.51,.55);visor(samurai,0x36282a,0xffdfc3);
+  for(const sign of [-1,1]){tube(samurai,0xe9bd62,[[sign*.09,1.98,.46],[sign*.34,2.09,.40],[sign*.52,2.31,.33],[sign*.57,2.56,.27]],.095);for(let k=0;k<4;k++){piece(samurai,k%2?0x8e343c:0xb64248,sign*(.47+k*.025),1.27-k*.125,-.03,.32,.13,.46);piece(samurai,0x55282d,sign*.49,.77-k*.10,.04,.27,.10,.39);}}
+  for(let i=0;i<4;i++)piece(samurai,i%2?0xb64248:0x7d3036,0,.72+i*.105,.42,.60,.09,.09);piece(samurai,0x8f363b,0,.87,-.46,.82,.8,.08);crystal(samurai,0xe9bd62,0,2.02,.53,.11,1.1);
+  function wings(g,angel){const pivots=[];for(const sign of [-1,1]){const p=new THREE.Group();p.position.set(sign*.32,1.27,-.35);g.add(p);pivots.push(p);const wing=new THREE.Group();wing.scale.x=sign;p.add(wing);if(angel){for(let k=0;k<7;k++){const f=sphere(wing,k%2?0xe2edf6:0xfffdf5,.22+k*.10,.40-k*.105,-.025,.13,.48-k*.025,.09);f.rotation.z=-.60-k*.09;}sphere(wing,0xf8fbff,.35,.32,0,.38,.28,.12);}else{const w=plate(wing,0x39263e,[[0,0],[.24,.50],[.71,.83],[1.04,.42],[1.06,-.13],[.78,.03],[.59,-.32],[.33,-.13],[.13,-.35]],.075);for(const [x,y] of [[.71,.83],[1.04,.42],[.59,-.32]])tube(wing,0x8f354d,[[0,0,.085],[x*.55,y*.55,.09],[x,y,.085]],.028);}}g.userData.wings=pivots;}
+  const demon=group('demon');armor(demon,0x39233b,0xa94055);sphere(demon,0x3d253b,0,1.62,0,.54,.50,.54);visor(demon,0x241d2e,0xff6582);for(const sign of [-1,1])tube(demon,0xa13e57,[[sign*.31,1.98,0],[sign*.49,2.18,0],[sign*.48,2.40,.06],[sign*.33,2.57,.14]],.095);wings(demon,false);tube(demon,0x693249,[[0,.65,-.34],[.12,.56,-.8],[.55,.76,-1.02],[.67,1.05,-1.03]],.065);const tip=cone(demon,0xad435c,.67,1.12,-1.03,.13,.26,-.3);crystal(demon,0xd64370,0,.99,.46,.15,1.35);
+  const solar=group('solar');robe(solar,0xffefd4,0xdba641);sphere(solar,0xeab855,0,1.62,0,.52,.50,.52);visor(solar,0x805034,0xffedaf);const sunHalo=new THREE.Group();sunHalo.position.set(0,1.72,-.55);solar.add(sunHalo);ring(sunHalo,0xffc864,.78,.075,0,0,0);ring(sunHalo,0xf5a83e,.63,.03,0,0,0);for(let i=0;i<12;i++){const a=i*Math.PI/6;cone(sunHalo,i%2?0xf7a843:0xffd77c,Math.sin(a)*.94,Math.cos(a)*.94,0,.115,.33,-a);}solar.userData.halo=sunHalo;
+  const ice=group('ice');armor(ice,0xc9e8ed,0x75cde9);sphere(ice,0x9bd9f0,0,1.62,0,.53,.50,.53);visor(ice,0x28577b,0xe6ffff);for(let i=0;i<7;i++){const x=(i-3)*.15;const m=crystal(ice,i%2?0xdffaff:0x80cbea,x,2.08+.08*(3-Math.abs(i-3)),-.04,.16,2.6-Math.abs(i-3)*.35,-x*.8);m.material.roughness=.22;m.material.metalness=.13;}for(const sign of [-1,1]){crystal(ice,0xa7eaff,sign*.49,1.18,0,.24,1.8,-sign*.55);crystal(ice,0x75bedc,sign*.31,.88,-.43,.18,2.2,sign*.3);}
+  const cyber=group('cyber');armor(cyber,0x283747,0x67e9ff);sphere(cyber,0x344555,0,1.62,0,.54,.50,.54);visor(cyber,0x132536,0x7ff6ff);for(const sign of [-1,1]){piece(cyber,0x8396a6,sign*.48,1.64,0,.17,.33,.35);piece(cyber,0x67e9ff,sign*.49,1.64,.19,.08,.22,.035);piece(cyber,0x415b70,sign*.30,.99,-.47,.22,.61,.26);piece(cyber,0x67e9ff,sign*.30,1.0,-.62,.08,.36,.04);tube(cyber,0x67e9ff,[[sign*.16,.76,.44],[sign*.25,.88,.43],[sign*.25,1.10,.40]],.026);}crystal(cyber,0x7efaff,0,.98,.45,.16,1.15);
+  const ninja=group('ninja');sphere(ninja,0x202b43,0,1.62,0,.54,.51,.54);sphere(ninja,0xb3cad8,0,1.69,.46,.36,.12,.10);for(const x of [-.13,.13])sphere(ninja,0x182438,x,1.69,.558,.05,.035,.02);piece(ninja,0x345a8a,0,1.89,.37,.70,.095,.12);robe(ninja,0x27344e,0x527eae);const scarf=new THREE.Group();scarf.position.set(0,1.27,-.28);ninja.add(scarf);for(const sign of [-1,1]){const f=piece(scarf,0x3975b4,sign*.24,-.25,-.16,.18,.65,.055);f.rotation.z=sign*.45;}ninja.userData.scarf=scarf;
+  const miko=group('miko');robe(miko,0xfffcf1,0xe3bf76);sphere(miko,0xf9f4e8,0,1.62,0,.53,.5,.53);face(miko);const halo=ring(miko,0xffdc89,.46,.047,0,2.38,0);halo.rotation.x=Math.PI/2;miko.userData.halo=halo;wings(miko,true);for(const sign of [-1,1])sphere(miko,0xf1f6ff,sign*.43,1.04,0,.20,.22,.21);
+  const galaxy=group('galaxy');robe(galaxy,0x293759,0xb9cce9);sphere(galaxy,0x344467,0,1.62,0,.54,.50,.54);visor(galaxy,0x192945,0xe0eeff);const moonOrbit=new THREE.Group();moonOrbit.position.set(0,1.68,0);galaxy.add(moonOrbit);const cres=new THREE.Shape();cres.absarc(0,0,.78,Math.PI*.27,Math.PI*1.73,false);cres.absarc(.35,0,.66,-Math.PI*.73,Math.PI*.73,true);cres.closePath();const cresMesh=new THREE.Mesh(new THREE.ExtrudeGeometry(cres,{depth:.09,bevelEnabled:false}),mat(0xd9e6fa));cresMesh.position.set(0,0,-.55);moonOrbit.add(cresMesh);for(let i=0;i<7;i++){const a=i*2.4;crystal(galaxy,0xc1d8ff,Math.sin(a)*.32,.55+(i%4)*.15,Math.cos(a)*.46,.045,1.3);}galaxy.userData.orbit=moonOrbit;
+
   return variants;
 }
 
@@ -463,7 +504,7 @@ const magnetRing=makeRing(BLUE,1.15); magnetRing.visible=false; world.add(magnet
 const sparkGroup=new THREE.Group();sparkGroup.visible=false;world.add(sparkGroup);
 const sparkMaterial=new THREE.LineBasicMaterial({color:BLUE,transparent:true,opacity:.96,depthWrite:false});
 const sparks=[];let sparkClock=0;
-for(let i=0;i<14;i++){
+for(let i=0;i<36;i++){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(15),3));
   const line=new THREE.Line(geo,sparkMaterial);line.frustumCulled=false;sparkGroup.add(line);sparks.push(line);
@@ -472,36 +513,36 @@ function updateSparks(dt){
   sparkGroup.visible=running&&player.mag&&!player.falling&&player.pos.y>-.1;
   if(!sparkGroup.visible){sparkClock=0;return;}
   sparkGroup.position.copy(player.pos);sparkMaterial.color.setHex(colorByPol(player.pol));
-  sparkClock-=dt;if(sparkClock>0)return;sparkClock=.055;
+  const thunder=selectedSkin(player.pol)==='thunder';sparkClock-=dt;if(sparkClock>0)return;sparkClock=thunder?.035:.055;
   sparks.forEach((line,i)=>{
     const a=(i+Math.random()*.85)*Math.PI*2/sparks.length;
-    const dx=Math.cos(a),dz=Math.sin(a),h=.43+Math.random()*1.28;
-    const start=.37+Math.random()*.12,len=.28+Math.random()*.46;
-    const v=(Math.random()-.5)*.65;
+    const groundArc=thunder&&i>=27;const dx=Math.cos(a),dz=Math.sin(a),h=groundArc?.045:.43+Math.random()*1.28;
+    const start=.37+Math.random()*.12,len=thunder?.65+Math.random()*1.05:.28+Math.random()*.46;
+    const v=groundArc?0:(Math.random()-.5)*.65;
     const attr=line.geometry.attributes.position;
     for(let j=0;j<5;j++){
       const t=j/4,r=start+len*t;
       const zig=j===0||j===4?0:(j%2?1:-1)*(.075+Math.random()*.07);
-      attr.setXYZ(j,dx*r-dz*zig,h+v*t+zig*.65,dz*r+dx*zig);
+      attr.setXYZ(j,dx*r-dz*zig,groundArc?.055+Math.abs(zig)*.12:h+v*t+zig*.65,dz*r+dx*zig);
     }
-    attr.needsUpdate=true;line.visible=Math.random()>.16;
+    attr.needsUpdate=true;line.visible=(thunder||i<14)&&Math.random()>.16;
   });
 }
 
 const fxStyles={
  flame:{color:0xff7438,type:'flame',pose:'wide'},thunder:{color:0xffc24e,type:'bolt',pose:'charge'},samurai:{color:0xff5361,type:'slash',pose:'guard'},demon:{color:0xd85290,type:'shadow',pose:'wide'},solar:{color:0xffc86b,type:'sun',pose:'wide'},
- ice:{color:0x9deaff,type:'ice',pose:'wide'},cyber:{color:0x6eeaff,type:'hex',pose:'cast'},ninja:{color:0x6ca7ff,type:'slash',pose:'guard'},miko:{color:0xb9ddff,type:'rune',pose:'prayer'},galaxy:{color:0xaab3ff,type:'star',pose:'wide'}
+ ice:{color:0x9deaff,type:'ice',pose:'wide'},cyber:{color:0x6eeaff,type:'hex',pose:'cast'},ninja:{color:0x6ca7ff,type:'slash',pose:'guard'},miko:{color:0xe7f5ff,type:'rune',pose:'wide'},galaxy:{color:0xc2ddff,type:'star',pose:'wide'}
 };
 const fxRoot=new THREE.Group();fxRoot.visible=false;world.add(fxRoot);
 const fxMats=[new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,depthWrite:false}),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false})];
-const fxGeos={flame:new THREE.ConeGeometry(.10,.36,6),bolt:new THREE.OctahedronGeometry(.12),slash:new THREE.BoxGeometry(.30,.035,.055),shadow:new THREE.SphereGeometry(.14,8,6),sun:new THREE.SphereGeometry(.09,8,6),ice:new THREE.OctahedronGeometry(.15),hex:new THREE.TorusGeometry(.12,.023,5,6),rune:new THREE.BoxGeometry(.11,.24,.025),star:new THREE.OctahedronGeometry(.10)};
+const fxGeos={flame:new THREE.ConeGeometry(.10,.36,6),bolt:new THREE.OctahedronGeometry(.12),slash:new THREE.BoxGeometry(.30,.035,.055),shadow:new THREE.SphereGeometry(.14,8,6),sun:new THREE.SphereGeometry(.09,8,6),ice:new THREE.OctahedronGeometry(.15),hex:new THREE.TorusGeometry(.12,.023,5,6),rune:new THREE.SphereGeometry(.12,8,5),star:new THREE.OctahedronGeometry(.10)};
 const fxPools={};for(const [type,geo] of Object.entries(fxGeos)){const g=new THREE.Group();g.visible=false;fxRoot.add(g);fxPools[type]=g;for(let i=0;i<12;i++){const m=new THREE.Mesh(geo,fxMats[i%2]);g.add(m);}}
 const fxRing=new THREE.Mesh(new THREE.TorusGeometry(1,.022,5,48),fxMats[1]);fxRing.rotation.x=Math.PI/2;fxRoot.add(fxRing);
 const fxPulse=new THREE.Mesh(new THREE.TorusGeometry(1,.036,6,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));fxPulse.rotation.x=Math.PI/2;fxRoot.add(fxPulse);
 let fxTime=0,fxKick=0,fxLastMag=false,fxLastSkin='';
 function updateSkinFX(dt){
  const id=selectedSkin(player.pol),style=fxStyles[id],active=running&&!player.falling&&player.pos.y>-.1;
- fxRoot.visible=!!style&&active;if(!fxRoot.visible){fxLastMag=false;fxKick=0;return;}
+ fxRoot.visible=!!style&&active;if(!fxRoot.visible){fxLastMag=false;fxKick=0;playerMesh.position.y=player.pos.y;playerMesh.rotation.x=0;return;}
  fxTime+=dt;const mag=player.mag;
  if(mag&&(!fxLastMag||fxLastSkin!==id))fxKick=.52;
  fxLastMag=mag;fxLastSkin=id;fxKick=Math.max(0,fxKick-dt);
@@ -512,9 +553,17 @@ function updateSkinFX(dt){
  fxRing.visible=mag;fxRing.position.y=.10;fxRing.scale.setScalar(1.02+.08*Math.sin(fxTime*4));fxPulse.visible=fxKick>0;fxPulse.position.y=.55;fxPulse.material.color.setHex(colorByPol(player.pol));fxPulse.material.opacity=fxKick/.52*.7;fxPulse.scale.setScalar(.65+1.5*(1-fxKick/.52));
  // Visual arm pose only; movement, jump and magnetic force are untouched.
  if(mag){const arms=[playerMesh.userData.limbs[1],playerMesh.userData.limbs[3]];const blend=fxKick>0?Math.min(1,(.52-fxKick)*12):1;for(let i=0;i<2;i++){const a=arms[i],sign=i===0?-1:1;let z=sign*.85,x=-.42;if(style.pose==='charge'){z=sign*.38;x=-1.10;}if(style.pose==='guard'){z=sign*.25;x=-.9;}if(style.pose==='cast'){z=sign*.28;x=i===0?-.25:-1.35;}if(style.pose==='prayer'){z=sign*-.20;x=-.95;}a.rotation.z=z*blend;a.rotation.x=a.rotation.x*(1-blend)+x*blend;}}
- if(id==='galaxy')playerMesh.userData.details.galaxy.userData.orbit.rotation.y=fxTime*.8;
- if(id==='demon')playerMesh.userData.details.demon.userData.cape.rotation.x=-.18-Math.sin(fxTime*4)*.09-(mag?.23:0);
+ const g=playerMesh.userData.details[id];
+ if(g.userData.wings)g.userData.wings.forEach((w,i)=>{const sign=i===0?-1:1;w.rotation.y=sign*(mag?.10:.75)+Math.sin(fxTime*3)*.18*sign;w.rotation.z=sign*(mag?.10:.24)+Math.sin(fxTime*3)*.10*sign;});
+ if(id==='galaxy')g.userData.orbit.rotation.y=mag?fxTime*1.5:0;
+ if(id==='solar'){g.userData.halo.rotation.z=fxTime*(mag?1.3:.15);g.userData.halo.scale.setScalar(mag?1.13:1);}
+ if(id==='ninja')g.userData.scarf.rotation.x=-.3-Math.sin(fxTime*5)*.2;
+ const floating=['demon','solar','miko','galaxy'].includes(id)||id==='thunder'&&mag;
+ if(floating){const lift=(mag?.38:.23)+.055*Math.sin(fxTime*3);playerMesh.position.y=player.pos.y+lift;fxRoot.position.y+=lift;if(id!=='thunder')sparkGroup.position.y+=lift;for(const l of playerMesh.userData.limbs.filter((_,i)=>i%2===0))l.rotation.x=.12;}
+ else if(id==='ninja')playerMesh.rotation.x=Math.hypot(player.vel.x,player.vel.z)>.15?.23:0;
+ else playerMesh.rotation.x=0;
 }
+const costumeColors={flame:0x38282c,thunder:0x302b37,samurai:0x532e35,demon:0x3d273c,solar:0xffe9bd,ice:0xb8deeb,cyber:0x34485d,ninja:0x26354e,miko:0xf7f4eb,galaxy:0x34466c};
 function setPlayerColors(){
   const col = colorByPol(player.pol);
   playerMesh.userData.bodyMat.color.setHex(col);
@@ -524,9 +573,13 @@ function setPlayerColors(){
   const selected=selectedSkin(player.pol);
   for(const [id,g] of Object.entries(d.details))g.visible=id===selected;
   d.eyeL.visible=d.eyeR.visible=false;
-  d.backBadge.position.z=['space','rabbit','cyber','demon','miko'].includes(selected)?-.64:-.49;
+  d.backBadge.position.z=costumeColors[selected]?-.76:['space','rabbit'].includes(selected)?-.64:-.49;
+  d.badge.position.z=costumeColors[selected]?.59:.45;
+  d.face.visible=!costumeColors[selected];
+  d.bodyMat.color.setHex(costumeColors[selected]??col);d.headMat.color.setHex(costumeColors[selected]??(player.pol===1?0xf18688:0x77b4ef));
+  playerMesh.position.y=player.pos.y;playerMesh.rotation.x=0;
   d.limbs.forEach(l=>l.rotation.z=0);
-  playerMesh.userData.limbs.forEach(l=>l.material.color.setHex(col));
+  playerMesh.userData.limbs.forEach(l=>l.material.color.setHex(costumeColors[selected]??col));
   $('#pol b').textContent = labelByPol(player.pol);
   $('#pol b').style.background = '#'+col.toString(16).padStart(6,'0');
 }
@@ -547,11 +600,79 @@ function makeBox(x,z,pol){
   return {mesh:group,pos:new THREE.Vector3(x,0,z),vel:new THREE.Vector3(),pol,locked:false,glow};
 }
 const boxes = [makeBox(0,10.2,-1), makeBox(0,43.1,1)];
+const factoryCrateSpecs=[{x:2,z:13,pol:-1,room:0},{x:6,z:39,pol:1,room:1},{x:-6,z:74,pol:-1,room:2},{x:6,z:71,pol:1,room:2},{x:6,z:103,pol:-1,room:3}];
+const factoryBoxes=factoryCrateSpecs.map(a=>{const b=makeBox(a.x,a.z,a.pol);b.mesh.visible=false;return b;});
+const activeBoxes=()=>factory()?factoryBoxes:boxes;
 
 const anchor = new THREE.Group();
 const anchorBody = roundedBox(2.2,1.05,1.12,0.12,BLUE); anchorBody.position.y = 0.53; anchorBody.castShadow = true; anchor.add(anchorBody);
 const anchorFace = new THREE.Sprite(new THREE.SpriteMaterial({map: labelTexture('S', BLUE), transparent:true})); anchorFace.position.set(0,0.62,0.58); anchorFace.scale.set(0.56,0.56,0.56); anchor.add(anchorFace);
 anchor.position.set(0,0,27.15); world.add(anchor);
+
+// Scenic meshes are visual only. All walkable surfaces and collision rules remain unchanged.
+const ruinsGroups=[new THREE.Group(),new THREE.Group()];ruinsGroups.forEach(g=>world.add(g));
+const scenicMotion=[[],[]];
+let scenicClock=0;
+const seedRandom=seed=>()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
+const stoneGeo=new THREE.BoxGeometry(1,1,1),rockGeo=new THREE.IcosahedronGeometry(1,0),leafGeo=new THREE.IcosahedronGeometry(1,1),trunkGeo=new THREE.CylinderGeometry(.72,1,1,7),grassGeo=new THREE.ConeGeometry(1,1,3);
+const scenicMats={stone:new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),plant:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95}),wood:new THREE.MeshStandardMaterial({color:0xffffff,roughness:1})};
+const tempObj=new THREE.Object3D();
+function buildRuins(index,ps){
+ const g=ruinsGroups[index],rand=seedRandom(418+index*53),batches=new Map();
+ const add=(geo,mat,c,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{const key=geo.uuid+mat.uuid;if(!batches.has(key))batches.set(key,{geo,mat,items:[]});batches.get(key).items.push({c,x,y,z,sx,sy,sz,rx,ry,rz});};
+ const pick=a=>a[Math.floor(rand()*a.length)];
+ const stone=(...a)=>add(stoneGeo,scenicMats.stone,...a),rock=(...a)=>add(rockGeo,scenicMats.stone,...a),leaf=(...a)=>add(leafGeo,scenicMats.plant,...a);
+ const greens=[0x64875a,0x789e61,0x91b777,0x4d7958,0xa7bf73],stones=[0xa6ab94,0xb6b9a5,0x8f9b88,0xc2bda6,0x9da797];
+ function tree(x,z,scale){const h=4.3*scale;add(trunkGeo,scenicMats.wood,0x7d7053,x,h*.38-1.5,z,.48*scale,h,.55*scale,.10,rand()*6,.06);for(let i=0;i<5;i++){const a=i*2.4,rad=(i?1.3:0)*scale;leaf(pick(greens),x+Math.cos(a)*rad,h-1.1+(i%2)*.55,z+Math.sin(a)*rad,1.8*scale,1.3*scale,1.7*scale,0,a,0);}for(let i=0;i<3;i++){const a=rand()*6.28;rock(0x82785c,x+Math.cos(a)*.7*scale,-.9,z+Math.sin(a)*.7*scale,.9*scale,.25*scale,.45*scale,0,a,.1);}}
+ function pillar(x,z,h,angle){stone(pick(stones),x,-.02,z,1.38,.32,1.38,0,angle);const n=Math.floor(h/.59);for(let i=0;i<n;i++){const offset=i*.045;stone(pick(stones),x+offset,.35+i*.59,z,1.02,.56,1.02,0,angle+i*.025,.05);if(rand()<.7)leaf(pick(greens),x+offset+.46,.40+i*.59,z-.45,.25,.17,.32,0,angle);}if(n>3)stone(0xb9b8a0,x+n*.045,n*.59+.18,z,1.3,.23,1.3,.02,angle,.08);}
+ for(const p of ps){
+  // Irregular individual paving slabs, kept almost flush with existing collision surface.
+  for(let x=-p.w/2+.85;x<p.w/2-.5;x+=1.65)for(let z=-p.d/2+.85;z<p.d/2-.5;z+=1.65){stone(pick(stones),p.x+x,.009,p.z+z,1.57-rand()*.08,.026,1.57-rand()*.09,0,(rand()-.5)*.04);if(rand()<.12){leaf(pick(greens),p.x+x+.72,.018,p.z+z+.63,.33,.036,.16,0,rand()*3);}}
+  for(const side of [-1,1]){
+   const edge=p.x+side*p.w/2;
+   for(let k=0;k<Math.ceil(p.d/3);k++){const z=p.z-p.d/2+1.6+k*3;const x=edge+side*(1.4+rand()*1.9);rock(pick(stones),x,-1.3,z,2.0+rand(),1.3+rand(),1.7+rand(),rand()*.3,rand()*6);leaf(pick(greens),x,-.25,z,1.6,.35,1.6);if(k%2===0)tree(x+side*.6,z,.70+rand()*.5);if(k%3===1)pillar(edge+side*.72,z,1.9+rand()*2,rand()*.4);}
+   for(let k=0;k<Math.ceil(p.d*2);k++){const z=p.z+(rand()-.5)*(p.d-1),x=edge-side*(.24+rand()*.31);const h=.12+rand()*.15;for(let j=0;j<3;j++)add(grassGeo,scenicMats.plant,pick(greens),x+(j-1)*.08,h*.48,z,.065,h,.055,0,rand()*6,(j-1)*.22);if(rand()<.28){leaf(pick([0xffebad,0xe5b4d3,0xf7f7de]),x,h+.045,z,.085,.06,.085);}}
+   // Broken outer walls beyond the playable floor.
+   for(let j=0;j<3;j++){const z=p.z-p.d*.33+j*1.25;stone(pick(stones),edge+side*1.1,.52,z,.65,1.05,1.20,0,.03*side);if(j!==1)stone(pick(stones),edge+side*1.1,1.38,z,.65,.65,1.18,0,.05*side,.06);leaf(pick(greens),edge+side*.74,.9+j*.17,z,.29,.30,.44);}
+  }
+  // Scenic waterfalls outside the puzzle path, with moving foam streaks.
+  const wx=p.x+p.w/2+3.0,wz=p.z+p.d*.18;
+  const fallMat=new THREE.MeshStandardMaterial({color:0x9be2df,roughness:.22,transparent:true,opacity:.68,side:THREE.DoubleSide,depthWrite:false});
+  const fall=new THREE.Mesh(new THREE.PlaneGeometry(2.2,4.6),fallMat);fall.position.set(wx,-.65,wz);fall.rotation.y=-Math.PI/2;g.add(fall);
+  const foam=new THREE.Group();foam.position.set(wx-.025,-.65,wz);foam.rotation.y=-Math.PI/2;g.add(foam);
+  const foamMat=new THREE.MeshBasicMaterial({color:0xe9ffff,transparent:true,opacity:.6,depthWrite:false});const foamGeo=new THREE.PlaneGeometry(.06,.55);
+  for(let i=0;i<10;i++){const f=new THREE.Mesh(foamGeo,foamMat);f.position.set(-1+rand()*2,rand()*4.1-2.05,.025);foam.add(f);}
+  scenicMotion[index].push({type:'fall',obj:foam});
+  // Small drifting butterflies near the edges, away from movable puzzle pieces.
+  for(let i=0;i<3;i++){const b=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),new THREE.MeshBasicMaterial({color:0x7c634f}));b.add(body);const bm=new THREE.MeshBasicMaterial({color:pick([0xffda84,0xf2a5a2,0xd5e8fd]),side:THREE.DoubleSide});const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(.23,.24,.27,.035);sh.quadraticCurveTo(.25,-.15,0,0);const geo=new THREE.ShapeGeometry(sh);for(const sign of [-1,1]){const wing=new THREE.Mesh(geo,bm);wing.scale.x=sign;b.add(wing);}g.add(b);scenicMotion[index].push({type:'butterfly',obj:b,x:p.x-p.w/2+.65+i*.5,z:p.z+(i-1)*2.3,phase:rand()*6.28});}
+ }
+ // One river beneath the islands, visual only, so falling still triggers the old checkpoint rule.
+ const first=ps[0],end=ps.at(-1),lo=first.z-first.d/2-10,hi=end.z+end.d/2+10;
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(index?49:29,hi-lo),new THREE.MeshStandardMaterial({color:0x76bcb6,roughness:.28,metalness:.12,transparent:true,opacity:.88}));water.rotation.x=-Math.PI/2;water.position.set(0,-3.45,(hi+lo)/2);g.add(water);
+ const rippleMat=new THREE.MeshBasicMaterial({color:0xd7f6ea,transparent:true,opacity:.26,depthWrite:false});const rippleGeo=new THREE.PlaneGeometry(1.6,.065);
+ const ripples=new THREE.Group();ripples.position.y=-3.42;g.add(ripples);
+ for(let i=0;i<(index?48:22);i++){const r=new THREE.Mesh(rippleGeo,rippleMat);r.rotation.x=-Math.PI/2;r.position.set((rand()-.5)*(index?46:26),0,lo+rand()*(hi-lo));r.scale.x=.5+rand()*1.5;ripples.add(r);}scenicMotion[index].push({type:'water',obj:ripples});
+ // Distant moss-covered hills and giant stone gateways create an actual horizon.
+ for(const side of [-1,1])for(let z=lo;z<hi;z+=12){const x=side*(index?25:16)+rand()*3;rock(pick(greens),x,-2,z,5+rand()*4,5+rand()*5,5+rand()*4,0,rand()*6);if(rand()>.35)tree(x,z,.9+rand()*.65);}
+ const archZ=end.z+end.d/2+5;for(const sign of [-1,1]){pillar(sign*4,archZ,7,0);stone(0xb5baa4,sign*4,5.9,archZ,1.8,.42,1.8);}
+ stone(0xa0a993,0,6.65,archZ,9.5,1.1,1.7,.02,.01,.035);
+ // Batch static scenery to reduce draw calls on phones.
+ for(const {geo,mat,items} of batches.values()){const mesh=new THREE.InstancedMesh(geo,mat,items.length);items.forEach((a,i)=>{tempObj.position.set(a.x,a.y,a.z);tempObj.rotation.set(a.rx,a.ry,a.rz);tempObj.scale.set(a.sx,a.sy,a.sz);tempObj.updateMatrix();mesh.setMatrixAt(i,tempObj.matrix);mesh.setColorAt(i,new THREE.Color(a.c));});mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.receiveShadow=true;g.add(mesh);}
+}
+buildRuins(0,platforms);buildRuins(1,factoryPlatforms);
+const motes=[];
+for(let i=0;i<2;i++){const rand=seedRandom(572+i),a=new Float32Array(90*3),base=new Float32Array(90*3);for(let k=0;k<90;k++){base[k*3]=(rand()-.5)*(i?24:10);base[k*3+1]=.5+rand()*5;base[k*3+2]=rand()*(i?148:51);}a.set(base);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffedba,size:.055,transparent:true,opacity:.72,depthWrite:false}));m.frustumCulled=false;ruinsGroups[i].add(m);motes.push({m,base});}
+// Existing interactive objects receive readable stone surfaces, but keep the original dimensions.
+for(const m of [...platformMeshes,...factoryPlatformMeshes]){m.children[0].material.color.setHex(0x9ba691);m.children[1].material.color.setHex(0x7f8c75);m.children.slice(2).forEach(a=>a.visible=false);}
+for(const s of [...stations,...factoryStations]){s.mesh.children[0].material.color.setHex(0x9a9e86);for(let i=0;i<10;i++){const a=i*Math.PI/5;const m=new THREE.Mesh(new THREE.BoxGeometry(.11,.035,.25),new THREE.MeshStandardMaterial({color:0xcbd1ac}));m.position.set(Math.sin(a)*1.10,.135,Math.cos(a)*1.10);m.rotation.y=a;s.mesh.add(m);}}
+for(const b of [...boxes,...factoryBoxes]){const m=b.mesh.children[0];m.material.color.setHex(b.pol===1?0x9a5a55:0x5a7995);m.material.roughness=.98;const mat=new THREE.MeshStandardMaterial({color:b.pol===1?0xe68d83:0x80b8f2,emissive:colorByPol(b.pol),emissiveIntensity:.15});for(const side of [-1,1])for(const h of [.19,.84]){const bar=new THREE.Mesh(new THREE.BoxGeometry(.035,.055,.81),mat);bar.position.set(side*.51,h,0);b.mesh.add(bar);const bar2=new THREE.Mesh(new THREE.BoxGeometry(.81,.055,.035),mat);bar2.position.set(0,h,side*.51);b.mesh.add(bar2);}}
+anchorBody.material.color.setHex(0x597c9b);
+for(const b of [bridge,bridge2,...factorySpans.map(a=>a.mesh)]){b.children[0].material=b.children[0].material.clone();b.children[0].material.color.setHex(0xaeb6a0);for(const m of b.children.slice(1)){m.material=m.material.clone();m.material.color.setHex(0x778c79);}}
+for(const m of gate.children.slice(0,3)){m.material.color.setHex(0xa3aa8f);}
+// Replace industrial markings with muted stone, keep all original signs and collision wall geometry.
+factoryDecor.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.geometry.parameters?.height>1?0x939c87:0xb8ae85);}});
+function setRuinsLevel(f){ruinsGroups[0].visible=!f;ruinsGroups[1].visible=f;scene.fog.color.setHex(0xc6dec9);scene.fog.near=22;scene.fog.far=65;sky.material.color.setHex(0xd5ead5);scene.background.setHex(0xd5ead5);hemi.groundColor.setHex(0x8a9b75);sun.color.setHex(0xffefd1);}
+function animateRuins(dt){scenicClock+=dt;const dust=motes[factory()?1:0],attr=dust.m.geometry.attributes.position;for(let i=0;i<90;i++)attr.setXYZ(i,dust.base[i*3]+Math.sin(scenicClock*.42+i)*.42,dust.base[i*3+1]+Math.sin(scenicClock*.65+i*1.7)*.24,dust.base[i*3+2]+Math.cos(scenicClock*.32+i)*.60);attr.needsUpdate=true;for(const a of scenicMotion[factory()?1:0]){if(a.type==='fall'){for(const m of a.obj.children){m.position.y-=dt*1.45;if(m.position.y< -2.1)m.position.y+=4.2;}}else if(a.type==='water'){a.obj.position.x=Math.sin(scenicClock*.5)*.55;}else if(a.type==='butterfly'){const t=scenicClock*.8+a.phase;a.obj.position.set(a.x+Math.sin(t)*.65,1.15+Math.sin(t*1.4)*.32,a.z+Math.cos(t)*.85);a.obj.rotation.y=t+Math.PI/2;const flap=Math.sin(scenicClock*12+a.phase)*.8;a.obj.children[1].rotation.y=flap;a.obj.children[2].rotation.y=-flap;}}}
 
 const particles = [];
 function burst(x,y,z,colorHex){
@@ -582,7 +703,7 @@ let screen='title';
 let floatClock=0;
 function animateSpots(dt){
   floatClock+=dt;
-  stations.forEach((s,i)=>{
+  activeStations().forEach((s,i)=>{
     const active=running && player.nearStation===s;
     s.flash=Math.max(0,s.flash-dt);
     s.spin+=dt*(s.flash>0?8:active?1.75:.85);
@@ -610,8 +731,8 @@ function showPanel(name, html, menuStyle=true){
   $('#panel').innerHTML=html; $('#overlay').hidden=false;
 }
 function showTitle(){
-  resetGame();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.9</div>');
+  level="practice";resetGame();
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.12</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;
 }
@@ -627,7 +748,19 @@ function showNickname(){
   $('#nicknameForm').onsubmit=e=>{e.preventDefault();if(composing||nicknameChars(input.value).length>NICKNAME_LIMIT)return;const saved=saveNickname(input.value);input.blur();showTitle();if(!saved){const notice=document.createElement('div');notice.className='sub';notice.textContent='端末に保存できなかったため、今回は起動中のみ有効です。';$('#panel').append(notice);}};
   $('#nicknameCancel').onclick=()=>{input.blur();showTitle();};refresh();
 }
+const skinThumbs=new Map();
+function realSkinThumb(id,pole){
+ const key=pole+id;if(skinThumbs.has(key))return skinThumbs.get(key);
+ const oldPol=player.pol,oldSkin=skins[pole],oldPos=playerMesh.position.clone(),oldRot=playerMesh.rotation.clone();
+ const preview=new THREE.Scene();preview.background=new THREE.Color(0xe7eee7);preview.add(new THREE.HemisphereLight(0xffffff,0x929d9f,2));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(3,5,4);preview.add(light);
+ const cam=new THREE.PerspectiveCamera(38,1,.1,30);cam.position.set(3,2.5,6.2);cam.lookAt(0,1.4,0);
+ const oldSize=renderer.getSize(new THREE.Vector2()),oldRatio=renderer.getPixelRatio();let url='';
+ try{player.pol=pole==='N'?1:-1;skins[pole]=id;setPlayerColors();preview.add(playerMesh);playerMesh.position.set(0,0,0);playerMesh.rotation.set(0,.12,0);renderer.setPixelRatio(1);renderer.setSize(160,160,false);renderer.render(preview,cam);url=renderer.domElement.toDataURL('image/png');}
+ catch(e){}finally{world.add(playerMesh);player.pol=oldPol;skins[pole]=oldSkin;setPlayerColors();playerMesh.position.copy(oldPos);playerMesh.rotation.copy(oldRot);renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);}
+ if(url)skinThumbs.set(key,url);return url;
+}
 function skinPreview(id,pole){
+  const thumb=realSkinThumb(id,pole);if(thumb)return `<img class="skin-thumb" src="${thumb}" alt="">`;
   const c=pole==='N'?'#dd5b60':'#438bdb',head=pole==='N'?'#e87b83':'#77b4ef';
   if(fxStyles[id]){
     const accent='#'+fxStyles[id].color.toString(16).padStart(6,'0');
@@ -650,19 +783,27 @@ function showSkins(){
 }
 
 function showModes(){
-  showPanel('modes','<div class="menu-kicker">MAGNET MATES</div><h2>モード選択</h2><button class="mode-choice" id="practice">練習モード<small>ひとりで磁力の使い方を練習しよう</small></button><button class="secondary" id="backTitle">戻る</button>');
-  $('#practice').onclick=startPractice;$('#backTitle').onclick=showTitle;
+  const unlocked=progress.practice;
+  showPanel('modes',`<div class="menu-kicker">MAGNET MATES / ADVENTURE</div><h2>モード選択</h2><button class="mode-choice" id="practice">練習モード <span class="stage-result">${unlocked?'CLEAR ✓':'START'}</span><small>はじまりのマグ遺跡</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="solo" ${unlocked?'':'disabled'}>ソロモード <span class="stage-result">${unlocked?'1人':'🔒'}</span><small>${unlocked?'ひとりで遺跡を探検':'練習クリアで解放'}</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="coop" ${unlocked?'':'disabled'}>協力モード <span class="stage-result">${unlocked?'開発中':'🔒'}</span><small>${unlocked?'2〜4人・オンライン通信は未実装':'練習クリアで解放'}</small></button><button class="secondary" id="backTitle">戻る</button>`);
+  $('#practice').onclick=()=>startLevel('practice');$('#solo').onclick=showStages;$('#coop').onclick=()=>{if(!progress.practice)return;showPanel('coop','<h2>協力モード</h2><p>2〜4人で遊べるオンライン協力モードは開発中です。</p><button id="backModes">戻る</button>');$('#backModes').onclick=showModes;};$('#backTitle').onclick=showTitle;
+}
+function showStages(){
+ if(!progress.practice){showModes();return;}
+ const stages=[['緑に眠る遺跡','森・石橋・磁力石の謎解き'],['浮遊石の島','雲海・反発ジャンプ'],['磁導機関の神殿','巨大歯車・古代からくり'],['マグトイ遺跡','巨大な積み木・汽車・おもちゃの世界']];
+ showPanel('stages',`<div class="menu-kicker">SOLO ADVENTURE</div><h2>ステージ選択</h2>${stages.map((a,i)=>`<button class="mode-choice stage-theme-${i} ${i?'stage-locked':''}" id="stage${i}" ${i?'disabled':''}>STAGE 0${i+1}　${a[0]} <span class="stage-result">${i?(i===1&&progress.factory?'開発中':'🔒 開発中'):progress.factory?'CLEAR ✓':'START'}</span><small>${a[1]}</small></button>`).join('')}<button class="secondary" id="backModes">戻る</button>`);$('#stage0').onclick=()=>startLevel('factory');$('#backModes').onclick=showModes;
 }
 function resumePractice(){
   screen='practice';clearInput();running=true;$('#hud').hidden=false;$('#overlay').hidden=true;
 }
-function startPractice(){
-  resetGame();resumePractice();notify('まず黄色い台を踏んでみよう！',3);
+function startLevel(id){
+  if(!['practice','factory'].includes(id)||id==='factory'&&!progress.practice){showModes();return;}
+  level=id;resetGame();resumePractice();notify(factory()?'全4エリア！ 青い箱を左の台まで運ぼう！':'まず黄色い台を踏んでみよう！',3);
 }
+function startPractice(){startLevel(level);}
 function pausePractice(){
   if(!running)return;
-  showPanel('pause','<div class="menu-kicker">MAGNET MATES</div><h2>メニュー</h2><button id="resume">練習に戻る</button><button class="secondary" id="restart">最初から</button><button class="secondary" id="quit">タイトルへ戻る</button>');
-  $('#resume').onclick=resumePractice;$('#restart').onclick=startPractice;$('#quit').onclick=showTitle;
+  showPanel('pause','<div class="menu-kicker">MAGNET MATES</div><h2>メニュー</h2><button id="resume">ゲームに戻る</button><button class="secondary" id="restart">最初から</button><button class="secondary" id="stageReturn">ステージ選択へ</button><button class="secondary" id="quit">タイトルへ戻る</button>');
+  $('#resume').onclick=resumePractice;$('#restart').onclick=startPractice;$('#stageReturn').onclick=factory()?showStages:showModes;$('#quit').onclick=showTitle;
 }
 
 function notify(text, seconds=2.2){
@@ -679,8 +820,10 @@ function hideNoticeIfNeeded(){
 
 function withinBox(x,z,b){ return Math.abs(x-b.x) <= b.w/2 && Math.abs(z-b.z) <= b.d/2; }
 function onFloorXZ(x,z){
-  if(platforms.some(p => withinBox(x,z,p))) return true;
-  if(bridge.visible && Math.abs(x) <= 1.65 && z >= 15.0 && z <= 20.0) return true;
+  if(activePlatforms().some(p => withinBox(x,z,p))) return true;
+  if(factory())return factorySpans.some(span=>span.mesh.visible&&withinBox(x,z,span));
+  if(bridge.visible && Math.abs(x-bridge.position.x) <= 1.65 && z >= 15.0 && z <= 20.0) return true;
+  if(factory() && bridge2.visible && Math.abs(x-bridge2.position.x)<=1.65 && z>=31 && z<=37)return true;
   return false;
 }
 function surfaceHeight(x,z){ return onFloorXZ(x,z) ? 0 : -Infinity; }
@@ -701,40 +844,64 @@ function clipAxis(pos,axis,delta,obstacle,clearance=.93,clearZ=clearance){
 function movePlayerAxis(axis,delta){
   let step=delta;
   if(player.pos.y<1.10){
-    for(const b of boxes)step=clipAxis(player.pos,axis,step,b.pos,.98,.98);
-    step=clipAxis(player.pos,axis,step,anchor.position,1.55,1.01);
+    for(const b of activeBoxes())step=clipAxis(player.pos,axis,step,b.pos,.98,.98);
+    if(!factory())step=clipAxis(player.pos,axis,step,anchor.position,1.55,1.01);
   }
+  if(factory())for(const w of factoryWalls)if(player.pos.y<w.h)step=clipAxis(player.pos,axis,step,w,w.w/2+.43,w.d/2+.43);
   player.pos[axis]+=step;if(Math.abs(step-delta)>1e-6)player.vel[axis]=0;
 }
 function padOccupiedByBox(i){
   const b=boxes[i],p=targetPads[i];return Math.hypot(b.pos.x-p.x,b.pos.z-p.z)<=.86;
 }
+function factoryPadByBox(i){const p=factoryPads[i];return factoryBoxes.some((b,k)=>factoryCrateSpecs[k].room===p.room&&Math.hypot(b.pos.x-p.x,b.pos.z-p.z)<=.86);}
+function setPadActive(p,active){p.base.material.color.setHex(active?0x86c69f:0xf2d17b);p.center.material.color.setHex(active?0xb9f2d0:0xfff7dd);p.ring.material.color.setHex(active?0x319b68:0xbc8c35);}
 function refreshBridge(announce=true){
-  const p=targetPads[0];
-  const byPlayer=player.ground&&Math.abs(player.pos.y)<.12&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<=1;
-  const byBox=padOccupiedByBox(0),active=byPlayer||byBox;
-  if(bridge.visible!==active&&announce&&player.stage===0){
-    notify(active?(byBox?'箱の重さで橋が出た！ 磁力をOFFにしよう':'踏んでいる間だけ橋が出るよ！'):'重さがなくなって橋が消えた',2.2);
+  if(factory()){
+    const occupied=factoryPads.map((p,i)=>{const a=factoryPadByBox(i)||(player.ground&&Math.abs(player.pos.y)<.12&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<=1);setPadActive(p,a);return a;});
+    factorySpans.forEach((span,i)=>{const active=span.pads.every(j=>occupied[j]);if(active!==span.mesh.visible&&announce&&player.stage===i)notify(active?'橋が出た！ 箱を残して渡ろう':'橋が消えた！ 台の重さを確認',2.2);span.mesh.visible=active;});
+    return;
   }
-  bridge.visible=active;
-  p.base.material.color.setHex(active?0x86c69f:0xf2d17b);
-  p.center.material.color.setHex(active?0xb9f2d0:0xfff7dd);
-  p.ring.material.color.setHex(active?0x319b68:0xbc8c35);
-  return byBox;
+  for(let i=0;i<(factory()?2:1);i++){
+    const p=targetPads[i], span=i===0?bridge:bridge2;
+    const byPlayer=player.ground&&Math.abs(player.pos.y)<.12&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<=1;
+    const byBox=padOccupiedByBox(i),active=byPlayer||byBox;
+    if(span.visible!==active&&announce&&player.stage===i){
+      notify(active?(byBox?'箱の重さで橋が出た！ 磁力をOFFにしよう':'踏んでいる間だけ橋が出るよ！'):'重さがなくなって橋が消えた',2.2);
+    }
+    span.visible=active;
+    p.base.material.color.setHex(active?0x86c69f:0xf2d17b);
+    p.center.material.color.setHex(active?0xb9f2d0:0xfff7dd);
+    p.ring.material.color.setHex(active?0x319b68:0xbc8c35);
+  }
+  return padOccupiedByBox(0);
 }
-
-function resetBoxPositions(){
-  if(!boxes[0].locked){ boxes[0].pos.set(0,0,10.2); boxes[0].vel.set(0,0,0); }
-  if(!boxes[1].locked){ boxes[1].pos.set(0,0,43.1); boxes[1].vel.set(0,0,0); }
+function initialBox(i){return factory()?(i===0?[2.5,10]:[2.5,24]):(i===0?[0,10.2]:[0,43.1]);}
+function resetOneBox(i){const [x,z]=initialBox(i);boxes[i].pos.set(x,0,z);boxes[i].vel.set(0,0,0);}
+function resetBoxPositions(){boxes.forEach((b,i)=>{if(!b.locked)resetOneBox(i);});}
+function configureLevel(){
+  const f=factory();
+  setRuinsLevel(f);
+  bridge.position.x=0;bridge.visible=false;bridge2.visible=false;
+  launchMesh.visible=anchor.visible=!f;factoryDecor.visible=f;secondPadSign.visible=false;
+  platformMeshes.forEach(m=>m.visible=!f);factoryPlatformMeshes.forEach(m=>m.visible=f);
+  stations.forEach(a=>a.mesh.visible=!f);factoryStations.forEach(a=>a.mesh.visible=f);
+  targetPads.forEach(p=>{p.mesh.visible=!f;setPadActive(p,false);});factoryPads.forEach(p=>{p.mesh.visible=f;setPadActive(p,false);});
+  boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
+  gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
+  $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
+  $('#levelLabel').textContent=levelName()+' / v0.12';
 }
+function resetFactoryBox(i){const a=factoryCrateSpecs[i],b=factoryBoxes[i];b.pos.set(a.x,0,a.z);b.vel.set(0,0,0);b.locked=false;b.glow.visible=false;b.mesh.position.copy(b.pos);}
 
 function resetGame(){
-  const cp = checkpoints[0];
+  configureLevel();
+  const cp = activeCheckpoints()[0];
   player.pos.set(cp.x,0,cp.z); player.vel.set(0,0,0); player.pol = cp.pol; player.ground = true; player.canLaunch = true; player.checkpoint = 0; player.mag = false; player.stage = 0; player.falling = false;
   cameraYaw = 0; cameraPitch = 0.48; timer = 0; last = 0; running = false; cleared = false;
-  bridge.visible = false; gate.userData.bars.visible = true;
+  bridge.visible = false; bridge2.visible=false; gate.userData.bars.visible = !factory();
   boxes[0].locked = false; boxes[1].locked = false;
-  boxes[0].mesh.visible = true; boxes[1].mesh.visible = true;
+  boxes[0].mesh.visible = !factory(); boxes[1].mesh.visible = !factory();
+  factoryBoxes.forEach((b,i)=>resetFactoryBox(i));
   resetBoxPositions();
   boxes.forEach(b=>{b.mesh.position.copy(b.pos);b.glow.visible=false;});
   player.nearStation=null; player.moveYaw=0; playerMesh.rotation.y=0; playerMesh.position.copy(player.pos); cameraReady=false;
@@ -745,11 +912,11 @@ function resetGame(){
 }
 
 function respawn(){
-  const cp = checkpoints[player.checkpoint];
+  const cp = activeCheckpoints()[player.checkpoint];
   player.pos.set(cp.x,0,cp.z); player.vel.set(0,0,0); player.pol = cp.pol; player.mag = false; player.ground = true; player.canLaunch = true; player.falling = false;
   setPlayerColors();
-  if(player.checkpoint === 0 && !padOccupiedByBox(0)){ boxes[0].pos.set(0,0,10.2); boxes[0].vel.set(0,0,0); }
-  if(player.checkpoint === 2 && !boxes[1].locked){ boxes[1].pos.set(0,0,43.1); boxes[1].vel.set(0,0,0); }
+  if(factory()){factoryCrateSpecs.forEach((a,i)=>{if(a.room===player.checkpoint)resetFactoryBox(i);});}
+  else {if(player.checkpoint===0&&!padOccupiedByBox(0))resetOneBox(0);if(player.checkpoint===2&&!boxes[1].locked)resetOneBox(1);}
   $('#mag').classList.remove('active'); $('#mag small').textContent = 'OFF';
   boxes.forEach(b=>b.mesh.position.copy(b.pos));refreshBridge(false);
   notify('チェックポイントから再開',1.8);
@@ -762,6 +929,12 @@ function updateHUD(){
     player.pol === -1 ? '磁力ONで黄色い発射台から反発' : 'マグスポでS極に変更',
     boxes[1].locked ? '開いたゲートをくぐってゴールへ' : (player.pol === 1 ? 'N極同士の反発で赤い箱を押す' : 'マグスポでN極に変更')
   ];
+  if(factory()){
+    const t=['① 引き寄せエリア','② 反発エリア','③ ダブルスイッチ','④ 迂回ルート','⑤ ゴールへ'];
+    const ready=i=>factorySpans[i].pads.every(factoryPadByBox);
+    const d=[ready(0)?'磁力OFF・左の橋へ':player.pol===1?'青い箱を左の台へ運ぼう':'マグスポでN極に変更',ready(1)?'磁力OFF・右の橋へ':'赤い箱を反発で奥の台へ',ready(2)?'両方ON！ 磁力OFFで橋へ':`2つの台に箱を置こう (${[2,3].filter(factoryPadByBox).length}/2)`,ready(3)?'磁力OFF・細い橋を渡ろう':'壁の手前を回って青い箱を奥の台へ','ゴールゲートをくぐろう'];
+    titles.splice(0,titles.length,...t);desc.splice(0,desc.length,...d);
+  }
   $('#objective').textContent = titles[player.stage];
   $('#detail').textContent = desc[player.stage];
   [...document.querySelectorAll('.steps i')].forEach((el,i)=>{
@@ -772,9 +945,12 @@ function updateHUD(){
 }
 
 function finish(){
+  const newlyUnlocked=!factory()&&!progress.practice;
+  const saved=recordClear(level);
   cleared=true;player.mag=false;magnetRing.visible=false;
-  showPanel('clear',`<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>練習モード クリア！</h2><p>クリアタイム　${Math.floor(timer/60)}分 ${String(Math.floor(timer%60)).padStart(2,'0')}秒</p><button id="again">もう一度遊ぶ</button><button class="secondary" id="modeReturn">モード選択へ</button>`);
-  $('#again').onclick=startPractice;$('#modeReturn').onclick=showModes;
+  showPanel('clear',`<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>${levelName()} クリア！</h2><p>クリアタイム　${Math.floor(timer/60)}分 ${String(Math.floor(timer%60)).padStart(2,'0')}秒</p>${newlyUnlocked?'<p><strong>🔓 ソロモード・協力モード 解放！</strong></p>':''}${!saved?'<p>端末に保存できなかったため、解放は今回の起動中のみ有効です。</p>':''}${!factory()?'<button id="nextStage">次のステージへ</button>':''}<button class="secondary" id="again">もう一度遊ぶ</button><button class="secondary" id="modeReturn">ステージ選択へ</button>`);
+  if($('#nextStage'))$('#nextStage').onclick=showStages;
+  $('#again').onclick=startPractice;$('#modeReturn').onclick=factory()?showStages:showModes;
 }
 
 function toggleMag(){
@@ -786,7 +962,7 @@ function toggleMag(){
 
 function switchPol(){
   if(!running || player.falling) return;
-  const spot=player.ground && stations.find(s=>Math.hypot(player.pos.x-s.x, player.pos.z-s.z)<1.25);
+  const spot=player.ground && activeStations().find(s=>Math.hypot(player.pos.x-s.x, player.pos.z-s.z)<1.25);
   if(!spot){notify('極性変更はマグスポの上だけ！');return;}
   spot.flash=.65;player.pol *= -1;
   setPlayerColors();
@@ -855,13 +1031,18 @@ function step(dt){
     respawn();
   }
 
-  // stage progression
-  if(player.ground && player.pos.z > 20.3 && player.checkpoint < 1){ player.checkpoint = 1; player.stage = 1; player.canLaunch = true; notify('チェックポイント！ 次は反発ジャンプ',2.4); updateHUD(); }
-  if(player.ground && player.pos.z > 37.3 && player.checkpoint < 2){ player.checkpoint = 2; player.stage = 2; player.canLaunch = true; notify('成功！ 最後は赤い箱を押そう',2.4); updateHUD(); }
+  // stage progression: reaching the next island is a checkpoint.
+  if(factory()){
+    const next=player.checkpoint+1;
+    if(player.ground&&next<factoryPlatforms.length&&withinBox(player.pos.x,player.pos.z,factoryPlatforms[next])&&player.pos.z>factoryPlatforms[next].z-factoryPlatforms[next].d/2+.25){player.checkpoint=next;player.stage=next;notify(next===4?'最終エリア！ ゴールへ':'チェックポイント！ 次のエリアへ',2.4);}
+  }else{
+    if(player.ground && player.pos.z > 20.3 && player.checkpoint < 1){player.checkpoint=1;player.stage=1;player.canLaunch=true;notify('チェックポイント！ 次は反発ジャンプ',2.4);updateHUD();}
+    if(player.ground && player.pos.z > 37.3 && player.checkpoint < 2){player.checkpoint=2;player.stage=2;player.canLaunch=true;notify('成功！ 最後は赤い箱を押そう',2.4);updateHUD();}
+  }
 
   // stations
   player.nearStation = null;
-  for(const s of stations){
+  for(const s of activeStations()){
     const near = new THREE.Vector2(player.pos.x-s.x, player.pos.z-s.z).length() < 1.25 && player.ground;
     s.mesh.userData.glow.material.color.setHex(near ? 0x44e69b : GOLD);
     s.mesh.userData.glow.material.opacity = near ? 1 : .75;
@@ -870,14 +1051,14 @@ function step(dt){
 
   // launch pad reaction
   const onLaunch = Math.abs(player.pos.x - launchPad.x) <= launchPad.w/2 && Math.abs(player.pos.z - launchPad.z) <= launchPad.d/2;
-  if(player.mag && player.pol === launchPad.pol && onLaunch && player.ground && player.stage === 1 && player.canLaunch){
+  if(!factory() && player.mag && player.pol === launchPad.pol && onLaunch && player.ground && player.stage === 1 && player.canLaunch){
     player.vel.y = 7.6; player.vel.x = 0; player.vel.z = 8.6; player.ground = false; player.canLaunch = false;
     burst(player.pos.x, .2, player.pos.z, GOLD); notify('反発ジャンプ！',1.7);
   }
   if(player.ground && player.stage !== 1){ player.canLaunch = true; }
 
   // boxes magnetic interaction
-  boxes.forEach((b, i)=>{
+  activeBoxes().forEach((b, i)=>{
     if(b.locked) return;
     const dx = b.pos.x - player.pos.x;
     const dz = b.pos.z - player.pos.z;
@@ -893,20 +1074,25 @@ function step(dt){
     }
     const v = Math.hypot(b.vel.x,b.vel.z);
     if(v > 3.8){ b.vel.x *= 3.8/v; b.vel.z *= 3.8/v; }
-    const xLimit = 4.65;
-    const lo = i===0 ? 1 : 37.8,hi=i===0 ? 14.1 : 47.9;
+    const room=factory()?factoryPlatforms[factoryCrateSpecs[i].room]:null;
+    const xLimit=room?room.w/2-.85:4.65;
+    const lo=room?room.z-room.d/2+.85:i===0?1:37.8,hi=room?room.z+room.d/2-.85:i===0?14.1:47.9;
     // The crate can move only when its magnetic velocity moves it.
     // If it hits the player, stop at contact instead of allowing overlap.
     for(const axis of ['x','z']){
       const delta=b.vel[axis]*dt;
-      const step=player.pos.y<1.10?clipAxis(b.pos,axis,delta,player.pos,.98,.98):delta;
+      let step=player.pos.y<1.10?clipAxis(b.pos,axis,delta,player.pos,.98,.98):delta;
+      if(factory()){
+        for(const other of factoryBoxes)if(other!==b)step=clipAxis(b.pos,axis,step,other.pos,1.05,1.05);
+        for(const w of factoryWalls)step=clipAxis(b.pos,axis,step,w,w.w/2+.55,w.d/2+.55);
+      }
       const low=axis==='x'?-xLimit:lo,high=axis==='x'?xLimit:hi;
       const next=clamp(b.pos[axis]+step,low,high);
       if(Math.abs(next-b.pos[axis]-delta)>1e-6)b.vel[axis]=0;
       b.pos[axis]=next;
     }
 
-    if(i===1 && new THREE.Vector2(b.pos.x-targetPads[i].x, b.pos.z-targetPads[i].z).length() < 0.74 && (player.pos.y>=1.10 || Math.abs(player.pos.x-targetPads[i].x)>=.98 || Math.abs(player.pos.z-targetPads[i].z)>=.98)){
+    if(!factory() && i===1 && new THREE.Vector2(b.pos.x-targetPads[i].x, b.pos.z-targetPads[i].z).length() < 0.74 && (player.pos.y>=1.10 || Math.abs(player.pos.x-targetPads[i].x)>=.98 || Math.abs(player.pos.z-targetPads[i].z)>=.98)){
       b.locked = true;
       b.pos.set(targetPads[i].x,0,targetPads[i].z);
       b.vel.set(0,0,0);
@@ -921,7 +1107,7 @@ function step(dt){
   refreshBridge();
   if(player.ground && !onFloorXZ(player.pos.x,player.pos.z)){player.ground=false;}
 
-  if(player.ground && !gate.userData.bars.visible && player.pos.z > 49.5 && Math.abs(player.pos.x) < 3) finish();
+  if(player.ground && player.checkpoint===(factory()?4:2) && !gate.userData.bars.visible && player.pos.z > (factory()?146:49.5) && Math.abs(player.pos.x) < 3) finish();
 
   // visual updates
   playerMesh.position.copy(player.pos);
@@ -966,6 +1152,9 @@ function updateCamera(dt){
   else cameraFocus.lerp(focus,1-Math.exp(-dt*12));
   camera.position.copy(cameraFocus).add(offset);
   camera.lookAt(cameraFocus);
+  sky.position.copy(camera.position);
+  if(factory()){sun.position.set(player.pos.x+7,16,player.pos.z+8);sun.target.position.set(player.pos.x,0,player.pos.z);groundPlane.position.z=player.pos.z;}
+  else{sun.position.set(7,16,8);sun.target.position.set(0,0,0);groundPlane.position.z=0;}
 }
 
 const nameProjection=new THREE.Vector3();
@@ -974,11 +1163,11 @@ function updateNicknameTag(){
   if(screen!=='practice'||!running){tag.hidden=true;return;}
   // Screen-space label stays legible at the existing zoom and above every skin.
   const skin=selectedSkin(player.pol);
-  const height=skin==='rabbit'||skin==='ice'||skin==='flame'?2.85:2.65;
+  const height=costumeColors[skin]?3.15:skin==='rabbit'?2.85:2.65;
   camera.updateMatrixWorld();
   nameProjection.copy(player.pos);nameProjection.y+=height;nameProjection.project(camera);
   if(nameProjection.z < -1||nameProjection.z > 1||Math.abs(nameProjection.x)>1||Math.abs(nameProjection.y)>1){tag.hidden=true;return;}
-  if(tag.textContent!==nickname)tag.textContent=nickname;
+  const label=labelByPol(player.pol)+" · "+nickname;if(tag.textContent!==label)tag.textContent=label;tag.style.borderColor=player.pol===1?"#f17c83":"#78baff";
   tag.style.left=((nameProjection.x+1)*.5*innerWidth)+'px';
   tag.style.top=((1-nameProjection.y)*.5*innerHeight)+'px';
   tag.hidden=false;
@@ -988,6 +1177,7 @@ function animate(t){
   last = t;
   if(running) step(dt); else updateCamera(dt || 0.016), hideNoticeIfNeeded();
   animateSpots(dt);
+  animateRuins(dt);
   updateSparks(dt);
   updateSkinFX(dt);
   updateNicknameTag();
