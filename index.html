@@ -56,13 +56,21 @@ button{font:inherit;border:0;cursor:pointer}
 .logo span:first-child{color:#dd5b60}.logo span:last-child{color:#438bdb}
 .panel h2{font-size:16px;margin:7px 0}.panel p{font-size:13px;line-height:1.6;color:#47616a;margin:7px 0}.panel button{width:100%;margin-top:8px;padding:12px 18px;border-radius:16px;background:#264b5b;color:#fff;font-size:16px;font-weight:950}.sub{font-size:10px;color:#75858b}.hintkeys{font-size:10px;color:#75858b;margin-top:6px}
 @media (orientation:portrait){#notice{bottom:158px;max-width:88vw}#lookHint{bottom:174px}.brand{font-size:10px}.mission strong{font-size:12px}#stick{width:110px;height:110px}#knob{left:33px;top:33px;width:42px;height:42px}}
+
+#overlay.skin-screen .panel{max-width:650px;width:min(650px,94vw);padding:12px 16px;touch-action:pan-y;overscroll-behavior:contain}
+.skin-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.skin-side{min-width:0}.skin-side h3{font-size:13px;margin:4px 0 5px}.skin-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.panel .skin-option{min-width:0;padding:4px 2px 6px;margin:0;background:#eef3ef;color:#264b5b;border:2px solid transparent;border-radius:11px;font-size:10px;line-height:1.15;touch-action:manipulation;display:flex;align-items:center;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.skin-option svg{width:100%;height:clamp(48px,20vh,88px);display:block}.panel .skin-option[aria-pressed=true]{border-color:var(--pole);background:white;box-shadow:0 0 0 1px var(--pole)}
+.skin-summary{font-size:12px;font-weight:800;color:#365562;margin:8px 0 0}.skin-screen .panel p{margin:3px 0 6px;font-size:11px}.skin-screen .panel h2{margin:2px 0 4px}.skin-screen .panel .secondary{margin-top:6px}
+@media(orientation:portrait){.skin-columns{grid-template-columns:1fr}.skin-option svg{height:75px}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="hud" hidden>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small">練習モード / v0.5</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small">練習モード / v0.7</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div class="hud-actions"><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
@@ -285,6 +293,11 @@ function makeTargetPad(p){
   center.position.y = 0.165; g.add(center);
   const ring = makeRing(0xbc8c35, .76); ring.position.y = 0.19; g.add(ring);
   g.position.set(p.x,0,p.z); world.add(g); p.mesh = g;
+  p.base=base;p.center=center;p.ring=ring;
+  if(p.id==='pad0'){
+    const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture('重さスイッチ'),transparent:true,depthWrite:false}));
+    sign.position.set(0,.95,-1.15);sign.scale.set(2.1,.62,1);g.add(sign);
+  }
 }
 targetPads.forEach(makeTargetPad);
 
@@ -306,6 +319,12 @@ function buildGate(){
   world.add(gate);
 }
 buildGate();
+
+const skinCatalog={N:[{id:'basic',name:'マグ'},{id:'cat',name:'マグキャット'},{id:'knight',name:'マグナイト'}],S:[{id:'basic',name:'マグ'},{id:'rabbit',name:'マグラビット'},{id:'space',name:'マグスペース'}]};
+const skins={N:'basic',S:'basic'};
+try{const saved=JSON.parse(localStorage.getItem('magnet-mates-skins-v1')||'{}');for(const k of ['N','S'])if(skinCatalog[k].some(a=>a.id===saved?.[k]))skins[k]=saved[k];}catch(e){}
+function saveSkins(){try{localStorage.setItem('magnet-mates-skins-v1',JSON.stringify(skins));}catch(e){}}
+function selectedSkin(pol){return skins[labelByPol(pol)];}
 
 const player = {
   pos: new THREE.Vector3(0,0,2),
@@ -340,9 +359,35 @@ function buildPlayerMesh(){
     const leg = roundedBox(0.19,0.5,0.19,0.08,colorByPol(player.pol)); leg.position.set(i?0.18:-0.18,0.35,0); leg.castShadow = true; root.add(leg); limbs.push(leg);
     const arm = roundedBox(0.18,0.48,0.18,0.08,colorByPol(player.pol)); arm.position.set(i?0.44:-0.44,1.0,0); arm.castShadow = true; root.add(arm); limbs.push(arm);
   }
-  root.userData = {bodyMat, headMat:head.material, badge, limbs};
+  const backBadge=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture(labelByPol(player.pol),colorByPol(player.pol)),transparent:true}));
+  backBadge.position.set(0,1.0,-.47);backBadge.scale.set(.38,.38,.38);root.add(backBadge);
+  const details=buildSkinDetails(root);
+  root.userData = {bodyMat, headMat:head.material, badge, backBadge, limbs, details, eyeL, eyeR};
   world.add(root);
   return root;
+}
+
+function buildSkinDetails(root){
+  const variants={};
+  const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.72});
+  const sphere=(g,c,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m;};
+  const piece=(g,c,x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;};
+  const group=id=>{const g=new THREE.Group();root.add(g);g.visible=false;variants[id]=g;return g;};
+  const basic=group('basic');
+  // A readable face, slightly outside the original spherical head.
+  function face(g){sphere(g,0xfff7ed,0,1.63,.405,.32,.205,.105);for(const x of [-.12,.12])sphere(g,0x253c49,x,1.65,.502,.038,.048,.025);}
+  face(basic);
+  const cat=group('cat');face(cat);
+  for(const sign of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.19,.35,3),mat(0xe87b83));ear.position.set(sign*.32,2.04,0);ear.rotation.z=-sign*.30;ear.castShadow=true;cat.add(ear);const inner=new THREE.Mesh(new THREE.ConeGeometry(.105,.21,3),mat(0xffbec8));inner.position.set(sign*.32,2.05,.11);inner.rotation.z=-sign*.30;cat.add(inner);}
+  const tailPivot=new THREE.Group();tailPivot.position.set(.22,.83,-.32);cat.add(tailPivot);
+  const tailCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.16,.05,-.21),new THREE.Vector3(.29,.24,-.34),new THREE.Vector3(.28,.49,-.32)]);
+  const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,14,.075,8,false),mat(RED));tail.castShadow=true;tailPivot.add(tail);cat.userData.tail=tailPivot;
+  const knight=group('knight');sphere(knight,0xaebbc4,0,1.62,0,.51,.50,.51);sphere(knight,0x344f60,0,1.67,.44,.35,.115,.095);for(const x of [-.18,-.06,.06,.18])piece(knight,0x667d89,x,1.49,.453,.035,.11,.08);sphere(knight,RED,0,2.09,-.02,.12,.15,.34);
+  const rabbit=group('rabbit');face(rabbit);
+  for(const sign of [-1,1]){const ear=sphere(rabbit,0x77b4ef,sign*.19,2.14,0,.13,.38,.12);ear.rotation.z=-sign*.16;const inner=sphere(rabbit,0xe8f4fb,sign*.19,2.16,.09,.065,.27,.044);inner.rotation.z=-sign*.16;}
+  sphere(rabbit,0xf6f8f2,0,.85,-.42,.17,.17,.17);
+  const space=group('space');sphere(space,0xe2e9ed,0,1.62,0,.54,.51,.54);sphere(space,0x344f60,0,1.65,.44,.38,.26,.15);for(const x of [-.13,.13])sphere(space,0x94d7ff,x,1.65,.581,.043,.062,.018);piece(space,0x859aa6,0,2.13,0,.045,.20,.045);sphere(space,BLUE,0,2.25,0,.08,.08,.08);piece(space,0xe3ebef,0,1.0,-.42,.52,.56,.23);piece(space,BLUE,0,1.03,-.55,.24,.30,.04);
+  return variants;
 }
 
 function labelTexture(text, color){
@@ -361,13 +406,45 @@ function labelTexture(text, color){
 
 const playerMesh = buildPlayerMesh();
 const magnetRing=makeRing(BLUE,1.15); magnetRing.visible=false; world.add(magnetRing);
+// Reusable small radial zigzags. No per-frame geometry allocations.
+const sparkGroup=new THREE.Group();sparkGroup.visible=false;world.add(sparkGroup);
+const sparkMaterial=new THREE.LineBasicMaterial({color:BLUE,transparent:true,opacity:.96,depthWrite:false});
+const sparks=[];let sparkClock=0;
+for(let i=0;i<14;i++){
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(15),3));
+  const line=new THREE.Line(geo,sparkMaterial);line.frustumCulled=false;sparkGroup.add(line);sparks.push(line);
+}
+function updateSparks(dt){
+  sparkGroup.visible=running&&player.mag&&!player.falling&&player.pos.y>-.1;
+  if(!sparkGroup.visible){sparkClock=0;return;}
+  sparkGroup.position.copy(player.pos);sparkMaterial.color.setHex(colorByPol(player.pol));
+  sparkClock-=dt;if(sparkClock>0)return;sparkClock=.055;
+  sparks.forEach((line,i)=>{
+    const a=(i+Math.random()*.85)*Math.PI*2/sparks.length;
+    const dx=Math.cos(a),dz=Math.sin(a),h=.43+Math.random()*1.28;
+    const start=.37+Math.random()*.12,len=.28+Math.random()*.46;
+    const v=(Math.random()-.5)*.65;
+    const attr=line.geometry.attributes.position;
+    for(let j=0;j<5;j++){
+      const t=j/4,r=start+len*t;
+      const zig=j===0||j===4?0:(j%2?1:-1)*(.075+Math.random()*.07);
+      attr.setXYZ(j,dx*r-dz*zig,h+v*t+zig*.65,dz*r+dx*zig);
+    }
+    attr.needsUpdate=true;line.visible=Math.random()>.16;
+  });
+}
 
 function setPlayerColors(){
   const col = colorByPol(player.pol);
   playerMesh.userData.bodyMat.color.setHex(col);
   playerMesh.userData.headMat.color.setHex(player.pol===1 ? 0xf18688 : 0x77b4ef);
-  playerMesh.userData.badge.material.map = labelTexture(labelByPol(player.pol), col);
-  playerMesh.userData.badge.material.needsUpdate = true;
+  const d=playerMesh.userData;
+  for(const badge of [d.badge,d.backBadge]){badge.material.map?.dispose();badge.material.map=labelTexture(labelByPol(player.pol),col);badge.material.needsUpdate=true;}
+  const selected=selectedSkin(player.pol);
+  for(const [id,g] of Object.entries(d.details))g.visible=id===selected;
+  d.eyeL.visible=d.eyeR.visible=false;
+  d.backBadge.position.z=selected==='space'?-.60:selected==='rabbit'?-.60:-.47;
   playerMesh.userData.limbs.forEach(l=>l.material.color.setHex(col));
   $('#pol b').textContent = labelByPol(player.pol);
   $('#pol b').style.background = '#'+col.toString(16).padStart(6,'0');
@@ -446,13 +523,30 @@ function showPanel(name, html, menuStyle=true){
   running=false; screen=name; clearInput();
   $('#hud').hidden=true;
   $('#overlay').classList.toggle('menu-screen',menuStyle);
+  $('#overlay').classList.toggle('skin-screen',name==='skins');
   $('#panel').innerHTML=html; $('#overlay').hidden=false;
 }
 function showTitle(){
   resetGame();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ</div><button id="start">ゲームスタート</button><div class="sub" style="margin-top:10px">Ver. 0.5</div>');
-  $('#start').onclick=showModes;
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ</div><button id="start">ゲームスタート</button><button class="secondary" id="customize">スキン設定</button><div class="sub" style="margin-top:10px">Ver. 0.7</div>');
+  $('#start').onclick=showModes;$('#customize').onclick=showSkins;
 }
+function skinPreview(id,pole){
+  const c=pole==='N'?'#dd5b60':'#438bdb',head=pole==='N'?'#e87b83':'#77b4ef';
+  const ear=id==='cat'?`<path d="M20 32V4L38 18M52 18L70 4V32" fill="${head}"/><path d="M25 22V12L35 22M55 22L65 12V22" fill="#ffc5ce"/>`:id==='rabbit'?`<rect x="27" y="0" width="14" height="33" rx="7" fill="${head}"/><rect x="49" y="0" width="14" height="33" rx="7" fill="${head}"/><path d="M34 6V21M56 6V21" stroke="#e9f5ff" stroke-width="4" stroke-linecap="round"/>`:'';
+  const normal=`<rect x="15" y="20" width="60" height="40" rx="20" fill="${head}"/><rect x="23" y="29" width="44" height="22" rx="11" fill="#fff7ed"/><circle cx="35" cy="39" r="3" fill="#304651"/><circle cx="55" cy="39" r="3" fill="#304651"/>`;
+  const helm=id==='knight'?`<rect x="13" y="18" width="64" height="43" rx="18" fill="#aebbc4"/><path d="M39 18V9Q58 0 64 15L49 18" fill="${c}"/><rect x="20" y="31" width="50" height="13" rx="5" fill="#344f60"/><path d="M26 50H64" stroke="#667d89" stroke-width="3" stroke-dasharray="3 4"/>`:id==='space'?`<rect x="12" y="17" width="66" height="45" rx="22" fill="#e2e9ed"/><rect x="19" y="24" width="52" height="30" rx="14" fill="#344f60"/><path d="M45 17V6" stroke="#859aa6" stroke-width="3"/><circle cx="45" cy="6" r="4" fill="${c}"/><path d="M32 35V41M58 35V41" stroke="#94d7ff" stroke-width="5" stroke-linecap="round"/>`:normal;
+  return `<svg viewBox="0 0 90 94" aria-hidden="true"><ellipse cx="45" cy="88" rx="24" ry="4" fill="#888" opacity=".2"/>${id==='cat'?`<path d="M63 70Q87 78 81 53" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`:''}<g fill="${c}"><rect x="29" y="68" width="13" height="19" rx="6"/><rect x="48" y="68" width="13" height="19" rx="6"/><rect x="15" y="48" width="12" height="26" rx="6"/><rect x="63" y="48" width="12" height="26" rx="6"/><rect x="24" y="43" width="42" height="34" rx="14"/></g>${ear}${helm}<circle cx="45" cy="65" r="9" fill="#fff"/><text x="45" y="69" font-size="12" font-weight="bold" text-anchor="middle" fill="${c}">${pole}</text></svg>`;
+}
+function showSkins(){
+  const side=k=>`<section class="skin-side" style="--pole:${k==='N'?'#dd5b60':'#438bdb'}"><h3 style="color:var(--pole)">${k}極スキン</h3><div class="skin-options">${skinCatalog[k].map(a=>`<button class="skin-option" data-pole="${k}" data-skin="${a.id}" aria-pressed="${skins[k]===a.id}">${skinPreview(a.id,k)}<span>${a.name}</span></button>`).join('')}</div></section>`;
+  showPanel('skins',`<h2>スキン設定</h2><p>N極・S極を別々に選択。マグスポで姿が切り替わるよ！</p><div class="skin-columns">${side('N')}${side('S')}</div><div class="skin-summary" id="skinSummary"></div><button class="secondary" id="skinBack">決定・タイトルへ</button>`);
+  const summary=()=>{$('#skinSummary').textContent='N：'+skinCatalog.N.find(a=>a.id===skins.N).name+' ／ S：'+skinCatalog.S.find(a=>a.id===skins.S).name;};
+  const buttons=[...document.querySelectorAll('.skin-option')];
+  buttons.forEach(b=>b.onclick=()=>{const k=b.dataset.pole;skins[k]=b.dataset.skin;saveSkins();setPlayerColors();buttons.forEach(el=>el.setAttribute('aria-pressed',String(skins[el.dataset.pole]===el.dataset.skin)));summary();});
+  summary();$('#skinBack').onclick=showTitle;
+}
+
 function showModes(){
   showPanel('modes','<div class="menu-kicker">MAGNET MATES</div><h2>モード選択</h2><button class="mode-choice" id="practice">練習モード<small>ひとりで磁力の使い方を練習しよう</small></button><button class="secondary" id="backTitle">戻る</button>');
   $('#practice').onclick=startPractice;$('#backTitle').onclick=showTitle;
@@ -461,7 +555,7 @@ function resumePractice(){
   screen='practice';clearInput();running=true;$('#hud').hidden=false;$('#overlay').hidden=true;
 }
 function startPractice(){
-  resetGame();resumePractice();notify('マグスポに乗ってN極にしよう！',3);
+  resetGame();resumePractice();notify('まず黄色い台を踏んでみよう！',3);
 }
 function pausePractice(){
   if(!running)return;
@@ -489,6 +583,39 @@ function onFloorXZ(x,z){
 }
 function surfaceHeight(x,z){ return onFloorXZ(x,z) ? 0 : -Infinity; }
 
+// Collision with heavy crates: the moving object stops at the obstacle's face.
+// Walking never applies a force to a crate.
+function clipAxis(pos,axis,delta,obstacle,clearance=.93){
+  const other=axis==='x'?'z':'x';
+  if(Math.abs(pos[other]-obstacle[other])>=clearance)return delta;
+  const start=pos[axis]-obstacle[axis], end=start+delta;
+  if(delta>0&&start<=-clearance&&end>-clearance)return -clearance-start;
+  if(delta<0&&start>=clearance&&end<clearance)return clearance-start;
+  if(Math.abs(start)<clearance&&Math.abs(end)<Math.abs(start))return 0;
+  return delta;
+}
+function movePlayerAxis(axis,delta){
+  let step=delta;
+  if(player.pos.y<1.05){for(const b of boxes)step=clipAxis(player.pos,axis,step,b.pos);}
+  player.pos[axis]+=step;if(Math.abs(step-delta)>1e-6)player.vel[axis]=0;
+}
+function padOccupiedByBox(i){
+  const b=boxes[i],p=targetPads[i];return Math.hypot(b.pos.x-p.x,b.pos.z-p.z)<=.86;
+}
+function refreshBridge(announce=true){
+  const p=targetPads[0];
+  const byPlayer=player.ground&&Math.abs(player.pos.y)<.12&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<=1;
+  const byBox=padOccupiedByBox(0),active=byPlayer||byBox;
+  if(bridge.visible!==active&&announce&&player.stage===0){
+    notify(active?(byBox?'箱の重さで橋が出た！ 磁力をOFFにしよう':'踏んでいる間だけ橋が出るよ！'):'重さがなくなって橋が消えた',2.2);
+  }
+  bridge.visible=active;
+  p.base.material.color.setHex(active?0x86c69f:0xf2d17b);
+  p.center.material.color.setHex(active?0xb9f2d0:0xfff7dd);
+  p.ring.material.color.setHex(active?0x319b68:0xbc8c35);
+  return byBox;
+}
+
 function resetBoxPositions(){
   if(!boxes[0].locked){ boxes[0].pos.set(0,0,10.2); boxes[0].vel.set(0,0,0); }
   if(!boxes[1].locked){ boxes[1].pos.set(0,0,43.1); boxes[1].vel.set(0,0,0); }
@@ -505,7 +632,7 @@ function resetGame(){
   boxes.forEach(b=>{b.mesh.position.copy(b.pos);b.glow.visible=false;});
   player.nearStation=null; player.moveYaw=0; playerMesh.rotation.y=0; playerMesh.position.copy(player.pos); cameraReady=false;
   setPlayerColors(); updateHUD(); $('#mag').classList.remove('active'); $('#mag small').textContent = 'OFF';
-  magnetRing.visible=false; $('#notice').classList.remove('show');noticeTimer=0;
+  magnetRing.visible=false;sparkGroup.visible=false;sparkClock=0;refreshBridge(false); $('#notice').classList.remove('show');noticeTimer=0;
   stations.forEach(s=>s.flash=0);
   for(const p of particles){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();}particles.length=0;
 }
@@ -514,16 +641,17 @@ function respawn(){
   const cp = checkpoints[player.checkpoint];
   player.pos.set(cp.x,0,cp.z); player.vel.set(0,0,0); player.pol = cp.pol; player.mag = false; player.ground = true; player.canLaunch = true; player.falling = false;
   setPlayerColors();
-  if(player.checkpoint === 0 && !boxes[0].locked){ boxes[0].pos.set(0,0,10.2); boxes[0].vel.set(0,0,0); }
+  if(player.checkpoint === 0 && !padOccupiedByBox(0)){ boxes[0].pos.set(0,0,10.2); boxes[0].vel.set(0,0,0); }
   if(player.checkpoint === 2 && !boxes[1].locked){ boxes[1].pos.set(0,0,43.1); boxes[1].vel.set(0,0,0); }
   $('#mag').classList.remove('active'); $('#mag small').textContent = 'OFF';
+  boxes.forEach(b=>b.mesh.position.copy(b.pos));refreshBridge(false);
   notify('チェックポイントから再開',1.8);
 }
 
 function updateHUD(){
   const titles = ['① 青い箱を引き寄せる', '② 磁力で谷を飛び越える', '③ 赤い箱を押し出す'];
   const desc = [
-    boxes[0].locked ? '開いた橋を渡って次の島へ' : (player.pol === 1 ? '磁力ONで青い箱を黄色い台へ' : 'マグスポでN極に変更'),
+    padOccupiedByBox(0) ? '磁力OFFで箱を残し、橋を渡ろう' : bridge.visible ? '離れると橋が消える！ 箱を置こう' : (player.pol === 1 ? '磁力で青い箱を黄色い台へ' : '黄色い台を踏んでみよう／マグスポでN極に'),
     player.pol === -1 ? '磁力ONで黄色い発射台から反発' : 'マグスポでS極に変更',
     boxes[1].locked ? '開いたゲートをくぐってゴールへ' : (player.pol === 1 ? 'N極同士の反発で赤い箱を押す' : 'マグスポでN極に変更')
   ];
@@ -556,7 +684,7 @@ function switchPol(){
   spot.flash=.65;player.pol *= -1;
   setPlayerColors();
   burst(player.pos.x, 0.8, player.pos.z, colorByPol(player.pol));
-  notify(labelByPol(player.pol) + '極に変更！', 1.3);
+  notify(labelByPol(player.pol) + '極に変更！ '+skinCatalog[labelByPol(player.pol)].find(a=>a.id===selectedSkin(player.pol)).name, 1.6);
   updateHUD();
 }
 
@@ -598,8 +726,8 @@ function step(dt){
 
   const prevY=player.pos.y;
   player.vel.y -= 13.2 * dt;
-  player.pos.x += player.vel.x * dt;
-  player.pos.z += player.vel.z * dt;
+  movePlayerAxis('x',player.vel.x * dt);
+  movePlayerAxis('z',player.vel.z * dt);
   player.pos.y += player.vel.y * dt;
   if(gate.userData.bars.visible && player.stage===2 && player.pos.z>48.0){player.pos.z=48.0;player.vel.z=Math.min(0,player.vel.z);}
 
@@ -654,41 +782,37 @@ function step(dt){
       b.vel.x += (dx/d) * force * dt;
       b.vel.z += (dz/d) * force * dt;
     } else {
-      b.vel.x *= Math.exp(-dt * 5.5);
-      b.vel.z *= Math.exp(-dt * 5.5);
+      b.vel.x=0;b.vel.z=0;
     }
     const v = Math.hypot(b.vel.x,b.vel.z);
     if(v > 3.8){ b.vel.x *= 3.8/v; b.vel.z *= 3.8/v; }
-    b.pos.x += b.vel.x * dt;
-    b.pos.z += b.vel.z * dt;
-
     const xLimit = 4.65;
-    let lo = i===0 ? 1 : 37.8;
-    let hi = i===0 ? 14.1 : 47.9;
-    b.pos.x = clamp(b.pos.x,-xLimit,xLimit);
-    b.pos.z = clamp(b.pos.z,lo,hi);
-
-    const pushDX = b.pos.x - player.pos.x;
-    const pushDZ = b.pos.z - player.pos.z;
-    const dd = Math.hypot(pushDX,pushDZ);
-    if(dd < 0.95 && dd > 0.0001 && player.pos.y < 0.7){
-      const push = 0.95 - dd;
-      b.pos.x += pushDX / dd * push;
-      b.pos.z += pushDZ / dd * push;
+    const lo = i===0 ? 1 : 37.8,hi=i===0 ? 14.1 : 47.9;
+    // The crate can move only when its magnetic velocity moves it.
+    // If it hits the player, stop at contact instead of allowing overlap.
+    for(const axis of ['x','z']){
+      const delta=b.vel[axis]*dt;
+      const step=player.pos.y<1.05?clipAxis(b.pos,axis,delta,player.pos):delta;
+      const low=axis==='x'?-xLimit:lo,high=axis==='x'?xLimit:hi;
+      const next=clamp(b.pos[axis]+step,low,high);
+      if(Math.abs(next-b.pos[axis]-delta)>1e-6)b.vel[axis]=0;
+      b.pos[axis]=next;
     }
 
-    if(new THREE.Vector2(b.pos.x-targetPads[i].x, b.pos.z-targetPads[i].z).length() < 0.74){
+    if(i===1 && new THREE.Vector2(b.pos.x-targetPads[i].x, b.pos.z-targetPads[i].z).length() < 0.74){
       b.locked = true;
       b.pos.set(targetPads[i].x,0,targetPads[i].z);
       b.vel.set(0,0,0);
       burst(b.pos.x, .55, b.pos.z, GREEN);
-      if(i===0){ bridge.visible = true; notify('成功！ 橋が開いた！',2.5); }
-      else { gate.userData.bars.visible = false; notify('成功！ ゴールゲートが開いた！',2.5); }
+      gate.userData.bars.visible = false; notify('成功！ ゴールゲートが開いた！',2.5);
       updateHUD();
     }
 
     b.mesh.position.copy(b.pos);
   });
+
+  refreshBridge();
+  if(player.ground && !onFloorXZ(player.pos.x,player.pos.z)){player.ground=false;}
 
   if(player.ground && !gate.userData.bars.visible && player.pos.z > 49.5 && Math.abs(player.pos.x) < 3) finish();
 
@@ -701,6 +825,8 @@ function step(dt){
   const limbs = playerMesh.userData.limbs;
   limbs[0].rotation.x = swing * .55; limbs[1].rotation.x = -swing * .55; limbs[2].rotation.x = -swing * .55; limbs[3].rotation.x = swing * .55;
 
+  const catTail=playerMesh.userData.details.cat.userData.tail;
+  catTail.rotation.y=Math.sin(player.walk*.65)*.30*swing;
   // particles
   for(let i=particles.length-1;i>=0;i--){
     const p = particles[i];
@@ -739,6 +865,7 @@ function animate(t){
   last = t;
   if(running) step(dt); else updateCamera(dt || 0.016), hideNoticeIfNeeded();
   animateSpots(dt);
+  updateSparks(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
 }
