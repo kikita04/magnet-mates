@@ -111,6 +111,21 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 #damageFlash{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 48px 12px #d64d4270;opacity:0;transition:opacity .12s}#damageFlash.on{opacity:1}
 #downMessage{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#253331eb;color:#ffe8a7;border:1px solid #b7a477;border-radius:16px;padding:15px 22px;font-weight:900;text-align:center;white-space:nowrap;z-index:5}#downMessage[hidden]{display:none}
 #coreHUD .core-lit{filter:none}#coreHUD .lost .core-lit{stroke:#48544e;opacity:1}#coreHUD .lost .core-edge{opacity:0}#overlay input{pointer-events:auto}#roomStart[hidden]{display:none}
+/* v0.18: explicit retry and landscape-only interaction */
+#overlay.core-loss-screen{background:rgba(13,28,23,.78)}
+#overlay.core-loss-screen .panel{max-width:350px;background:#263b32;border:1px solid #728d7c;color:#f1f6ed;padding:15px 22px;box-shadow:0 12px 48px #101c1870}
+.core-loss-screen .core-loss-icon{display:block;width:82px;height:82px;margin:0 auto 4px}
+.core-loss-screen .panel h2{font-size:25px;margin:3px 0 6px;letter-spacing:.04em}
+.core-loss-screen .panel p{color:#c0d5c8;margin:5px 0 9px}
+.core-loss-screen .panel button{background:#bde9d5;color:#20382e}
+.core-loss-screen .panel button.secondary{background:transparent;color:#d4e6db;border:1px solid #789487}
+#rotateNotice{display:none;position:absolute;inset:0;z-index:1000;background:radial-gradient(ellipse at 50% 40%,#39594a,#1b3028 72%);color:#f2f7ef;place-items:center;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center;touch-action:none;overscroll-behavior:none}
+#rotateNotice .rotate-inner{max-width:340px;width:100%}
+#rotateNotice svg{width:min(245px,74vw);height:auto;display:block;margin:0 auto 22px}
+#rotateNotice h2{font-size:clamp(23px,6.5vw,30px);margin:0 0 13px;letter-spacing:.025em}
+#rotateNotice p{font-size:14px;line-height:1.7;color:#c5d9ce;margin:8px 0}
+#rotateNotice small{color:#a8c4b5;display:block;font-size:12px;line-height:1.6;margin-top:12px}
+@media(orientation:portrait){#rotateNotice{display:grid}#hud,#overlay{pointer-events:none!important}#hud *,#overlay *{pointer-events:none!important}}
 </style>
 </head>
 <body>
@@ -118,13 +133,13 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.17</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.18</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
     <div id="pol"><b>S</b><span>自分の極性</span></div>
     <div id="coreHUD" hidden role="img" aria-label="マグコア 3 / 3"></div>
-    <div id="damageFlash"></div><div id="downMessage" hidden>マグコア全損<br><small>ステージ最初から再開</small></div>
+    <div id="damageFlash"></div><div id="downMessage" hidden>マグコア全損</div>
     <div id="notice"></div>
     <div id="lookHint">右半分ドラッグ<br>カメラ回転</div>
     <div id="stick"><div id="knob"></div></div>
@@ -141,6 +156,18 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
       <p>読み込み中…</p>
     </div>
   </div>
+  <div id="rotateNotice" role="status" aria-live="polite" aria-hidden="true">
+    <div class="rotate-inner">
+      <svg viewBox="0 0 240 145" aria-hidden="true" fill="none">
+        <g transform="translate(53 72)"><rect x="-23" y="-42" width="46" height="84" rx="9" fill="#30493c" stroke="#d2e7d8" stroke-width="3"/><rect x="-17" y="-31" width="34" height="62" rx="3" fill="#698a73"/><path d="M-7 -36H7" stroke="#d2e7d8" stroke-width="3" stroke-linecap="round"/></g>
+        <path d="M91 37Q139 12 157 35M143 33L158 38L159 23" stroke="#abe9d0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(173 83)"><rect x="-42" y="-23" width="84" height="46" rx="9" fill="#30493c" stroke="#d2e7d8" stroke-width="3"/><rect x="-31" y="-17" width="62" height="34" rx="3" fill="#698a73"/><circle cx="-21" cy="7" r="7" stroke="#d2e7d8" fill="#45634f"/><circle cx="21" cy="7" r="6" fill="#abe9d0"/></g>
+      </svg>
+      <h2>横画面にしてね！</h2>
+      <p>MAGNET MATESは横画面専用ゲームです。</p>
+      <small>端末を横にすると続きから遊べます。<br>回転しないときは画面の向きのロックを解除してね。</small>
+    </div>
+  </div>
 </div>
 <script type="module">
 import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
@@ -153,6 +180,15 @@ const colorByPol = p => p === 1 ? RED : BLUE;
 const labelByPol = p => p === 1 ? 'N' : 'S';
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const $ = s => document.querySelector(s);
+const portraitMedia=window.matchMedia('(orientation: portrait)');
+function syncOrientation(){
+  const portrait=portraitMedia.matches;
+  $('#rotateNotice').setAttribute('aria-hidden',String(!portrait));
+  $('#hud').inert=portrait;$('#overlay').inert=portrait;
+  clearInput();
+  // In a live room only local input is disabled; networking and physics continue.
+  if(portrait&&coopLevel()&&player.mag){player.mag=false;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';magnetRing.visible=false;}
+}
 
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -1080,12 +1116,13 @@ function showPanel(name, html, menuStyle=true){
   $('#overlay').classList.toggle('title-screen',name==='title');
   $('#overlay').classList.toggle('skin-screen',name==='skins');
   $('#overlay').classList.toggle('profile-screen',name==='profile');
+  $('#overlay').classList.toggle('core-loss-screen',name==='coreloss');
   $('#playerNameTag').hidden=true;
   $('#panel').innerHTML=html; $('#overlay').hidden=false;
 }
 function showTitle(){
   coopLeave();level="practice";resetGame();refreshTitleSkins();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.17</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.18</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;
 }
@@ -1152,9 +1189,19 @@ function startLevel(id){
   if(!['practice','factory'].includes(id)||id==='factory'&&!progress.practice){showModes();return;}
   level=id;resetGame();resumePractice();if(!factory())notify('まず黄色い台を踏んでみよう！',3);
 }
-function startPractice(){if(coopLevel()){coopRespawn();return;}startLevel(level);}
+function startPractice(){if(portraitMedia.matches||screen==='practice'&&(downTime>0||magCores===0))return;if(coopLevel()){coopRespawn();return;}startLevel(level);}
+function showCoreLoss(){
+  if(magCores!==0||screen==='coreloss')return;
+  downTime=0;invulnerable=0;player.mag=false;player.vel.set(0,0,0);knockX=knockZ=0;magnetRing.visible=false;
+  $('#mag').classList.remove('active');$('#mag small').textContent='OFF';$('#downMessage').hidden=true;$('#damageFlash').classList.remove('on');
+  const shared=coopLevel();
+  const mark='<svg class="core-loss-icon" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="32" fill="#1d3029" stroke="#7e9588"/>'+[0,120,240].map(a=>`<g transform="rotate(${a} 80 80)"><path d="M47 39A53 53 0 0 1 113 39" stroke="#46564e" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M75 22L82 30L75 36" stroke="#263b32" stroke-width="3" fill="none"/></g>`).join('')+'<g transform="translate(80 80) rotate(-25)" opacity=".48"><path d="M-13 -16V7A13 13 0 0 0 13 7V-16" stroke="#e2e9df" stroke-width="12" fill="none"/><path d="M-13 -16V-5" stroke="#e87377" stroke-width="12"/><path d="M13 -16V-5" stroke="#76b9e9" stroke-width="12"/></g></svg>';
+  showPanel('coreloss',mark+'<h2>マグコア全損</h2><p>磁力エネルギーが失われました。<br>'+(shared?'再挑戦すると自分だけスタート地点から復帰します。':'再挑戦するとステージ最初から再開します。')+'</p><button id="coreRetry">もう一度挑戦する</button><button class="secondary" id="coreExit">'+(shared?'部屋を退出':'ステージ選択に戻る')+'</button>',false);
+  $('#coreRetry').onclick=()=>{if(portraitMedia.matches||screen!=='coreloss')return;if(shared){if(!room?.started)return;coopRespawn();resumePractice();}else startLevel(level);};
+  $('#coreExit').onclick=()=>{if(portraitMedia.matches)return;if(shared)showCoop();else showStages();};
+}
 function pausePractice(){
-  if(!running||downTime>0)return;
+  if(portraitMedia.matches||!running||downTime>0||magCores===0)return;
   if(coopLevel()){player.mag=false;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';showPanel('pause','<h2>協力モード</h2><p>自分の操作を停止しています。仲間はプレイを続けます。</p><button id="resume">ゲームに戻る</button><button class="secondary" id="quit">部屋を退出</button>',false);$('#resume').onclick=resumePractice;$('#quit').onclick=showCoop;return;}
   showPanel('pause','<div class="menu-kicker">MAGNET MATES</div><h2>メニュー</h2><button id="resume">ゲームに戻る</button><button class="secondary" id="restart">最初から</button><button class="secondary" id="stageReturn">ステージ選択へ</button><button class="secondary" id="quit">タイトルへ戻る</button>');
   $('#resume').onclick=resumePractice;$('#restart').onclick=startPractice;$('#stageReturn').onclick=factory()?showStages:showModes;$('#quit').onclick=showTitle;
@@ -1181,7 +1228,7 @@ function getHelp(){
   ][Math.max(0,Math.min(4,i))];
 }
 function showHelp(){
-  if(!running||downTime>0)return;
+  if(portraitMedia.matches||!running||downTime>0||magCores===0)return;
   if(coopLevel()){player.mag=false;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';}
   const [hint,detail]=getHelp();
   showPanel('help','<div class="menu-kicker">MAGNET MATES</div><h2>ヘルプ</h2><div class="help-copy"><div id="gentleHint"></div><div class="help-detail" id="detailedHint" hidden></div></div><button class="secondary" id="moreHint">もっと詳しいヒントを見る</button><button id="helpBack">ゲームに戻る</button>',false);
@@ -1280,7 +1327,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.17';
+  $('#levelLabel').textContent=levelName()+' / v0.18';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   $('#reset').hidden=coopLevel();
 }
@@ -1349,14 +1396,14 @@ function finish(){
 }
 
 function toggleMag(){
-  if(!running || player.falling || downTime>0) return;
+  if(portraitMedia.matches || !running || player.falling || downTime>0 || magCores===0) return;
   player.mag = !player.mag;
   $('#mag').classList.toggle('active', player.mag);
   $('#mag small').textContent = player.mag ? 'ON' : 'OFF';
 }
 
 function switchPol(){
-  if(!running || player.falling || downTime>0) return;
+  if(portraitMedia.matches || !running || player.falling || downTime>0 || magCores===0) return;
   const spot=player.ground && activeStations().find(s=>Math.hypot(player.pos.x-s.x, player.pos.z-s.z)<1.25);
   if(!spot){notify('極性変更はマグスポの上だけ！');return;}
   spot.flash=.65;player.pol *= -1;
@@ -1367,11 +1414,12 @@ function switchPol(){
 }
 
 function jump(){
-  if(running && player.ground && !player.falling && downTime<=0){ player.vel.y = 5.2; player.ground = false; }
+  if(!portraitMedia.matches && running && player.ground && !player.falling && downTime<=0 && magCores>0){ player.vel.y = 5.2; player.ground = false; }
 }
 
 function step(dt){
-  if(downTime>0){downTime-=dt;if(downTime<=0){if(coopLevel())coopRespawn();else{resetGame();resumePractice();}}return;}
+  if(downTime>0){downTime-=dt;if(downTime<=0)showCoreLoss();return;}
+  if(magCores===0){showCoreLoss();return;}
   timer += dt;
   invulnerable=Math.max(0,invulnerable-dt);
   hideNoticeIfNeeded();
@@ -1572,7 +1620,7 @@ function animate(t){
   if(isTitleMenu()){
     animateTitle(dt||.016);renderer.render(titleScene,titleCamera);requestAnimationFrame(animate);return;
   }
-  if(running) step(dt); else updateCamera(dt || 0.016), hideNoticeIfNeeded();
+  if(running&&(!portraitMedia.matches||coopLevel())) step(dt); else if(!portraitMedia.matches) updateCamera(dt || 0.016), hideNoticeIfNeeded();
   animateSpots(dt);
   if(coopLevel())coopVisual(dt);
   animateRuins(dt);
@@ -1627,7 +1675,7 @@ function setStickFromEvent(e){
   knob.style.transform = `translate(${x}px, ${y}px)`;
 }
 stick.addEventListener('pointerdown', e=>{
-  if(stickPointer !== null) return;
+  if(portraitMedia.matches||!running||downTime>0||magCores===0||stickPointer !== null) return;
   e.preventDefault();e.stopPropagation();
   stickPointer = e.pointerId; stick.setPointerCapture(e.pointerId); setStickFromEvent(e);
 });
@@ -1637,7 +1685,7 @@ stick.addEventListener('pointerup', endStick); stick.addEventListener('pointerca
 
 const lookZone = $('#lookZone');
 let prevLook = null;
-lookZone.addEventListener('pointerdown', e=>{ if(lookPointer !== null) return; e.preventDefault();e.stopPropagation();lookPointer = e.pointerId; prevLook = {x:e.clientX,y:e.clientY}; lookZone.setPointerCapture(e.pointerId); });
+lookZone.addEventListener('pointerdown', e=>{ if(portraitMedia.matches||!running||downTime>0||magCores===0||lookPointer !== null) return; e.preventDefault();e.stopPropagation();lookPointer = e.pointerId; prevLook = {x:e.clientX,y:e.clientY}; lookZone.setPointerCapture(e.pointerId); });
 lookZone.addEventListener('pointermove', e=>{
   if(e.pointerId !== lookPointer || !prevLook) return;
   const dx = e.clientX - prevLook.x; const dy = e.clientY - prevLook.y;
@@ -1649,6 +1697,7 @@ function endLook(e){ if(e.pointerId !== lookPointer) return; lookPointer = null;
 lookZone.addEventListener('pointerup', endLook); lookZone.addEventListener('pointercancel', endLook); lookZone.addEventListener('lostpointercapture', endLook);
 
 addEventListener('keydown', e=>{
+  if(portraitMedia.matches){e.preventDefault();return;}
   if(screen==='profile'||e.isComposing||e.target?.matches?.('input,textarea,[contenteditable]'))return;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   keys[e.code] = true;
@@ -1663,7 +1712,7 @@ addEventListener('keyup', e=>{ keys[e.code] = false; });
 addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; move.x = move.y = 0; knob.style.transform=''; stickPointer = null; lookPointer = null; prevLook = null; });
 document.addEventListener('contextmenu', e=>e.preventDefault());
 
-// v0.17: separate cooperative adventure; room state is owned by the host.
+// v0.18: separate cooperative adventure; room state is owned by the host.
 const coopRoot=new THREE.Group();world.add(coopRoot);coopRoot.visible=false;
 const coopFloors=[{x:0,z:16,w:48,d:42},{x:0,z:64,w:48,d:40}];
 const coopGap={x:0,z:40.5,w:5,d:7};
@@ -1713,7 +1762,7 @@ function coopDispose(root){root.traverse(o=>{if(o.geometry&&!Object.values(templ
 function coopRemovePeers(){for(const p of coopPeers.values())coopDispose(p.root);coopPeers.clear();}
 function coopLeave(send=true){const old=room;room=null;roomEpoch++;clearInterval(roomInterval);roomInterval=0;coopRemovePeers();if(old?.channel){if(send&&old.ready)old.channel.send({type:'broadcast',event:'mm',payload:{kind:old.host?'closed':'leave',from:coopId,host:old.hostId}}).catch(()=>{}).finally(()=>coopClient?.removeChannel(old.channel));else coopClient?.removeChannel(old.channel);}}
 function coopSend(kind,data={}){if(!room?.ready)return;room.channel.send({type:'broadcast',event:'mm',payload:{kind,from:coopId,host:room.hostId,...data}}).catch(()=>{});}
-function coopState(){return {name:nickname,pol:player.pol,skin:selectedSkin(player.pol),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.moveYaw,mag:player.mag,walk:player.walk,ground:player.ground,hp:magCores,inv:invulnerable};}
+function coopState(){return {name:nickname,pol:player.pol,skin:selectedSkin(player.pol),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.moveYaw,mag:magCores>0&&player.mag,walk:player.walk,ground:magCores>0&&player.ground,hp:magCores,inv:invulnerable};}
 function coopCleanState(s){if(!s||![s.x,s.y,s.z,s.yaw,s.walk].every(Number.isFinite))return null;const pol=s.pol===1?1:-1;return {name:String(s.name||'プレイヤー').slice(0,24),pol,skin:skinCatalog[labelByPol(pol)].some(a=>a.id===s.skin)?s.skin:'mag',x:clamp(s.x,-25,25),y:clamp(s.y,-12,12),z:clamp(s.z,-6,85),yaw:s.yaw,mag:!!s.mag,walk:s.walk,ground:!!s.ground,hp:clamp(Number(s.hp)||0,0,3),inv:clamp(Number(s.inv)||0,0,1.5)};}
 function coopSpawn(slot){return {x:(slot-1.5)*2.1,y:0,z:2,yaw:0,pol:slot%2===0?1:-1,mag:false,walk:0,ground:true,hp:3,inv:0};}
 function coopMember(name,slot){return {name:String(name||'プレイヤー').slice(0,24),slot,seen:Date.now(),state:{...coopSpawn(slot),name,skin:'mag'}};}
@@ -1747,24 +1796,27 @@ function coopReceive(p){if(!room||!p||typeof p.from!=='string'||p.from===coopId)
  }}
 function coopTick(){const r=room;if(!r)return;const now=Date.now();if(!r.ready){if(now-r.created>15000)coopFail('接続がタイムアウトしました');return;}
  if(r.host){const own=r.members.get(coopId);if(r.started&&coopLevel())own.state=coopState();for(const [id,m] of r.members)if(id!==coopId&&now-m.seen>12000)r.members.delete(id);
-  if(r.started&&!r.done){const a=[...r.members.values()].map(m=>m.state);const occupied=p=>a.some(s=>s.ground&&Math.abs(s.y)<.2&&Math.hypot(s.x-p.x,s.z-p.z)<1.35);if(occupied(coopPads[0])&&occupied(coopPads[1]))r.gate=true;if(r.gate&&occupied(coopPads[2]))r.bridge=true;if(r.gate&&r.bridge&&a.length>=2&&a.every(s=>s.ground&&Math.abs(s.x)<6&&s.z>73.5&&s.z<81)){r.done=true;coopFinish();}}
+  if(r.started&&!r.done){const a=[...r.members.values()].map(m=>m.state);const occupied=p=>a.some(s=>s.hp>0&&s.ground&&Math.abs(s.y)<.2&&Math.hypot(s.x-p.x,s.z-p.z)<1.35);if(occupied(coopPads[0])&&occupied(coopPads[1]))r.gate=true;if(r.gate&&occupied(coopPads[2]))r.bridge=true;if(r.gate&&r.bridge&&a.length>=2&&a.every(s=>s.hp>0&&s.ground&&Math.abs(s.x)<6&&s.z>73.5&&s.z<81)){r.done=true;coopFinish();}}
   coopSnapshot();renderRoom();
  }else if(!r.hostId){if(now-r.created>14000){coopFail('部屋が見つかりません。番号を確認してね');return;}if(now-(r.lastJoin||0)>1000){r.lastJoin=now;coopSend('join',{name:nickname});}}
  else{if(now-r.lastHost>12000){coopFail('ホストとの接続が切れました');return;}coopSend('state',{state:r.started&&coopLevel()?coopState():null});}
 }
 function startCoop(){if(!room?.started)return;level='coop';resetGame();const own=room.members.get(coopId);if(own){const p=coopSpawn(own.slot);player.pos.set(p.x,0,p.z);player.pol=p.pol;setPlayerColors();playerMesh.position.copy(player.pos);}resumePractice();}
 function coopFinish(){if(screen==='coopclear')return;recordClear('coop');showPanel('coopclear','<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>協力ステージ クリア！</h2><p>みんなで緑に眠る遺跡を攻略した！</p><button id="coopEnd">部屋を退出</button>',false);$('#coopEnd').onclick=showCoop;}
-function coopRespawn(){const own=room?.members.get(coopId),p=coopSpawn(own?.slot??0);player.pos.set(p.x,0,room?.bridge?52:room?.gate?29:p.z);player.vel.set(0,0,0);player.ground=true;player.falling=false;player.mag=false;player.canLaunch=true;coopVX=coopVZ=coopBoost=knockX=knockZ=0;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';if(magCores===0){magCores=3;player.pos.set(p.x,0,2);downTime=0;$('#downMessage').hidden=true;updateCoreHUD();}playerMesh.position.copy(player.pos);}
+function coopRespawn(){const own=room?.members.get(coopId),p=coopSpawn(own?.slot??0);player.pos.set(p.x,0,room?.bridge?52:room?.gate?29:p.z);player.vel.set(0,0,0);player.ground=true;player.falling=false;player.mag=false;player.canLaunch=true;coopVX=coopVZ=coopBoost=knockX=knockZ=0;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';if(magCores===0){magCores=3;player.pos.set(p.x,0,2);downTime=0;invulnerable=1.5;cameraReady=false;$('#downMessage').hidden=true;updateCoreHUD();}playerMesh.position.copy(player.pos);}
 function coopVisual(dt){if(!coopLevel()||!room)return;const r=room;coopDoor.position.y+=( (r.gate?8.6:2.75)-coopDoor.position.y)*Math.min(1,dt*4);coopBridge.visible=r.bridge;goalGem.rotation.y+=dt*.65;
- const states=[coopState(),...[...r.members].filter(([id])=>id!==coopId).map(([,m])=>m.state)];coopPads.forEach((p,i)=>setPadActive(p,(i<2?r.gate:r.bridge)||states.some(s=>s.ground&&Math.abs(s.y)<.2&&Math.hypot(s.x-p.x,s.z-p.z)<1.35)));
+ const states=[coopState(),...[...r.members].filter(([id])=>id!==coopId).map(([,m])=>m.state)];coopPads.forEach((p,i)=>setPadActive(p,(i<2?r.gate:r.bridge)||states.some(s=>s.hp>0&&s.ground&&Math.abs(s.y)<.2&&Math.hypot(s.x-p.x,s.z-p.z)<1.35)));
  for(const [id,m] of r.members){if(id===coopId)continue;const s=m.state;if(!s)continue;let p=coopPeers.get(id);if(!p){const root=buildPlayerMesh(s.pol,coopRoot);const ring=makeRing(colorByPol(s.pol),1.05);root.add(ring);ring.position.y=.07;const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(s.name),transparent:true,depthWrite:false}));tag.position.y=2.8;tag.scale.set(2.7,.76,1);root.add(tag);root.position.set(s.x,s.y,s.z);p={root,ring,tag,skin:null,pol:null,name:s.name};coopPeers.set(id,p);}if(p.pol!==s.pol||p.skin!==s.skin){applySkin(p.root,s.pol,s.skin);p.pol=s.pol;p.skin=s.skin;}if(p.name!==s.name){p.tag.material.map?.dispose();p.tag.material.map=signTexture(s.name);p.name=s.name;}
  const target=new THREE.Vector3(s.x,s.y,s.z);if(p.root.position.distanceTo(target)>10)p.root.position.copy(target);else p.root.position.lerp(target,1-Math.exp(-dt*12));const turn=s.yaw-p.root.rotation.y;p.root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*12);p.root.visible=s.inv<=0||Math.floor(s.inv*12)%2===0;p.ring.visible=s.mag;p.ring.material.color.setHex(colorByPol(s.pol));p.root.userData.limbs.forEach((l,i)=>l.rotation.x=Math.sin(s.walk)*(i%2?-.45:.45));}
  for(const [id,p] of coopPeers)if(!r.members.has(id)){coopDispose(p.root);coopPeers.delete(id);}
 }
-function coopForce(dt){if(!room?.started)return;coopBoost=Math.max(0,coopBoost-dt);let fx=0,fz=0;for(const [id,m] of room.members){if(id===coopId)continue;const s=m.state;if(!s?.mag||Math.abs(s.y-player.pos.y)>2.8)continue;const dx=player.pos.x-s.x,dz=player.pos.z-s.z,d=Math.hypot(dx,dz);if(d<.1||d>5.2)continue;const same=s.pol===player.pol;if(same){fx+=dx/d;fz+=dz/d;}else{coopVX-=dx/d*dt*13;coopVZ-=dz/d*dt*13;}}
+function coopForce(dt){if(!room?.started)return;coopBoost=Math.max(0,coopBoost-dt);let fx=0,fz=0;for(const [id,m] of room.members){if(id===coopId)continue;const s=m.state;if(!s?.mag||s.hp<=0||Math.abs(s.y-player.pos.y)>2.8)continue;const dx=player.pos.x-s.x,dz=player.pos.z-s.z,d=Math.hypot(dx,dz);if(d<.1||d>5.2)continue;const same=s.pol===player.pol;if(same){fx+=dx/d;fz+=dz/d;}else{coopVX-=dx/d*dt*13;coopVZ-=dz/d*dt*13;}}
  const f=Math.hypot(fx,fz);if(f>.1&&coopBoost<=0){const air=!player.ground;const v=(air?24:18)*Math.min(1.45,1+(f-1)*.22);coopVX=fx/f*v;coopVZ=fz/f*v;player.vel.y=Math.max(player.vel.y,air?6.5:5.7);player.ground=false;coopBoost=.95;burst(player.pos.x,player.pos.y+.7,player.pos.z,colorByPol(player.pol));}const decay=Math.exp(-dt*(player.ground?3.2:1.25));coopVX*=decay;coopVZ*=decay;}
 
 showTitle();
+// Media query follows actual viewport orientation, not a device lock API.
+if(portraitMedia.addEventListener)portraitMedia.addEventListener('change',syncOrientation);else portraitMedia.addListener(syncOrientation);
+syncOrientation();
 playerMesh.position.copy(player.pos);
 animateTitle(.016);
 renderer.render(titleScene,titleCamera);
