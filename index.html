@@ -94,6 +94,8 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 #overlay .help-copy{text-align:left;background:#edf2e8;border-radius:14px;padding:12px 14px;line-height:1.7;color:#365562;font-size:14px;font-weight:650;margin:10px 0}
 #overlay .help-detail{border-top:1px solid #c4d2c4;padding-top:10px;margin-top:10px}
 @media(max-height:390px){#overlay .help-copy{padding:8px 12px;margin:6px 0;font-size:13px}}
+
+#hud:not([hidden]),#stick,#lookZone,#controls,#controls button{touch-action:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -101,7 +103,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.13</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.14</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
@@ -636,6 +638,7 @@ function buildRuins(index,ps){
  for(const p of ps){
   // Irregular individual paving slabs, kept almost flush with existing collision surface.
   for(let x=-p.w/2+.85;x<p.w/2-.5;x+=1.65)for(let z=-p.d/2+.85;z<p.d/2-.5;z+=1.65){stone(pick(stones),p.x+x,.009,p.z+z,1.57-rand()*.08,.026,1.57-rand()*.09,0,(rand()-.5)*.04);if(rand()<.12){leaf(pick(greens),p.x+x+.72,.018,p.z+z+.63,.33,.036,.16,0,rand()*3);}}
+  if(index===1 && p!==ps[0]) continue; // enclosed halls have their own scenery
   for(const side of [-1,1]){
    const edge=p.x+side*p.w/2;
    for(let k=0;k<Math.ceil(p.d/3);k++){const z=p.z-p.d/2+1.6+k*3;const x=edge+side*(1.4+rand()*1.9);rock(pick(stones),x,-1.3,z,2.0+rand(),1.3+rand(),1.7+rand(),rand()*.3,rand()*6);leaf(pick(greens),x,-.25,z,1.6,.35,1.6);if(k%2===0)tree(x+side*.6,z,.70+rand()*.5);if(k%3===1)pillar(edge+side*.72,z,1.9+rand()*2,rand()*.4);}
@@ -679,7 +682,133 @@ for(const b of [bridge,bridge2,...factorySpans.map(a=>a.mesh)]){b.children[0].ma
 for(const m of gate.children.slice(0,3)){m.material.color.setHex(0xa3aa8f);}
 // Replace industrial markings with muted stone, keep all original signs and collision wall geometry.
 factoryDecor.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.geometry.parameters?.height>1?0x939c87:0xb8ae85);}});
-function setRuinsLevel(f){ruinsGroups[0].visible=!f;ruinsGroups[1].visible=f;scene.fog.color.setHex(0xc6dec9);scene.fog.near=22;scene.fog.far=65;sky.material.color.setHex(0xd5ead5);scene.background.setHex(0xd5ead5);hemi.groundColor.setHex(0x8a9b75);sun.color.setHex(0xffefd1);}
+
+// STAGE 01: outdoor courtyard -> enclosed ancient temple. Puzzle layout unchanged.
+const temple=new THREE.Group();world.add(temple);temple.visible=false;
+const templeCameraBlocks=[];
+const templeStone=new THREE.MeshStandardMaterial({color:0xaaa991,roughness:.98});
+const templeDark=new THREE.MeshStandardMaterial({color:0x858d79,roughness:1});
+const templeTrim=new THREE.MeshStandardMaterial({color:0xc5bea3,roughness:.96});
+const templeMoss=new THREE.MeshStandardMaterial({color:0x718b56,roughness:1});
+const templeGold=new THREE.MeshStandardMaterial({color:0xd3bc85,roughness:.68,emissive:0x73552a,emissiveIntensity:.18});
+const templeGlow=new THREE.MeshBasicMaterial({color:0xffe5ab});
+const templeBoxGeo=new THREE.BoxGeometry(1,1,1);
+function templeBlock(x,y,z,w,h,d,mat=templeStone,parent=temple){
+ const m=new THREE.Mesh(templeBoxGeo,mat);m.position.set(x,y,z);m.scale.set(w,h,d);m.receiveShadow=true;parent.add(m);return m;
+}
+function templeBarrier(x,y,z,w,h,d,solid=false,mat=templeStone){
+ const m=templeBlock(x,y,z,w,h,d,mat);
+ templeCameraBlocks.push({x,y,z,w,h,d});
+ if(solid)factoryWalls.push({x,z,w,d,h:y+h/2});return m;
+}
+// Outer walls, separate interior halls and roof sections with open skylights.
+const templeRand=seedRandom(14583);
+const templeH=9.7;
+for(const side of [-1,1]){
+ const x=side*14.4;
+ // Walls are beyond all playable floor edges. The low section remains solid.
+ templeBarrier(x,2.65,89.6,1.2,5.3,116.8,true,templeStone);
+ templeBarrier(x,8.9,89.6,1.2,1.6,116.8,false,templeDark);
+ for(let z=33;z<148;z+=5.6){
+  templeBarrier(x,6.7,z,1.2,2.8,1.3,false,templeStone);
+  templeBlock(x-side*.57,.38,z, .35,.76,1.75,templeTrim);
+  templeBlock(x-side*.48,5.28,z,.50,.32,2.1,templeTrim);
+  templeBlock(x-side*.46,8.05,z,.54,.36,2.0,templeTrim);
+  if(templeRand()<.75){
+   for(let i=0;i<4;i++){
+    const vine=templeBlock(x-side*(.65+i*.02),5.5-i*.48,z+.26*Math.sin(i*1.7+z),.08,.63,.13,templeMoss);
+    vine.rotation.x=.14*Math.sin(i+z);
+   }
+  }
+ }
+ // Stone seams and broad window ledges.
+ for(let y of [1.4,2.8,4.2,5.3,8.15])templeBlock(x-side*.61,y,89.6,.055,.035,116.2,templeDark);
+}
+function hallFront(z,openingX,entrance=false){
+ const L=-14.4,R=14.4,half=3.05;
+ for(const [a,b] of [[L,openingX-half],[openingX+half,R]]){
+  const w=b-a;if(w<=0)continue;
+  templeBarrier((a+b)/2,2.7,z,w,5.4,.82,true,templeStone);
+  for(let y of [1.35,2.7,4.05])templeBlock((a+b)/2,y,z-.425,w,.035,.04,templeDark);
+ }
+ templeBarrier(0,7.55,z,28.8,4.3,.95,false,templeDark);
+ for(const sign of [-1,1]){
+  const x=openingX+sign*3.2;
+  templeBlock(x,2.75,z-.1,.65,5.5,1.14,templeTrim);
+  templeBlock(x,.22,z-.1,1.02,.44,1.42,templeDark);
+  templeBlock(x,5.2,z-.1,1.02,.38,1.42,templeGold);
+ }
+ templeBlock(openingX,5.53,z-.1,7.35,.55,1.32,templeTrim);
+ // Magnet-shaped crest, purely architectural (no floating hints or labels).
+ const crest=new THREE.Mesh(new THREE.TorusGeometry(.58,.095,8,24),templeGold);crest.position.set(openingX,6.18,z-.56);temple.add(crest);
+ if(entrance){
+  for(let x of [-12,12]){templeBlock(x,3.8,z-1.15,1.45,7.6,1.7,templeDark);templeBlock(x,7.65,z-1.15,1.9,.40,2.1,templeTrim);}
+ }
+}
+hallFront(31.42,-7,true);hallFront(62.42,7);hallFront(95.42,-6);hallFront(128.42,5);
+templeBarrier(0,4.9,148.4,28.8,9.8,1.15,true,templeStone);
+// Roof panels surround a long open skylight. Transverse beams leave the hall luminous.
+for(const side of [-1,1])templeBarrier(side*9.8,templeH,89.6,9.2,.65,116.8,false,templeDark);
+for(const z of [32,43,55,63,75,88,96,108,121,129,139,148]){
+ templeBarrier(0,templeH-.22,z,28.4,.78,1.05,false,templeTrim);
+}
+// Pillars placed outside the playable route, never intersect the puzzle stones.
+for(const p of factoryPlatforms.slice(1)){
+ for(const side of [-1,1])for(const z of [p.z-p.d*.32,p.z+p.d*.30]){
+  const x=side*(p.w/2+.9);
+  templeBarrier(x,4.1,z,1.10,8.2,1.10,true,templeStone);
+  for(let y of [.35,2.3,4.5,6.5,8.1])templeBlock(x,y,z,1.48,.30,1.48,templeTrim);
+  templeBlock(x,8.55,z,1.82,.48,1.82,templeDark);
+  // warm stone lantern in a recess on each column
+  templeBlock(x-side*.69,2.65,z,.30,.68,.53,templeDark);
+  templeBlock(x-side*.86,2.69,z,.13,.37,.34,templeGlow);
+ }
+}
+// Water hall: shallow decorative water glimmers below the existing bridges.
+const templeWater=new THREE.Mesh(new THREE.PlaneGeometry(27,36),new THREE.MeshStandardMaterial({color:0x579e9c,roughness:.25,metalness:.08,transparent:true,opacity:.82}));
+templeWater.rotation.x=-Math.PI/2;templeWater.position.set(0,-2.65,76);temple.add(templeWater);
+const templeRipples=new THREE.Group();templeRipples.position.y=-2.61;temple.add(templeRipples);
+for(let i=0;i<24;i++){const m=templeBlock((templeRand()-.5)*26,0,59+templeRand()*34,1.1+templeRand()*1.9,.012,.052,new THREE.MeshBasicMaterial({color:0xb9eddf,transparent:true,opacity:.27,depthWrite:false}),templeRipples);}
+// Sanctuary: a large non-interactive stone sun-wheel behind the goal.
+const sanctuaryWheel=new THREE.Group();sanctuaryWheel.position.set(0,5.15,147.65);temple.add(sanctuaryWheel);
+for(const [r,t,mat] of [[2.65,.20,templeDark],[2.32,.085,templeGold],[1.15,.13,templeTrim]]){const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,48),mat);sanctuaryWheel.add(m);}
+for(let i=0;i<12;i++){const a=i*Math.PI/6;const m=templeBlock(Math.cos(a)*1.8,Math.sin(a)*1.8,0,.18,1.05,.23,templeGold,sanctuaryWheel);m.rotation.z=a-Math.PI/2;}
+const core=new THREE.Mesh(new THREE.OctahedronGeometry(.74,0),templeGlow);sanctuaryWheel.add(core);
+// Entrance door remains open once the first pressure switch has been activated.
+// Its bridge still disappears whenever the switch is released.
+const entranceDoor=new THREE.Group();entranceDoor.position.set(-7,0,31.42);temple.add(entranceDoor);
+templeBlock(0,2.53,0,5.98,5.06,.55,templeDark,entranceDoor);
+for(const x of [-1.96,0,1.96])templeBlock(x,2.53,-.30,1.89,4.90,.12,templeStone,entranceDoor);
+for(const y of [.28,2.5,4.77])templeBlock(0,y,-.39,5.82,.16,.13,templeTrim,entranceDoor);
+let doorUnlocked=false;
+const doorSolid={x:-7,z:31.42,w:5.98,d:.62,h:5.06};
+function resetTemple(){doorUnlocked=false;entranceDoor.position.y=0;}
+function animateTemple(dt){
+ if(!factory())return;
+ if(factorySpans[0].mesh.visible)doorUnlocked=true;
+ entranceDoor.position.y=Math.min(5.45,entranceDoor.position.y+(doorUnlocked?dt*3.4:0));
+ templeRipples.position.x=Math.sin(scenicClock*.7)*.35;
+ if(player.checkpoint===4)sanctuaryWheel.rotation.z+=dt*.12;
+}
+// Slab intersection avoids the cost of raycasting every decorative mesh.
+function templeRayFraction(origin,offset,b){
+ let lo=0,hi=1;
+ for(const [axis,span] of [['x','w'],['y','h'],['z','d']]){
+  const min=b[axis]-b[span]/2-.22,max=b[axis]+b[span]/2+.22;
+  const d=offset[axis],o=origin[axis];
+  if(Math.abs(d)<1e-8){if(o<min||o>max)return 1;continue;}
+  let a=(min-o)/d,c=(max-o)/d;if(a>c)[a,c]=[c,a];lo=Math.max(lo,a);hi=Math.min(hi,c);if(lo>hi)return 1;
+ }
+ return lo;
+}
+function templeCameraFraction(origin,offset){
+ let hit=1;
+ for(const b of templeCameraBlocks)hit=Math.min(hit,templeRayFraction(origin,offset,b));
+ if(entranceDoor.position.y<5.3)hit=Math.min(hit,templeRayFraction(origin,offset,{x:-7,y:entranceDoor.position.y+2.53,z:31.42,w:5.98,h:5.06,d:.62}));
+ return hit<1?Math.max(.045,hit-.035):1;
+}
+let templeCamScale=1;
+function setRuinsLevel(f){temple.visible=f;ruinsGroups[0].visible=!f;ruinsGroups[1].visible=f;scene.fog.color.setHex(0xc6dec9);scene.fog.near=22;scene.fog.far=65;sky.material.color.setHex(0xd5ead5);scene.background.setHex(0xd5ead5);hemi.groundColor.setHex(0x8a9b75);sun.color.setHex(0xffefd1);}
 function animateRuins(dt){scenicClock+=dt;const dust=motes[factory()?1:0],attr=dust.m.geometry.attributes.position;for(let i=0;i<90;i++)attr.setXYZ(i,dust.base[i*3]+Math.sin(scenicClock*.42+i)*.42,dust.base[i*3+1]+Math.sin(scenicClock*.65+i*1.7)*.24,dust.base[i*3+2]+Math.cos(scenicClock*.32+i)*.60);attr.needsUpdate=true;for(const a of scenicMotion[factory()?1:0]){if(a.type==='fall'){for(const m of a.obj.children){m.position.y-=dt*1.45;if(m.position.y< -2.1)m.position.y+=4.2;}}else if(a.type==='water'){a.obj.position.x=Math.sin(scenicClock*.5)*.55;}else if(a.type==='butterfly'){const t=scenicClock*.8+a.phase;a.obj.position.set(a.x+Math.sin(t)*.65,1.15+Math.sin(t*1.4)*.32,a.z+Math.cos(t)*.85);a.obj.rotation.y=t+Math.PI/2;const flap=Math.sin(scenicClock*12+a.phase)*.8;a.obj.children[1].rotation.y=flap;a.obj.children[2].rotation.y=-flap;}}}
 
 const particles = [];
@@ -740,7 +869,7 @@ function showPanel(name, html, menuStyle=true){
 }
 function showTitle(){
   level="practice";resetGame();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.13</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.14</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;
 }
@@ -882,6 +1011,7 @@ function movePlayerAxis(axis,delta){
     if(!factory())step=clipAxis(player.pos,axis,step,anchor.position,1.55,1.01);
   }
   if(factory())for(const w of factoryWalls)if(player.pos.y<w.h)step=clipAxis(player.pos,axis,step,w,w.w/2+.43,w.d/2+.43);
+  if(factory()&&player.pos.y+2.15>entranceDoor.position.y && player.pos.y<entranceDoor.position.y+5.06)step=clipAxis(player.pos,axis,step,doorSolid,doorSolid.w/2+.43,doorSolid.d/2+.43);
   player.pos[axis]+=step;if(Math.abs(step-delta)>1e-6)player.vel[axis]=0;
 }
 function padOccupiedByBox(i){
@@ -925,12 +1055,13 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.13';
+  $('#levelLabel').textContent=levelName()+' / v0.14';
 }
 function resetFactoryBox(i){const a=factoryCrateSpecs[i],b=factoryBoxes[i];b.pos.set(a.x,0,a.z);b.vel.set(0,0,0);b.locked=false;b.glow.visible=false;b.mesh.position.copy(b.pos);}
 
 function resetGame(){
   configureLevel();
+  resetTemple();templeCamScale=1;
   const cp = activeCheckpoints()[0];
   player.pos.set(cp.x,0,cp.z); player.vel.set(0,0,0); player.pol = cp.pol; player.ground = true; player.canLaunch = true; player.checkpoint = 0; player.mag = false; player.stage = 0; player.falling = false;
   cameraYaw = 0; cameraPitch = 0.48; timer = 0; last = 0; running = false; cleared = false;
@@ -1048,7 +1179,7 @@ function step(dt){
   movePlayerAxis('x',player.vel.x * dt);
   movePlayerAxis('z',player.vel.z * dt);
   player.pos.y += player.vel.y * dt;
-  if(gate.userData.bars.visible && player.stage===2 && player.pos.z>48.0){player.pos.z=48.0;player.vel.z=Math.min(0,player.vel.z);}
+  if(!factory() && gate.userData.bars.visible && player.stage===2 && player.pos.z>48.0){player.pos.z=48.0;player.vel.z=Math.min(0,player.vel.z);}
 
   const floorY = surfaceHeight(player.pos.x, player.pos.z);
   if(player.pos.y <= floorY){
@@ -1186,6 +1317,14 @@ function updateCamera(dt){
   );
   if(!cameraReady || cameraFocus.distanceTo(focus)>8){cameraFocus.copy(focus);cameraReady=true;}
   else cameraFocus.lerp(focus,1-Math.exp(-dt*12));
+  if(factory()){
+    // Near doorways use the current focus if smoothing crossed a wall.
+    const toSmooth=cameraFocus.clone().sub(focus);
+    if(templeCameraFraction(focus,toSmooth)<1)cameraFocus.copy(focus);
+    const fraction=templeCameraFraction(cameraFocus,offset);
+    templeCamScale=fraction<templeCamScale?fraction:Math.min(fraction,templeCamScale+(1-templeCamScale)*(1-Math.exp(-dt*7)));
+    offset.multiplyScalar(templeCamScale);
+  }else templeCamScale=1;
   camera.position.copy(cameraFocus).add(offset);
   camera.lookAt(cameraFocus);
   sky.position.copy(camera.position);
@@ -1199,6 +1338,7 @@ function animate(t){
   if(running) step(dt); else updateCamera(dt || 0.016), hideNoticeIfNeeded();
   animateSpots(dt);
   animateRuins(dt);
+  animateTemple(dt);
   updateSparks(dt);
   updateSkinFX(dt);
   renderer.render(scene, camera);
@@ -1218,9 +1358,21 @@ window.visualViewport?.addEventListener('resize',fitProfileViewport);window.visu
 $('#reset').onclick = startPractice;
 $('#menu').onclick = pausePractice;
 $('#help').onclick = showHelp;
-$('#mag').onclick = toggleMag;
-$('#switch').onclick = switchPol;
-$('#jump').onclick = jump;
+// Touch pointer IDs are independent: holding the stick does not consume action touches.
+function bindGameAction(id,action){
+ const button=$(id);let lastPointer=-Infinity;
+ button.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   e.preventDefault();e.stopPropagation();lastPointer=performance.now();action();
+ });
+ button.addEventListener('click',e=>{
+   e.preventDefault();e.stopPropagation();
+   if(e.detail===0&&!e.pointerType&&performance.now()-lastPointer>550)action();
+ });
+}
+bindGameAction('#mag',toggleMag);
+bindGameAction('#switch',switchPol);
+bindGameAction('#jump',jump);
 
 const stick = $('#stick');
 const knob = $('#knob');
@@ -1236,6 +1388,7 @@ function setStickFromEvent(e){
 }
 stick.addEventListener('pointerdown', e=>{
   if(stickPointer !== null) return;
+  e.preventDefault();e.stopPropagation();
   stickPointer = e.pointerId; stick.setPointerCapture(e.pointerId); setStickFromEvent(e);
 });
 stick.addEventListener('pointermove', e=>{ if(e.pointerId === stickPointer) setStickFromEvent(e); });
@@ -1244,7 +1397,7 @@ stick.addEventListener('pointerup', endStick); stick.addEventListener('pointerca
 
 const lookZone = $('#lookZone');
 let prevLook = null;
-lookZone.addEventListener('pointerdown', e=>{ if(lookPointer !== null) return; lookPointer = e.pointerId; prevLook = {x:e.clientX,y:e.clientY}; lookZone.setPointerCapture(e.pointerId); });
+lookZone.addEventListener('pointerdown', e=>{ if(lookPointer !== null) return; e.preventDefault();e.stopPropagation();lookPointer = e.pointerId; prevLook = {x:e.clientX,y:e.clientY}; lookZone.setPointerCapture(e.pointerId); });
 lookZone.addEventListener('pointermove', e=>{
   if(e.pointerId !== lookPointer || !prevLook) return;
   const dx = e.clientX - prevLook.x; const dy = e.clientY - prevLook.y;
