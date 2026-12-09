@@ -107,6 +107,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 
 #damageFlash{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 48px 12px #d64d4270;opacity:0;transition:opacity .12s}#damageFlash.on{opacity:1}
 #downMessage{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#253331eb;color:#ffe8a7;border:1px solid #b7a477;border-radius:16px;padding:15px 22px;font-weight:900;text-align:center;white-space:nowrap;z-index:5}#downMessage[hidden]{display:none}
+#coreHUD .core-lit{filter:none}#coreHUD .lost .core-lit{stroke:#48544e;opacity:1}#coreHUD .lost .core-edge{opacity:0}#overlay input{pointer-events:auto}#roomStart[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -114,7 +115,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.16</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.17</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
@@ -187,11 +188,12 @@ scene.add(sky);
 
 const PROGRESS_KEY="magnet-mates-progress-v1";
 let progress={practice:false,factory:false};
-try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");progress.practice=saved?.practice===true;progress.factory=progress.practice&&saved?.factory===true;}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");progress.practice=saved?.practice===true;progress.factory=progress.practice&&saved?.factory===true;progress.coop=progress.practice&&saved?.coop===true;}catch(e){}
 function recordClear(id){progress[id]=true;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));return true;}catch(e){return false;}}
 let level="practice";
 const factory=()=>level==="factory";
-const levelName=()=>factory()?"STAGE 01 緑に眠る遺跡":"はじまりのマグ遺跡";
+const coopLevel=()=>level==="coop";
+const levelName=()=>coopLevel()?"STAGE 01 緑に眠る遺跡 / 協力":factory()?"STAGE 01 緑に眠る遺跡":"はじまりのマグ遺跡";
 const platforms = [
   {x:0,z:7.5,w:11,d:15,name:'start'},
   {x:0,z:25.5,w:11,d:11,name:'mid'},
@@ -261,8 +263,8 @@ factoryPlatformMeshes.forEach(m=>{m.visible=false;m.children[0].material.color.s
 const factorySpans=[{x:-7,z:27.5,w:3.3,d:7,pads:[0]}, {x:7,z:58.5,w:2.8,d:7,pads:[1]}, {x:-6,z:91.5,w:2.6,d:7,pads:[2,3]}, {x:5,z:124.5,w:2.2,d:7,pads:[4]}];
 const factoryCheckpoints=[{x:0,z:2,pol:-1},{x:-7,z:33,pol:1},{x:7,z:64,pol:1},{x:-6,z:97,pol:1},{x:5,z:130,pol:1}];
 const factoryWalls=[{x:0,z:109,w:2,d:8,h:2.5}];
-const activeCheckpoints=()=>factory()?factoryCheckpoints:checkpoints;
-const activePlatforms=()=>factory()?factoryPlatforms:platforms;
+const activeCheckpoints=()=>coopLevel()?[{x:0,z:2,pol:1}]:factory()?factoryCheckpoints:checkpoints;
+const activePlatforms=()=>coopLevel()?coopFloors:factory()?factoryPlatforms:platforms;
 
 
 const bridge = new THREE.Group();
@@ -352,7 +354,7 @@ function makeStation(s){
 stations.forEach(makeStation);
 const factoryStations=[{x:0,z:5},{x:-7,z:36},{x:0,z:66},{x:-8,z:99}];
 factoryStations.forEach((a,i)=>{a.id='fs'+i;makeStation(a);a.mesh.visible=false;});
-const activeStations=()=>factory()?factoryStations:stations;
+const activeStations=()=>coopLevel()?coopStations:factory()?factoryStations:stations;
 
 function makeTargetPad(p){
   const g = new THREE.Group();
@@ -587,13 +589,13 @@ function updateSkinFX(dt){
  else playerMesh.rotation.x=0;
 }
 const costumeColors={flame:0x38282c,thunder:0x302b37,samurai:0x532e35,demon:0x3d273c,solar:0xffe9bd,ice:0xb8deeb,cyber:0x34485d,ninja:0x26354e,miko:0xf7f4eb,galaxy:0x34466c};
-function applySkin(mesh,pol){
+function applySkin(mesh,pol,skinOverride){
   const col = colorByPol(pol);
   mesh.userData.bodyMat.color.setHex(col);
   mesh.userData.headMat.color.setHex(pol===1 ? 0xf18688 : 0x77b4ef);
   const d=mesh.userData;
   for(const badge of [d.badge,d.backBadge]){badge.material.map?.dispose();badge.material.map=labelTexture(labelByPol(pol),col);badge.material.needsUpdate=true;}
-  const selected=selectedSkin(pol);
+  const selected=skinOverride||selectedSkin(pol);
   for(const [id,g] of Object.entries(d.details))g.visible=id===selected;
   d.eyeL.visible=d.eyeR.visible=false;
   d.backBadge.position.z=costumeColors[selected]?-.76:['space','rabbit'].includes(selected)?-.64:-.49;
@@ -628,7 +630,7 @@ function makeBox(x,z,pol){
 const boxes = [makeBox(0,10.2,-1), makeBox(0,43.1,1)];
 const factoryCrateSpecs=[{x:2,z:13,pol:-1,room:0},{x:6,z:39,pol:1,room:1},{x:-6,z:74,pol:-1,room:2},{x:6,z:71,pol:1,room:2},{x:6,z:103,pol:-1,room:3}];
 const factoryBoxes=factoryCrateSpecs.map(a=>{const b=makeBox(a.x,a.z,a.pol);b.mesh.visible=false;return b;});
-const activeBoxes=()=>factory()?factoryBoxes:boxes;
+const activeBoxes=()=>coopLevel()?[]:factory()?factoryBoxes:boxes;
 
 const anchor = new THREE.Group();
 const anchorBody = roundedBox(2.2,1.05,1.12,0.12,BLUE); anchorBody.position.y = 0.53; anchorBody.castShadow = true; anchor.add(anchorBody);
@@ -794,6 +796,11 @@ for(const p of factoryPlatforms.slice(1))for(const sign of [-1,1]){
  templeBlock(sign*(p.w/2+width/2),-.98,p.z,width,1.4,p.d,templeDark);
  for(let z=p.z-p.d/2+.8;z<p.z+p.d/2;z+=1.65)templeBlock(sign*(p.w/2+width/2),.008,z,width-.04,.016,1.57,templeTrim);
 }
+// The entrance gap has distant terrain rather than an empty sky-colored void.
+for(const side of [-1,1]){
+ for(let i=0;i<4;i++){const x=side*(14+i*5),z=27.5;templeBlock(x,-3.7-i*1.2,z,5.3,4.8,11,templeDark);templeBlock(x,-1.25-i*1.2,z,5.3,.16,11,templeMoss);}
+ templeBlock(side*15.4,-7.5,27.5,10,3,17,templeDark);
+}
 const pitBottomMat=new THREE.MeshBasicMaterial({color:0x090b0d,fog:false});
 const pitWallMat=new THREE.MeshBasicMaterial({color:0x191b20,fog:false});
 for(const span of factorySpans.slice(1)){
@@ -911,7 +918,7 @@ function makeGuard(spec){
 }
 const guards=guardSpecs.map(makeGuard);
 // Three crystal icons; cracks are attached to the model (including floating costumes).
-$('#coreHUD').innerHTML=`<svg viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="coreMetal" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#a3b2a7"/><stop offset=".45" stop-color="#3b5048"/><stop offset="1" stop-color="#72857a"/></linearGradient><linearGradient id="coreEnergy" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#e0fff3"/><stop offset=".48" stop-color="#8de0c9"/><stop offset="1" stop-color="#4caa94"/></linearGradient><filter id="coreHalo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="coreBg"><stop stop-color="#354d42"/><stop offset="1" stop-color="#172820"/></radialGradient></defs><circle cx="90" cy="90" r="84" fill="url(#coreBg)" stroke="#71877a" stroke-width="2"/><circle cx="90" cy="90" r="77" fill="none" stroke="#415a4f"/><path d="M90 9V17" transform="rotate(0.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(7.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(15.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(22.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(30.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(37.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(45.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(52.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(60.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(67.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(75.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(82.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(90.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(97.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(105.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(112.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(120.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(127.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(135.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(142.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(150.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(157.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(165.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(172.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(180.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(187.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(195.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(202.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(210.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(217.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(225.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(232.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(240.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(247.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(255.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(262.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(270.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(277.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(285.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(292.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(300.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(307.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(315.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(322.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V17" transform="rotate(330.0 90 90)" stroke="#b3c5ba" stroke-width="1.4" opacity="0.68"/><path d="M90 9V13" transform="rotate(337.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(345.0 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><path d="M90 9V13" transform="rotate(352.5 90 90)" stroke="#b3c5ba" stroke-width="0.8" opacity="0.28"/><g class="core-segment" transform="rotate(0 90 90)"><path d="M42.72 53.06 A60 60 0 0 1 137.28 53.06" stroke="#101d18" stroke-width="27" fill="none"/><path d="M42.72 53.06 A60 60 0 0 1 137.28 53.06" stroke="url(#coreMetal)" stroke-width="23" fill="none"/><path class="core-lit" d="M42.72 53.06 A60 60 0 0 1 137.28 53.06" stroke-width="14" fill="none"/><path class="core-edge" d="M37.99 49.37 A66 66 0 0 1 142.01 49.37" stroke-width="1.4" fill="none"/><path class="core-crack" d="M76 23L83 30L76 36L86 42 M106 23L102 29L109 34" fill="none" stroke="#18251f" stroke-width="2.7"/></g><g class="core-segment" transform="rotate(120 90 90)"><path d="M42.72 53.06 A60 60 0 0 1 137.28 53.06" stroke="#101d18" stroke-width="27" fill="none"/><path d="M42.72 53.06 A60 60 0 0 1 137.28 53.06" stroke="url(#coreMetal)" stroke-width="23" fill="none"/><path class="core-lit" d="M42.72 53.06 A60 60 0 0 1 137.28 53.06" stroke-width="14" fill="none"/><path class="core-edge" d="M37.99 49.37 A66 66 0 0 1 142.01 49.37" stroke-width="1.4" fill="none"/><path class="core-crack" d="M76 23L83 30L76 36L86 42 M106 23L102 29L109 34" fill="none" stroke="#18251f" stroke-width="2.7"/></g><g class="core-segment" transform="rotate(240 90 90)"><path d="M42.72 53.06 A60 60 0 0 1 137.28 53.06" stroke="#101d18" stroke-width="27" fill="none"/><path d="M42.72 53.06 A60 60 0 0 1 137.28 53.06" stroke="url(#coreMetal)" stroke-width="23" fill="none"/><path class="core-lit" d="M42.72 53.06 A60 60 0 0 1 137.28 53.06" stroke-width="14" fill="none"/><path class="core-edge" d="M37.99 49.37 A66 66 0 0 1 142.01 49.37" stroke-width="1.4" fill="none"/><path class="core-crack" d="M76 23L83 30L76 36L86 42 M106 23L102 29L109 34" fill="none" stroke="#18251f" stroke-width="2.7"/></g><circle cx="90" cy="90" r="40" fill="#21372e" stroke="#5e786a" stroke-width="1.5"/><circle cx="90" cy="90" r="34" fill="#162820" stroke="#78978a" stroke-width=".8"/><g class="core-magnet" transform="translate(90 88) rotate(-25)"><path d="M-15 -19V7A15 15 0 0 0 15 7V-19" stroke="#0b1813" stroke-width="16" fill="none"/><path d="M-15 -19V7A15 15 0 0 0 15 7V-19" stroke="#d2dfd6" stroke-width="12" fill="none"/><path d="M-15 -19V-6" stroke="#e27472" stroke-width="12"/><path d="M15 -19V-6" stroke="#76b9df" stroke-width="12"/><path d="M-15 -19V-15M15 -19V-15" stroke="#eaf4e9" stroke-width="12"/><path d="M-11 -25Q0 -35 11 -25" stroke="#a9c8b9" stroke-width="1.5" fill="none" opacity=".6"/></g></svg>`;
+$('#coreHUD').innerHTML=`<svg viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="coreEnergy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e0fff1"/><stop offset="1" stop-color="#91dfc9"/></linearGradient></defs><circle cx="90" cy="90" r="37" fill="#23342f" stroke="#acbcb1" stroke-width="1.5"/><g class="core-segment" transform="rotate(0 90 90)"><path d="M53 44 A59 59 0 0 1 127 44" stroke="#263832" stroke-width="24" stroke-linecap="round" fill="none"/><path class="core-lit" d="M53 44 A59 59 0 0 1 127 44" stroke-width="17" stroke-linecap="round" fill="none"/><path class="core-edge" d="M58 42 A59 59 0 0 1 122 42" stroke-width="2.2" stroke-linecap="round" fill="none"/></g><g class="core-segment" transform="rotate(120 90 90)"><path d="M53 44 A59 59 0 0 1 127 44" stroke="#263832" stroke-width="24" stroke-linecap="round" fill="none"/><path class="core-lit" d="M53 44 A59 59 0 0 1 127 44" stroke-width="17" stroke-linecap="round" fill="none"/><path class="core-edge" d="M58 42 A59 59 0 0 1 122 42" stroke-width="2.2" stroke-linecap="round" fill="none"/></g><g class="core-segment" transform="rotate(240 90 90)"><path d="M53 44 A59 59 0 0 1 127 44" stroke="#263832" stroke-width="24" stroke-linecap="round" fill="none"/><path class="core-lit" d="M53 44 A59 59 0 0 1 127 44" stroke-width="17" stroke-linecap="round" fill="none"/><path class="core-edge" d="M58 42 A59 59 0 0 1 122 42" stroke-width="2.2" stroke-linecap="round" fill="none"/></g><g class="core-magnet" transform="translate(90 88) rotate(-25)"><path d="M-14 -17V7A14 14 0 0 0 14 7V-17" stroke="#edf0e9" stroke-width="12" fill="none"/><path d="M-14 -17V-5" stroke="#e87377" stroke-width="12"/><path d="M14 -17V-5" stroke="#76b9e9" stroke-width="12"/></g></svg>`;
 const crackGroups=[new THREE.Group(),new THREE.Group()];crackGroups.forEach(g=>{g.visible=false;playerMesh.add(g);});
 const crackDark=new THREE.LineBasicMaterial({color:0x211f24,transparent:true,opacity:.95,depthTest:true});
 const crackLight=new THREE.LineBasicMaterial({color:0xe8dfca,transparent:true,opacity:.65,depthTest:true});
@@ -924,10 +931,10 @@ for(const sign of [-1,1]){
  crack(crackGroups[1],[[.24,1.34,.48*sign],[.10,1.20,.63*sign],[.26,1.08,.61*sign],[.13,.91,.59*sign],[.26,.79,.46*sign]]);
 }
 let magCores=3,invulnerable=0,downTime=0,knockX=0,knockZ=0;
-function updateCoreHUD(){const el=$('#coreHUD');el.hidden=!factory();el.setAttribute('aria-label','マグコア '+magCores+' / 3');el.querySelectorAll('.core-segment').forEach((c,i)=>c.classList.toggle('lost',i>=magCores));el.classList.toggle('critical',magCores===1);el.classList.toggle('empty',magCores===0);crackGroups[0].visible=magCores<=2;crackGroups[1].visible=magCores<=1;}
+function updateCoreHUD(){const el=$('#coreHUD');el.hidden=!(factory()||coopLevel());el.setAttribute('aria-label','マグコア '+magCores+' / 3');el.querySelectorAll('.core-segment').forEach((c,i)=>c.classList.toggle('lost',i>=magCores));el.classList.toggle('critical',magCores===1);el.classList.toggle('empty',magCores===0);crackGroups[0].visible=magCores<=2;crackGroups[1].visible=magCores<=1;}
 function resetCombat(){magCores=3;invulnerable=downTime=knockX=knockZ=0;playerMesh.visible=true;$('#damageFlash').classList.remove('on');$('#downMessage').hidden=true;guardRoot.visible=factory();for(const g of guards){g.mode='idle';g.phase=g.flight=0;g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.body.position.y=0;g.eyes.emissiveIntensity=.28;g.glow.emissiveIntensity=.65;for(const part of [...g.arms,...g.legs])part.rotation.set(0,0,0);}updateCoreHUD();}
 function loseCore(dx=0,dz=0,fall=false){
- if(!factory()||downTime>0||(!fall&&invulnerable>0))return false;
+ if(!(factory()||coopLevel())||downTime>0||(!fall&&invulnerable>0))return false;
  magCores=Math.max(0,magCores-1);updateCoreHUD();invulnerable=1.5;knockX=dx*6;knockZ=dz*6;
  const hud=$('#coreHUD');hud.classList.remove('hit');void hud.offsetWidth;hud.classList.add('hit');$('#damageFlash').classList.add('on');
  if(magCores===0){downTime=.85;player.mag=false;clearInput();$('#downMessage').hidden=false;burst(player.pos.x,Math.max(.5,player.pos.y+.8),player.pos.z,GOLD);}
@@ -972,7 +979,7 @@ function updateGuards(dt){
   if(hitD<1.24&&player.pos.y<1.1){const nx=hitD>.03?hitX/hitD:0,nz=hitD>.03?hitZ/hitD:-1;loseCore(nx,nz);}
  }
 }
-function combatVisual(){playerMesh.visible=!factory()||downTime>0||invulnerable<=0||Math.floor(invulnerable*12)%2===0;$('#damageFlash').classList.toggle('on',factory()&&invulnerable>1.30&&downTime<=0);}
+function combatVisual(){playerMesh.visible=!(factory()||coopLevel())||downTime>0||invulnerable<=0||Math.floor(invulnerable*12)%2===0;$('#damageFlash').classList.toggle('on',factory()&&invulnerable>1.30&&downTime<=0);}
 const move = {x:0,y:0};
 const keys = {};
 let lookPointer = null;
@@ -1054,7 +1061,7 @@ const titleMates=[{pol:1,root:buildPlayerMesh(1,titleScene),x:2.4,z:3.2},{pol:-1
 for(const m of titleMates){m.root.scale.setScalar(1.38);const shadow=new THREE.Mesh(new THREE.CircleGeometry(.68,24),new THREE.MeshBasicMaterial({color:0x203e32,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(m.x,.07,m.z);titleScene.add(shadow);}
 function refreshTitleSkins(){for(const m of titleMates){applySkin(m.root,m.pol);m.root.position.set(m.x,.06,m.z);m.root.rotation.set(0,m.pol===1?.13:-.15,0);}}
 let titleClock=0;
-function isTitleMenu(){return !running&&['title','profile','skins','modes','stages','coop'].includes(screen);}
+function isTitleMenu(){return !running&&['title','profile','skins','modes','stages','coop','room'].includes(screen);}
 function animateTitle(dt){titleClock+=dt;const t=titleClock,portrait=innerWidth<innerHeight;
  titleCamera.position.set(Math.sin(t*.16)*.65+(portrait?3.6:0),portrait?5.0:4.65,portrait?16.7:13.8);titleCamera.lookAt(portrait?3.6:0,portrait?1.0:2.65,-1.5);
  const a=titleDustGeo.attributes.position;for(let i=0;i<85;i++)a.setXYZ(i,titleDustBase[i*3]+Math.sin(t*.4+i)*.6,titleDustBase[i*3+1]+Math.sin(t*.7+i*1.5)*.35,titleDustBase[i*3+2]+Math.cos(t*.35+i)*.5);a.needsUpdate=true;
@@ -1074,8 +1081,8 @@ function showPanel(name, html, menuStyle=true){
   $('#panel').innerHTML=html; $('#overlay').hidden=false;
 }
 function showTitle(){
-  level="practice";resetGame();refreshTitleSkins();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.16</div>');
+  coopLeave();level="practice";resetGame();refreshTitleSkins();
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.17</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;
 }
@@ -1127,8 +1134,8 @@ function showSkins(){
 
 function showModes(){
   const unlocked=progress.practice;
-  showPanel('modes',`<div class="menu-kicker">MAGNET MATES / ADVENTURE</div><h2>モード選択</h2><button class="mode-choice" id="practice">練習モード <span class="stage-result">${unlocked?'CLEAR ✓':'START'}</span><small>はじまりのマグ遺跡</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="solo" ${unlocked?'':'disabled'}>ソロモード <span class="stage-result">${unlocked?'1人':'🔒'}</span><small>${unlocked?'ひとりで遺跡を探検':'練習クリアで解放'}</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="coop" ${unlocked?'':'disabled'}>協力モード <span class="stage-result">${unlocked?'開発中':'🔒'}</span><small>${unlocked?'2〜4人・オンライン通信は未実装':'練習クリアで解放'}</small></button><button class="secondary" id="backTitle">戻る</button>`);
-  $('#practice').onclick=()=>startLevel('practice');$('#solo').onclick=showStages;$('#coop').onclick=()=>{if(!progress.practice)return;showPanel('coop','<h2>協力モード</h2><p>2〜4人で遊べるオンライン協力モードは開発中です。</p><button id="backModes">戻る</button>');$('#backModes').onclick=showModes;};$('#backTitle').onclick=showTitle;
+  showPanel('modes',`<div class="menu-kicker">MAGNET MATES / ADVENTURE</div><h2>モード選択</h2><button class="mode-choice" id="practice">練習モード <span class="stage-result">${unlocked?'CLEAR ✓':'START'}</span><small>はじまりのマグ遺跡</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="solo" ${unlocked?'':'disabled'}>ソロモード <span class="stage-result">${unlocked?'1人':'🔒'}</span><small>${unlocked?'ひとりで遺跡を探検':'練習クリアで解放'}</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="coop" ${unlocked?'':'disabled'}>協力モード <span class="stage-result">${unlocked?'2〜4人':'🔒'}</span><small>${unlocked?'オンライン協力・試作版':'練習クリアで解放'}</small></button><button class="secondary" id="backTitle">戻る</button>`);
+  $('#practice').onclick=()=>startLevel('practice');$('#solo').onclick=showStages;$('#coop').onclick=()=>{if(progress.practice)showCoop();};$('#backTitle').onclick=showTitle;
 }
 function showStages(){
  if(!progress.practice){showModes();return;}
@@ -1142,15 +1149,17 @@ function startLevel(id){
   if(!['practice','factory'].includes(id)||id==='factory'&&!progress.practice){showModes();return;}
   level=id;resetGame();resumePractice();if(!factory())notify('まず黄色い台を踏んでみよう！',3);
 }
-function startPractice(){startLevel(level);}
+function startPractice(){if(coopLevel()){coopRespawn();return;}startLevel(level);}
 function pausePractice(){
   if(!running||downTime>0)return;
+  if(coopLevel()){player.mag=false;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';showPanel('pause','<h2>協力モード</h2><p>自分の操作を停止しています。仲間はプレイを続けます。</p><button id="resume">ゲームに戻る</button><button class="secondary" id="quit">部屋を退出</button>',false);$('#resume').onclick=resumePractice;$('#quit').onclick=showCoop;return;}
   showPanel('pause','<div class="menu-kicker">MAGNET MATES</div><h2>メニュー</h2><button id="resume">ゲームに戻る</button><button class="secondary" id="restart">最初から</button><button class="secondary" id="stageReturn">ステージ選択へ</button><button class="secondary" id="quit">タイトルへ戻る</button>');
   $('#resume').onclick=resumePractice;$('#restart').onclick=startPractice;$('#stageReturn').onclick=factory()?showStages:showModes;$('#quit').onclick=showTitle;
 }
 
 // The hint provider is independent of the display, ready for a future optional reward gate.
 function getHelp(){
+  if(coopLevel())return !room?.gate?['離れた2つの台がある。','仲間と同時に黄色い台に乗ろう。']:!room?.bridge?['仲間の磁力で向こうへ飛べそう。','同じ極性にして、片方が磁力ON。谷に向かってもう片方がジャンプし、反発で向こうの台へ。橋が開くよ。']:['みんなで奥へ進もう。','全員で最深部の金色の床に集まろう。'];
   const i=player.stage;
   if(!factory()){
     if(i===0)return padOccupiedByBox(0)?['橋が出ているね。','磁力をOFFにし、箱を台に残したまま橋を渡ろう。']:['黄色い台は重さに反応するよ。','マグスポでN極に変えて、S極の箱を黄色い台に引き寄せよう。'];
@@ -1170,6 +1179,7 @@ function getHelp(){
 }
 function showHelp(){
   if(!running||downTime>0)return;
+  if(coopLevel()){player.mag=false;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';}
   const [hint,detail]=getHelp();
   showPanel('help','<div class="menu-kicker">MAGNET MATES</div><h2>ヘルプ</h2><div class="help-copy"><div id="gentleHint"></div><div class="help-detail" id="detailedHint" hidden></div></div><button class="secondary" id="moreHint">もっと詳しいヒントを見る</button><button id="helpBack">ゲームに戻る</button>',false);
   $('#gentleHint').textContent=hint;$('#detailedHint').textContent=detail;
@@ -1177,7 +1187,7 @@ function showHelp(){
   $('#helpBack').onclick=resumePractice;
 }
 function notify(text, seconds=2.2){
-  if(factory())return; // no unsolicited puzzle hints in the adventure
+  if(factory()||coopLevel())return; // no unsolicited puzzle hints in the adventure
   const n = $('#notice');
   n.textContent = text; n.classList.add('show'); noticeTimer = timer + seconds;
 }
@@ -1191,6 +1201,7 @@ function hideNoticeIfNeeded(){
 
 function withinBox(x,z,b){ return Math.abs(x-b.x) <= b.w/2 && Math.abs(z-b.z) <= b.d/2; }
 function onFloorXZ(x,z){
+  if(coopLevel())return coopFloors.some(p=>withinBox(x,z,p))||!!room?.bridge&&withinBox(x,z,coopGap);
   if(activePlatforms().some(p => withinBox(x,z,p))) return true;
   if(factory())return indoorFloors.some(p=>withinBox(x,z,p))||factorySpans.some(span=>span.mesh.visible&&withinBox(x,z,span));
   if(bridge.visible && Math.abs(x-bridge.position.x) <= 1.65 && z >= 15.0 && z <= 20.0) return true;
@@ -1214,6 +1225,7 @@ function clipAxis(pos,axis,delta,obstacle,clearance=.93,clearZ=clearance){
 }
 function movePlayerAxis(axis,delta){
   let step=delta;
+  if(coopLevel()){for(const w of coopWalls)if(player.pos.y<w.h)step=clipAxis(player.pos,axis,step,w,w.w/2+.43,w.d/2+.43);if(!room?.gate||coopDoor.position.y<5.2)step=clipAxis(player.pos,axis,step,{x:0,z:25},5.43,.85);const lo=axis==='x'?-23.5:-4.5,hi=axis==='x'?23.5:83.5;player.pos[axis]=clamp(player.pos[axis]+step,lo,hi);if(Math.abs(step-delta)>1e-6){player.vel[axis]=0;if(axis==='x')coopVX=0;else coopVZ=0;}return;}
   if(player.pos.y<1.10){
     for(const b of activeBoxes())step=clipAxis(player.pos,axis,step,b.pos,.98,.98);
     if(!factory())step=clipAxis(player.pos,axis,step,anchor.position,1.55,1.01);
@@ -1229,6 +1241,7 @@ function padOccupiedByBox(i){
 function factoryPadByBox(i){const p=factoryPads[i];return factoryBoxes.some((b,k)=>factoryCrateSpecs[k].room===p.room&&Math.hypot(b.pos.x-p.x,b.pos.z-p.z)<=.86);}
 function setPadActive(p,active){p.base.material.color.setHex(active?0x86c69f:0xf2d17b);p.center.material.color.setHex(active?0xb9f2d0:0xfff7dd);p.ring.material.color.setHex(active?0x319b68:0xbc8c35);}
 function refreshBridge(announce=true){
+  if(coopLevel())return;
   if(factory()){
     const occupied=factoryPads.map((p,i)=>{const a=factoryPadByBox(i)||(player.ground&&Math.abs(player.pos.y)<.12&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<=1);setPadActive(p,a);return a;});
     factorySpans.forEach((span,i)=>{const active=span.pads.every(j=>occupied[j]);if(active!==span.mesh.visible&&announce&&player.stage===i)notify(active?'橋が出た！ 箱を残して渡ろう':'橋が消えた！ 台の重さを確認',2.2);span.mesh.visible=active;});
@@ -1264,19 +1277,21 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.16';
+  $('#levelLabel').textContent=levelName()+' / v0.17';
+  coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
+  $('#reset').hidden=coopLevel();
 }
 function resetFactoryBox(i){const a=factoryCrateSpecs[i],b=factoryBoxes[i];b.pos.set(a.x,0,a.z);b.vel.set(0,0,0);b.locked=false;b.glow.visible=false;b.mesh.position.copy(b.pos);}
 
 function resetGame(){
   configureLevel();
-  resetTemple();templeCamScale=1;resetCombat();
+  resetTemple();templeCamScale=1;resetCombat();coopVX=coopVZ=coopBoost=0;if(coopLevel()){coopDoor.position.y=room?.gate?8.6:2.75;coopBridge.visible=!!room?.bridge;}
   const cp = activeCheckpoints()[0];
   player.pos.set(cp.x,0,cp.z); player.vel.set(0,0,0); player.pol = cp.pol; player.ground = true; player.canLaunch = true; player.checkpoint = 0; player.mag = false; player.stage = 0; player.falling = false;
   cameraYaw = 0; cameraPitch = 0.48; timer = 0; last = 0; running = false; cleared = false;
   bridge.visible = false; bridge2.visible=false; gate.userData.bars.visible = !factory();
   boxes[0].locked = false; boxes[1].locked = false;
-  boxes[0].mesh.visible = !factory(); boxes[1].mesh.visible = !factory();
+  boxes[0].mesh.visible = !factory()&&!coopLevel(); boxes[1].mesh.visible = !factory()&&!coopLevel();
   factoryBoxes.forEach((b,i)=>resetFactoryBox(i));
   resetBoxPositions();
   boxes.forEach(b=>{b.mesh.position.copy(b.pos);b.glow.visible=false;});
@@ -1299,6 +1314,7 @@ function respawn(){
 }
 
 function updateHUD(){
+  if(coopLevel()){$('#switch').classList.toggle('ready',!!player.nearStation);$('#switch small').textContent='極性変更';return;}
   const titles = ['① 青い箱を引き寄せる', '② 磁力で谷を飛び越える', '③ 赤い箱を押し出す'];
   const desc = [
     padOccupiedByBox(0) ? '磁力OFFで箱を残し、橋を渡ろう' : bridge.visible ? '離れると橋が消える！ 箱を置こう' : (player.pol === 1 ? '磁力で青い箱を黄色い台へ' : '黄色い台を踏んでみよう／マグスポでN極に'),
@@ -1352,7 +1368,7 @@ function jump(){
 }
 
 function step(dt){
-  if(downTime>0){downTime-=dt;if(downTime<=0){resetGame();resumePractice();}return;}
+  if(downTime>0){downTime-=dt;if(downTime<=0){if(coopLevel())coopRespawn();else{resetGame();resumePractice();}}return;}
   timer += dt;
   invulnerable=Math.max(0,invulnerable-dt);
   hideNoticeIfNeeded();
@@ -1385,13 +1401,14 @@ function step(dt){
 
   if(player.ground && inputLen < 0.08){ player.vel.x *= Math.exp(-dt * 8); player.vel.z *= Math.exp(-dt * 8); }
 
+  if(coopLevel())coopForce(dt);
   const prevY=player.pos.y;
   player.vel.y -= 13.2 * dt;
-  movePlayerAxis('x',(player.vel.x+knockX) * dt);
-  movePlayerAxis('z',(player.vel.z+knockZ) * dt);
+  movePlayerAxis('x',(player.vel.x+knockX+(coopLevel()?coopVX:0)) * dt);
+  movePlayerAxis('z',(player.vel.z+knockZ+(coopLevel()?coopVZ:0)) * dt);
   knockX*=Math.exp(-dt*5.0);knockZ*=Math.exp(-dt*5.0);
   player.pos.y += player.vel.y * dt;
-  if(!factory() && gate.userData.bars.visible && player.stage===2 && player.pos.z>48.0){player.pos.z=48.0;player.vel.z=Math.min(0,player.vel.z);}
+  if(!factory() && !coopLevel() && gate.userData.bars.visible && player.stage===2 && player.pos.z>48.0){player.pos.z=48.0;player.vel.z=Math.min(0,player.vel.z);}
 
   const floorY = surfaceHeight(player.pos.x, player.pos.z);
   if(player.pos.y <= floorY){
@@ -1407,12 +1424,12 @@ function step(dt){
 
   if(player.pos.y < -8){
     player.falling = true;
-    if(factory()){loseCore(0,0,true);if(downTime>0)return;}
-    respawn();knockX=knockZ=0;
+    if(factory()||coopLevel()){loseCore(0,0,true);if(downTime>0)return;}
+    if(coopLevel())coopRespawn();else respawn();knockX=knockZ=0;
   }
 
   // stage progression: reaching the next island is a checkpoint.
-  if(factory()){
+  if(coopLevel()){}else if(factory()){
     const next=player.checkpoint+1;
     if(player.ground&&next<factoryPlatforms.length&&withinBox(player.pos.x,player.pos.z,indoorFloors[next-1])&&player.pos.z>factoryPlatforms[next].z-factoryPlatforms[next].d/2+.25){player.checkpoint=next;player.stage=next;notify(next===4?'最終エリア！ ゴールへ':'チェックポイント！ 次のエリアへ',2.4);}
   }else{
@@ -1431,7 +1448,7 @@ function step(dt){
 
   // launch pad reaction
   const onLaunch = Math.abs(player.pos.x - launchPad.x) <= launchPad.w/2 && Math.abs(player.pos.z - launchPad.z) <= launchPad.d/2;
-  if(!factory() && player.mag && player.pol === launchPad.pol && onLaunch && player.ground && player.stage === 1 && player.canLaunch){
+  if(!factory() && !coopLevel() && player.mag && player.pol === launchPad.pol && onLaunch && player.ground && player.stage === 1 && player.canLaunch){
     player.vel.y = 7.6; player.vel.x = 0; player.vel.z = 8.6; player.ground = false; player.canLaunch = false;
     burst(player.pos.x, .2, player.pos.z, GOLD); notify('反発ジャンプ！',1.7);
   }
@@ -1488,7 +1505,7 @@ function step(dt){
   refreshBridge();
   if(player.ground && !onFloorXZ(player.pos.x,player.pos.z)){player.ground=false;}
 
-  if(player.ground && player.checkpoint===(factory()?4:2) && !gate.userData.bars.visible && player.pos.z > (factory()?146:49.5) && Math.abs(player.pos.x) < 3) finish();
+  if(!coopLevel() && player.ground && player.checkpoint===(factory()?4:2) && !gate.userData.bars.visible && player.pos.z > (factory()?146:49.5) && Math.abs(player.pos.x) < 3) finish();
 
   // visual updates
   playerMesh.position.copy(player.pos);
@@ -1542,7 +1559,7 @@ function updateCamera(dt){
   camera.position.copy(cameraFocus).add(offset);
   camera.lookAt(cameraFocus);
   sky.position.copy(camera.position);
-  if(factory()){sun.position.set(player.pos.x+7,16,player.pos.z+8);sun.target.position.set(player.pos.x,0,player.pos.z);groundPlane.position.z=player.pos.z;}
+  if(factory()||coopLevel()){sun.position.set(player.pos.x+7,16,player.pos.z+8);sun.target.position.set(player.pos.x,0,player.pos.z);groundPlane.position.z=player.pos.z;}
   else{sun.position.set(7,16,8);sun.target.position.set(0,0,0);groundPlane.position.z=0;}
 }
 
@@ -1554,6 +1571,7 @@ function animate(t){
   }
   if(running) step(dt); else updateCamera(dt || 0.016), hideNoticeIfNeeded();
   animateSpots(dt);
+  if(coopLevel())coopVisual(dt);
   animateRuins(dt);
   animateTemple(dt);
   updateSparks(dt);
@@ -1641,6 +1659,107 @@ addEventListener('keydown', e=>{
 addEventListener('keyup', e=>{ keys[e.code] = false; });
 addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; move.x = move.y = 0; knob.style.transform=''; stickPointer = null; lookPointer = null; prevLook = null; });
 document.addEventListener('contextmenu', e=>e.preventDefault());
+
+// v0.17: separate cooperative adventure; room state is owned by the host.
+const coopRoot=new THREE.Group();world.add(coopRoot);coopRoot.visible=false;
+const coopFloors=[{x:0,z:16,w:48,d:42},{x:0,z:64,w:48,d:40}];
+const coopGap={x:0,z:40.5,w:5,d:7};
+const coopWalls=[];
+const coopStone=new THREE.MeshStandardMaterial({color:0xa4aa91,roughness:.98});
+const coopGrass=new THREE.MeshStandardMaterial({color:0x7d9a60,roughness:1});
+const coopWood=new THREE.MeshStandardMaterial({color:0x77664c,roughness:1});
+const coopLeaf=new THREE.MeshStandardMaterial({color:0x5e874f,roughness:1});
+const coopRand=seedRandom(17004);
+function cb(x,y,z,w,h,d,mat=coopStone,parent=coopRoot){return templeBlock(x,y,z,w,h,d,mat,parent);}
+function cw(x,z,w,d,h=5){cb(x,h/2,z,w,h,d);coopWalls.push({x,z,w,d,h});}
+for(const p of coopFloors){const m=makePlatform(p);coopRoot.add(m);m.children[0].material.color.setHex(0xc5c6a8);m.children[1].material.color.setHex(0x747c65);}
+for(const side of [-1,1]){
+ cw(side*24.4,16,.8,42,2);cw(side*24.4,64,.8,40,7);
+ for(let z=0;z<35;z+=5.4){const x=side*(20+coopRand()*1.6);cb(x,1.7,z,.45,3.4,.45,coopWood);const tree=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7+coopRand()*.6,1),coopLeaf);tree.position.set(x,4,z);coopRoot.add(tree);}
+ for(let z=48;z<84;z+=6){cw(side*20,z,1.6,1.6,7);cb(side*20,7.1,z,2.3,.35,2.3,templeTrim);}
+ for(let z=3;z<34;z+=3){cb(side*22.3,.04,z,2.4,.1,2.8,coopGrass);}
+ // Scenic cliffs continue beyond the playable edges.
+ for(let z=-5;z<90;z+=9){cb(side*(28+coopRand()*8),-4-coopRand()*4,z,8+coopRand()*8,5+coopRand()*3,10,templeDark);}
+}
+cw(0,-5.4,49,.8,2);cw(0,84.4,49,.8,7);
+// Gate in the open courtyard: two simultaneous pads permanently unlock it.
+cw(-14.5,25,19,1,5.5);cw(14.5,25,19,1,5.5);cb(0,6.1,25,49,1.25,1.4,templeDark);
+const coopDoor=cb(0,2.75,25,10,5.5,.75,templeDark);
+for(const x of [-6,6]){cb(x,3.2,25,1.4,6.4,1.8,templeTrim);}
+// Narrow exit at the far side of the gap; the first player can launch over it.
+const coopBridge=cb(0,-.13,40.5,5,.26,7,templeTrim);coopBridge.visible=false;
+cb(0,-10,40.5,48,.2,7,pitBottomMat);
+for(const z of [37.05,43.95])cb(0,-5,z,48,9.7,.1,pitWallMat);
+// Roof strips and a broad open central skylight.
+for(const x of [-16,16]){cb(x,8,64,16,1.0,40,templeDark);}
+for(const z of [48,60,72,82])cb(0,8,z,48,.7,1.1,templeTrim);
+for(const side of [-1,1])for(let z=48;z<83;z+=7){cb(side*23.8,4.8,z,.25,3.5,1.7,templeMoss);}
+const coopPads=[{x:-10,z:18,id:'cpA'},{x:10,z:18,id:'cpB'},{x:0,z:47,id:'cpC'}];
+coopPads.forEach(p=>{makeTargetPad(p);coopRoot.add(p.mesh);});
+const coopStations=[{x:0,z:6,id:'cs0'},{x:-13,z:31,id:'cs1'},{x:13,z:31,id:'cs2'},{x:0,z:52,id:'cs3'},{x:-12,z:72,id:'cs4'}];
+coopStations.forEach(s=>{makeStation(s);coopRoot.add(s.mesh);s.mesh.userData.sign.visible=false;});
+const coopGoal=new THREE.Group();coopGoal.position.set(0,0,77);coopRoot.add(coopGoal);
+cb(0,.03,0,12,.12,7,templeGold,coopGoal);
+for(const x of [-6,6])cb(x,2.5,0,1,5,1,templeTrim,coopGoal);
+const goalHalo=new THREE.Mesh(new THREE.TorusGeometry(2.2,.17,10,40),templeGold);goalHalo.position.y=4.8;coopGoal.add(goalHalo);
+const goalGem=new THREE.Mesh(new THREE.OctahedronGeometry(.9),templeGlow);goalGem.position.y=4.8;coopGoal.add(goalGem);
+const coopId=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
+let coopClient=null,room=null,roomEpoch=0,roomInterval=0,coopBoost=0,coopVX=0,coopVZ=0;
+const coopPeers=new Map();
+function coopDispose(root){root.traverse(o=>{if(o.geometry&&!Object.values(templeBoxGeo).includes(o.geometry))o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material]){m.map?.dispose();m.dispose();}}});root.removeFromParent();}
+function coopRemovePeers(){for(const p of coopPeers.values())coopDispose(p.root);coopPeers.clear();}
+function coopLeave(send=true){const old=room;room=null;roomEpoch++;clearInterval(roomInterval);roomInterval=0;coopRemovePeers();if(old?.channel){if(send&&old.ready)old.channel.send({type:'broadcast',event:'mm',payload:{kind:old.host?'closed':'leave',from:coopId,host:old.hostId}}).catch(()=>{}).finally(()=>coopClient?.removeChannel(old.channel));else coopClient?.removeChannel(old.channel);}}
+function coopSend(kind,data={}){if(!room?.ready)return;room.channel.send({type:'broadcast',event:'mm',payload:{kind,from:coopId,host:room.hostId,...data}}).catch(()=>{});}
+function coopState(){return {name:nickname,pol:player.pol,skin:selectedSkin(player.pol),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.moveYaw,mag:player.mag,walk:player.walk,ground:player.ground,hp:magCores,inv:invulnerable};}
+function coopCleanState(s){if(!s||![s.x,s.y,s.z,s.yaw,s.walk].every(Number.isFinite))return null;const pol=s.pol===1?1:-1;return {name:String(s.name||'プレイヤー').slice(0,24),pol,skin:skinCatalog[labelByPol(pol)].some(a=>a.id===s.skin)?s.skin:'mag',x:clamp(s.x,-25,25),y:clamp(s.y,-12,12),z:clamp(s.z,-6,85),yaw:s.yaw,mag:!!s.mag,walk:s.walk,ground:!!s.ground,hp:clamp(Number(s.hp)||0,0,3),inv:clamp(Number(s.inv)||0,0,1.5)};}
+function coopSpawn(slot){return {x:(slot-1.5)*2.1,y:0,z:2,yaw:0,pol:slot%2===0?1:-1,mag:false,walk:0,ground:true,hp:3,inv:0};}
+function coopMember(name,slot){return {name:String(name||'プレイヤー').slice(0,24),slot,seen:Date.now(),state:{...coopSpawn(slot),name,skin:'mag'}};}
+function coopStatus(msg){const n=$('#roomStatus');if(n)n.textContent=msg;}
+function showCoop(){coopLeave();level="practice";resetGame();showPanel('coop','<div class="menu-kicker">CO-OP ADVENTURE</div><h2>協力モード</h2><p>STAGE 01 緑に眠る遺跡（協力専用）<br>2〜4人 / オンライン試作</p><button id="createRoom">部屋を作成</button><form id="joinRoomForm"><input id="roomCodeInput" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" placeholder="6桁の部屋番号" required style="width:100%;padding:10px;border:1px solid #9daea2;border-radius:10px;text-align:center;font-size:18px;letter-spacing:4px;margin-top:10px;user-select:text;touch-action:auto"><button class="secondary" type="submit">部屋に参加</button></form><div id="roomStatus" class="sub" aria-live="polite"></div><button class="secondary" id="backModes">戻る</button>');$('#createRoom').onclick=()=>openCoopRoom(true);$('#joinRoomForm').onsubmit=e=>{e.preventDefault();const code=$('#roomCodeInput').value.trim();if(/^\d{6}$/.test(code))openCoopRoom(false,code);};$('#backModes').onclick=showModes;}
+function roomLobby(){if(!room)return;showPanel('room','<div class="menu-kicker">CO-OP / STAGE 01</div><h2>待機ルーム</h2><div class="sub">部屋番号</div><div id="roomNumber" style="font-size:30px;font-weight:900;letter-spacing:5px"></div><button class="secondary" id="copyRoom">番号をコピー</button><div id="roomRoster" style="margin:8px 0;text-align:left"></div><div id="roomStatus" class="sub" aria-live="polite"></div><button id="roomStart" hidden>ゲーム開始</button><button class="secondary" id="roomLeave">部屋を退出</button>');$('#roomNumber').textContent=room.code;$('#copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);coopStatus('コピーしました');}catch(e){coopStatus('上の6桁の番号を友達に伝えてね');}};$('#roomLeave').onclick=showCoop;$('#roomStart').onclick=()=>{if(room?.host&&room.ready&&room.members.size>=2&&!room.started){room.started=true;room.gate=false;room.bridge=false;room.done=false;for(const m of room.members.values())m.state={...m.state,...coopSpawn(m.slot)};coopSnapshot();startCoop();}};renderRoom();}
+function renderRoom(){if(screen!=='room'||!room)return;const list=$('#roomRoster');list.replaceChildren();const members=[...room.members.entries()].sort((a,b)=>a[1].slot-b[1].slot);for(let i=0;i<4;i++){const line=document.createElement('div');line.style.cssText='padding:5px 8px;border-bottom:1px solid #d8dfd3;font-size:13px';const pair=members[i];line.textContent=pair?`${i+1}. ${pair[1].name}${pair[0]===room.hostId?'（ホスト）':''}${pair[0]===coopId?'・自分':''}`:`${i+1}. 参加待ち`;list.append(line);}const b=$('#roomStart');b.hidden=!room.host;b.disabled=!room.ready||members.length<2;coopStatus(!room.ready?'接続中…':!room.hostId?'部屋を探しています…':`${members.length} / 4人　${room.host?(members.length>=2?'開始できます':'友達の参加を待っています'):'ホストの開始を待っています'}`);}
+function coopFail(msg){coopLeave(false);level='practice';resetGame();showCoop();coopStatus(msg);}
+function coopSnapshot(){if(!room?.host)return;coopSend('snapshot',{started:room.started,gate:room.gate,bridge:room.bridge,done:room.done,members:[...room.members].map(([id,m])=>({id,slot:m.slot,name:m.name,state:m.state}))});}
+async function openCoopRoom(host,code){if(!progress.practice)return;coopLeave();const epoch=roomEpoch;code=host?String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000):code;room={code,host,hostId:host?coopId:null,ready:false,started:false,gate:false,bridge:false,done:false,members:new Map(),lastHost:Date.now(),created:Date.now(),channel:null};if(host)room.members.set(coopId,coopMember(nickname,0));roomLobby();try{
+ if(!coopClient){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.91.0');if(epoch!==roomEpoch)return;coopClient=createClient('https://ucsvrqldsmgcquojrwyy.supabase.co','sb_publishable_vnzu_qU7YlEAdiOKYSdO3w_S9F9-N5E',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});}
+ if(epoch!==roomEpoch)return;const ch=coopClient.channel('magnet-mates-room-v017-'+code,{config:{broadcast:{self:false,ack:false},presence:{key:coopId}}});room.channel=ch;
+ ch.on('presence',{event:'sync'},()=>{if(epoch!==roomEpoch)return;const present=ch.presenceState();if(host&&Object.entries(present).some(([id,arr])=>id!==coopId&&arr.some(p=>p.role==='host'))){coopFail('部屋番号が重複しました。もう一度作成してください。');}});
+ ch.on('broadcast',{event:'mm'},({payload:p})=>{if(epoch===roomEpoch)coopReceive(p);});
+ ch.subscribe(async status=>{if(epoch!==roomEpoch)return;if(status==='SUBSCRIBED'){room.ready=true;await ch.track({role:host?'host':'guest'}).catch(()=>{});if(epoch!==roomEpoch)return;renderRoom();if(!host)coopSend('join',{name:nickname});else coopSnapshot();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')coopFail('通信に接続できませんでした。接続設定・通信環境を確認してね。');});
+ roomInterval=setInterval(()=>{if(epoch!==roomEpoch)return;coopTick();},125);
+ }catch(e){if(epoch===roomEpoch)coopFail('通信ライブラリの読み込みに失敗しました。');}}
+function coopReceive(p){if(!room||!p||typeof p.from!=='string'||p.from===coopId)return;const r=room,now=Date.now();
+ if(r.host){if(p.kind==='join'){
+  if(r.members.has(p.from)){r.members.get(p.from).seen=now;coopSnapshot();return;}
+  if(r.started||r.members.size>=4){coopSend('reject',{to:p.from,reason:r.started?'ゲーム開始済みです':'部屋が満員です'});return;}
+  const used=[...r.members.values()].map(m=>m.slot),slot=[0,1,2,3].find(i=>!used.includes(i));r.members.set(p.from,coopMember(p.name,slot));coopSnapshot();renderRoom();return;
+ }
+ if(p.host!==coopId||!r.members.has(p.from))return;const m=r.members.get(p.from);if(p.kind==='leave'){r.members.delete(p.from);coopSnapshot();renderRoom();return;}if(p.kind==='state'){m.seen=now;const s=coopCleanState(p.state);if(s&&r.started)m.state=s;}
+ }else{
+  if(p.kind==='reject'&&p.to===coopId&&(!r.hostId||p.from===r.hostId)){coopFail(String(p.reason||'参加できません'));return;}
+  if(p.kind==='closed'&&p.from===r.hostId){coopFail('ホストが部屋を閉じました');return;}
+  if(p.kind!=='snapshot'||p.host!==p.from||!Array.isArray(p.members)||p.members.length>4||r.hostId&&r.hostId!==p.from)return;
+  const own=p.members.find(m=>m.id===coopId);if(!own){if(r.hostId)coopFail('部屋から切断されました');return;}
+  r.hostId=p.from;r.lastHost=now;const next=new Map();for(const m of p.members){const s=coopCleanState(m.state);if(s&&typeof m.id==='string'&&Number.isInteger(m.slot)&&m.slot>=0&&m.slot<4)next.set(m.id,{slot:m.slot,name:String(m.name||s.name).slice(0,24),state:s,seen:now});}if(!next.has(coopId))return;r.members=next;r.gate=!!p.gate;r.bridge=!!p.bridge;const start=!r.started&&p.started;r.started=!!p.started;r.done=!!p.done;if(start)startCoop();if(r.done&&coopLevel()&&screen!=='coopclear')coopFinish();renderRoom();
+ }}
+function coopTick(){const r=room;if(!r)return;const now=Date.now();if(!r.ready){if(now-r.created>15000)coopFail('接続がタイムアウトしました');return;}
+ if(r.host){const own=r.members.get(coopId);if(r.started&&coopLevel())own.state=coopState();for(const [id,m] of r.members)if(id!==coopId&&now-m.seen>12000)r.members.delete(id);
+  if(r.started&&!r.done){const a=[...r.members.values()].map(m=>m.state);const occupied=p=>a.some(s=>s.ground&&Math.abs(s.y)<.2&&Math.hypot(s.x-p.x,s.z-p.z)<1.35);if(occupied(coopPads[0])&&occupied(coopPads[1]))r.gate=true;if(r.gate&&occupied(coopPads[2]))r.bridge=true;if(r.gate&&r.bridge&&a.length>=2&&a.every(s=>s.ground&&Math.abs(s.x)<6&&s.z>73.5&&s.z<81)){r.done=true;coopFinish();}}
+  coopSnapshot();renderRoom();
+ }else if(!r.hostId){if(now-r.created>14000){coopFail('部屋が見つかりません。番号を確認してね');return;}if(now-(r.lastJoin||0)>1000){r.lastJoin=now;coopSend('join',{name:nickname});}}
+ else{if(now-r.lastHost>12000){coopFail('ホストとの接続が切れました');return;}coopSend('state',{state:r.started&&coopLevel()?coopState():null});}
+}
+function startCoop(){if(!room?.started)return;level='coop';resetGame();const own=room.members.get(coopId);if(own){const p=coopSpawn(own.slot);player.pos.set(p.x,0,p.z);player.pol=p.pol;setPlayerColors();playerMesh.position.copy(player.pos);}resumePractice();}
+function coopFinish(){if(screen==='coopclear')return;recordClear('coop');showPanel('coopclear','<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>協力ステージ クリア！</h2><p>みんなで緑に眠る遺跡を攻略した！</p><button id="coopEnd">部屋を退出</button>',false);$('#coopEnd').onclick=showCoop;}
+function coopRespawn(){const own=room?.members.get(coopId),p=coopSpawn(own?.slot??0);player.pos.set(p.x,0,room?.bridge?52:room?.gate?29:p.z);player.vel.set(0,0,0);player.ground=true;player.falling=false;player.mag=false;player.canLaunch=true;coopVX=coopVZ=coopBoost=knockX=knockZ=0;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';if(magCores===0){magCores=3;player.pos.set(p.x,0,2);downTime=0;$('#downMessage').hidden=true;updateCoreHUD();}playerMesh.position.copy(player.pos);}
+function coopVisual(dt){if(!coopLevel()||!room)return;const r=room;coopDoor.position.y+=( (r.gate?8.6:2.75)-coopDoor.position.y)*Math.min(1,dt*4);coopBridge.visible=r.bridge;goalGem.rotation.y+=dt*.65;
+ const states=[coopState(),...[...r.members].filter(([id])=>id!==coopId).map(([,m])=>m.state)];coopPads.forEach((p,i)=>setPadActive(p,(i<2?r.gate:r.bridge)||states.some(s=>s.ground&&Math.abs(s.y)<.2&&Math.hypot(s.x-p.x,s.z-p.z)<1.35)));
+ for(const [id,m] of r.members){if(id===coopId)continue;const s=m.state;if(!s)continue;let p=coopPeers.get(id);if(!p){const root=buildPlayerMesh(s.pol,coopRoot);const ring=makeRing(colorByPol(s.pol),1.05);root.add(ring);ring.position.y=.07;const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(s.name),transparent:true,depthWrite:false}));tag.position.y=2.8;tag.scale.set(2.7,.76,1);root.add(tag);root.position.set(s.x,s.y,s.z);p={root,ring,tag,skin:null,pol:null,name:s.name};coopPeers.set(id,p);}if(p.pol!==s.pol||p.skin!==s.skin){applySkin(p.root,s.pol,s.skin);p.pol=s.pol;p.skin=s.skin;}if(p.name!==s.name){p.tag.material.map?.dispose();p.tag.material.map=signTexture(s.name);p.name=s.name;}
+ const target=new THREE.Vector3(s.x,s.y,s.z);if(p.root.position.distanceTo(target)>10)p.root.position.copy(target);else p.root.position.lerp(target,1-Math.exp(-dt*12));const turn=s.yaw-p.root.rotation.y;p.root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*12);p.root.visible=s.inv<=0||Math.floor(s.inv*12)%2===0;p.ring.visible=s.mag;p.ring.material.color.setHex(colorByPol(s.pol));p.root.userData.limbs.forEach((l,i)=>l.rotation.x=Math.sin(s.walk)*(i%2?-.45:.45));}
+ for(const [id,p] of coopPeers)if(!r.members.has(id)){coopDispose(p.root);coopPeers.delete(id);}
+}
+function coopForce(dt){if(!room?.started)return;coopBoost=Math.max(0,coopBoost-dt);let fx=0,fz=0;for(const [id,m] of room.members){if(id===coopId)continue;const s=m.state;if(!s?.mag||Math.abs(s.y-player.pos.y)>2.8)continue;const dx=player.pos.x-s.x,dz=player.pos.z-s.z,d=Math.hypot(dx,dz);if(d<.1||d>5.2)continue;const same=s.pol===player.pol;if(same){fx+=dx/d;fz+=dz/d;}else{coopVX-=dx/d*dt*13;coopVZ-=dz/d*dt*13;}}
+ const f=Math.hypot(fx,fz);if(f>.1&&coopBoost<=0){const air=!player.ground;const v=(air?24:18)*Math.min(1.45,1+(f-1)*.22);coopVX=fx/f*v;coopVZ=fz/f*v;player.vel.y=Math.max(player.vel.y,air?6.5:5.7);player.ground=false;coopBoost=.95;burst(player.pos.x,player.pos.y+.7,player.pos.z,colorByPol(player.pol));}const decay=Math.exp(-dt*(player.ground?3.2:1.25));coopVX*=decay;coopVZ*=decay;}
 
 showTitle();
 playerMesh.position.copy(player.pos);
