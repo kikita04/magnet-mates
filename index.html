@@ -111,7 +111,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 #damageFlash{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 48px 12px #d64d4270;opacity:0;transition:opacity .12s}#damageFlash.on{opacity:1}
 #downMessage{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#253331eb;color:#ffe8a7;border:1px solid #b7a477;border-radius:16px;padding:15px 22px;font-weight:900;text-align:center;white-space:nowrap;z-index:5}#downMessage[hidden]{display:none}
 #coreHUD .core-lit{filter:none}#coreHUD .lost .core-lit{stroke:#48544e;opacity:1}#coreHUD .lost .core-edge{opacity:0}#overlay input{pointer-events:auto}#roomStart[hidden]{display:none}
-/* v0.21: explicit retry and landscape-only interaction */
+/* v0.22: explicit retry and landscape-only interaction */
 #overlay.core-loss-screen{background:rgba(13,28,23,.78)}
 #overlay.core-loss-screen .panel{max-width:350px;background:#263b32;border:1px solid #728d7c;color:#f1f6ed;padding:15px 22px;box-shadow:0 12px 48px #101c1870}
 .core-loss-screen .core-loss-icon{display:block;width:82px;height:82px;margin:0 auto 4px}
@@ -135,7 +135,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.21</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.22</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
@@ -1008,7 +1008,7 @@ function updateGuards(dt){
   }
   const dx=player.pos.x-a.x,dz=player.pos.z-a.z,d=Math.hypot(dx,dz),sameRoom=withinBox(player.pos.x,player.pos.z,indoorFloors[g.room-1]);
   const seen=sameRoom&&d<8.4&&player.pos.y<2.0&&guardCanSee(g);
-  if(seen&&g.mode==='idle'){g.mode='awake';g.phase=0;}
+  if(seen&&g.mode==='idle'){g.mode='awake';g.phase=0;if(adventureTutorial('guard','マグガード出現！','胸の石と目の色が敵の極性です。<br>赤はN極、青はS極。<br>敵と同じ極性で磁力をONにすると、反発で倒せます。異なる極性では引き寄せてしまいます。<br>接触するとマグコアが1個壊れるので気をつけましょう。'))return;}
   if(g.mode==='idle')continue;
   g.eyes.emissiveIntensity=1.8;g.glow.emissiveIntensity=1.15;
   if(seen&&player.mag&&player.pol===g.pol&&d<=3.4&&player.pos.y<1.55){g.mode='fly';mmAudio.fx('guard');g.flight=0;g.vx=-dx/Math.max(.05,d)*8;g.vz=-dz/Math.max(.05,d)*8;burst(a.x,1.2,a.z,colorByPol(g.pol));continue;}
@@ -1125,7 +1125,7 @@ function showPanel(name, html, menuStyle=true){
 }
 function showTitle(){
   coopLeave();level="practice";resetGame();refreshTitleSkins();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.20</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.22</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;$('#audioSettings').onclick=()=>showAudioSettings(showTitle);
 }
@@ -1189,9 +1189,16 @@ function showStages(){
 function resumePractice(){
   screen='practice';clearInput();running=true;$('#hud').hidden=false;$('#overlay').hidden=true;
 }
+const adventureSeen=new Set();
+try{for(const k of JSON.parse(localStorage.getItem('magnet-mates-tutorials-v1')||'[]'))adventureSeen.add(k);}catch(e){}
+function adventureTutorial(key,title,copy){
+ if(adventureSeen.has(key))return false;
+ showPanel('adventureIntro','<div class="menu-kicker">TUTORIAL</div><h2>'+title+'</h2><p style="line-height:1.65;text-align:left">'+copy+'</p><button id="adventureContinue">進む</button>',false);
+ $('#adventureContinue').onclick=()=>{if(portraitMedia.matches)return;adventureSeen.add(key);try{localStorage.setItem('magnet-mates-tutorials-v1',JSON.stringify([...adventureSeen]));}catch(e){}resumePractice();};return true;
+}
 function startLevel(id){
   if(!['practice','factory','sky'].includes(id)||id==='factory'&&!progress.practice||id==='sky'&&!progress.factory){showModes();return;}
-  level=id;resetGame();resumePractice();if(level==='practice')notify('まず黄色い台を踏んでみよう！',3);
+  level=id;resetGame();resumePractice();if(level==='practice')notify('まず黄色い台を踏んでみよう！',3);if(skyLevel())adventureTutorial('ferry','動く浮遊島','小さな浮遊島が島と島の間を往復しています。<br>岸に近づくタイミングでジャンプして乗り、反対側の岸に近づいたらジャンプして降りましょう。<br>黄色い加圧台がある場所では、箱を載せると浮遊島が動き始めます。');
 }
 function startPractice(){if(portraitMedia.matches||screen==='practice'&&(downTime>0||magCores===0))return;if(coopLevel()){coopRespawn();return;}startLevel(level);}
 function showCoreLoss(){
@@ -1256,7 +1263,7 @@ function hideNoticeIfNeeded(){
 
 function withinBox(x,z,b){ return Math.abs(x-b.x) <= b.w/2 && Math.abs(z-b.z) <= b.d/2; }
 function onFloorXZ(x,z){
-  if(skyLevel())return skySurfaces.some(p=>withinBox(x,z,p));
+  if(skyLevel())return skySurfaces.some(p=>withinBox(x,z,p))||skyFerries.some(p=>withinBox(x,z,p));
   if(coopLevel())return coopFloors.some(p=>withinBox(x,z,p))||!!room?.bridge&&withinBox(x,z,coopGap);
   if(activePlatforms().some(p => withinBox(x,z,p))) return true;
   if(factory())return indoorFloors.some(p=>withinBox(x,z,p))||factorySpans.some(span=>span.mesh.visible&&withinBox(x,z,span));
@@ -1264,7 +1271,7 @@ function onFloorXZ(x,z){
   if(factory() && bridge2.visible && Math.abs(x-bridge2.position.x)<=1.65 && z>=31 && z<=37)return true;
   return false;
 }
-function surfaceHeight(x,z){ if(skyLevel())return skySurfaces.find(p=>withinBox(x,z,p))?.y??-Infinity; return onFloorXZ(x,z) ? 0 : -Infinity; }
+function surfaceHeight(x,z){ if(skyLevel())return Math.max(-Infinity,...skySurfaces.filter(p=>withinBox(x,z,p)).map(p=>p.y),...skyFerries.filter(p=>withinBox(x,z,p)).map(p=>p.y)); return onFloorXZ(x,z) ? 0 : -Infinity; }
 
 // Collision with heavy crates: the moving object stops at the obstacle's face.
 // Walking never applies a force to a crate.
@@ -1335,7 +1342,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.21';
+  $('#levelLabel').textContent=levelName()+' / v0.22';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSky();
   $('#reset').hidden=coopLevel();
@@ -1434,6 +1441,7 @@ function jump(){
 function step(dt){
   if(downTime>0){downTime-=dt;if(downTime<=0)showCoreLoss();return;}
   if(magCores===0){showCoreLoss();return;}
+  if(skyLevel())advanceSkyFerries(dt);
   timer += dt;
   invulnerable=Math.max(0,invulnerable-dt);
   hideNoticeIfNeeded();
@@ -1568,11 +1576,11 @@ function step(dt){
     b.mesh.position.copy(b.pos);
   });
 
-  updateGuards(dt);if(downTime>0)return;
+  updateGuards(dt);if(downTime>0||!running)return;
   refreshBridge();
   if(player.ground && !onFloorXZ(player.pos.x,player.pos.z)){player.ground=false;}
 
-  if(!coopLevel() && !skyLevel() && player.ground && player.checkpoint===(factory()?4:2) && !gate.userData.bars.visible && player.pos.z > (factory()?146:49.5) && Math.abs(player.pos.x) < 3) finish();
+  if(!coopLevel() && !skyLevel() && player.ground && player.checkpoint===(factory()?4:2) && !gate.userData.bars.visible && (factory()?Math.hypot(player.pos.x,player.pos.z-147)<2.25:player.pos.z>49.5&&Math.abs(player.pos.x)<3)) finish();
 
   // visual updates
   playerMesh.position.copy(player.pos);
@@ -1641,7 +1649,7 @@ function animate(t){
   animateSpots(dt);
   if(coopLevel())coopVisual(dt);
   if(skyLevel())animateSky(dt);else animateRuins(dt);
-  animateTemple(dt);
+  animateTemple(dt);animateAdventureGoal(dt);
   updateSparks(dt);
   updateSkinFX(dt);
   combatVisual();
@@ -1729,7 +1737,7 @@ addEventListener('keyup', e=>{ keys[e.code] = false; });
 addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; move.x = move.y = 0; knob.style.transform=''; stickPointer = null; lookPointer = null; prevLook = null; });
 document.addEventListener('contextmenu', e=>e.preventDefault());
 
-// v0.21: separate cooperative adventure; room state is owned by the host.
+// v0.22: separate cooperative adventure; room state is owned by the host.
 const coopRoot=new THREE.Group();world.add(coopRoot);coopRoot.visible=false;
 const coopFloors=[{x:0,z:16,w:48,d:42},{x:0,z:64,w:48,d:40}];
 const coopGap={x:0,z:40.5,w:5,d:7};
@@ -1839,7 +1847,7 @@ const skyCheckpoints=skyIslands.map((p,i)=>({x:p.x,z:p.z-4,y:p.y,pol:i%2===0?-1:
 const skyStations=skyIslands.slice(0,4).map((p,i)=>({x:p.x-5,z:p.z-4,id:'skySpot'+i}));
 const skySpecs=[{room:1,x:3,z:28,pol:1,px:3,pz:36},{room:2,x:14,z:50,pol:-1,px:14,pz:58},{room:2,x:22,z:50,pol:1,px:22,pz:58}];
 const skyBoxes=skySpecs.map(a=>{const b=makeBox(a.x,a.z,a.pol);b.pos.y=skyIslands[a.room].y;b.mesh.position.copy(b.pos);skyRoot.add(b.mesh);return b;});
-const skyPads=skySpecs.map((a,i)=>{const p={x:a.px,z:a.pz,id:'skyPad'+i};makeTargetPad(p);p.mesh.position.y=skyIslands[a.room].y;skyRoot.add(p.mesh);return p;});
+const skyPads=skySpecs.map((a,i)=>{const p={x:a.px,z:a.pz,id:'skyPad'+i,lockedBy:null};makeTargetPad(p);p.mesh.position.y=skyIslands[a.room].y;skyRoot.add(p.mesh);return p;});
 const skyRand=seedRandom(29019);
 const skyRock=new THREE.MeshStandardMaterial({color:0x8893a6,roughness:1,flatShading:true});
 const skyRockDark=new THREE.MeshStandardMaterial({color:0x6b788d,roughness:1,flatShading:true});
@@ -1883,31 +1891,74 @@ for(const [i,p] of skyIslands.entries()){
 }
 for(const [i,a] of skyStations.entries()){makeStation(a);a.mesh.position.y=skyIslands[i].y;skyRoot.add(a.mesh);a.mesh.userData.sign.visible=false;}
 // Launch stones have a pole color and a forward chevron; yellow switches energize them.
-const skyLaunchSpecs=[{room:0,x:0,z:13,pol:-1,needs:[]},{room:1,x:0,z:37,pol:1,needs:[0]},{room:2,x:18,z:59,pol:-1,needs:[1,2]},{room:3,x:-3,z:84,pol:1,needs:[]}];
-const skyLaunches=skyLaunchSpecs.map(a=>{const p=skyIslands[a.room],q=skyIslands[a.room+1],g=new THREE.Group();g.position.set(a.x,p.y,a.z);g.rotation.y=Math.atan2(q.x-a.x,q.z-a.z);skyRoot.add(g);skyBlock(0,.08,0,3.25,.16,2.6,skyTrim,g);const face=new THREE.MeshStandardMaterial({color:colorByPol(a.pol),emissive:colorByPol(a.pol),emissiveIntensity:.15,roughness:.7});skyBlock(0,.18,0,2.95,.12,2.3,face,g);for(const side of [-1,1]){const m=skyBlock(side*.42,.26,.12,.19,.025,1.25,skyTile,g);m.rotation.y=side*.64;}const ring=makeRing(colorByPol(a.pol),1.53);ring.position.y=.28;g.add(ring);return {...a,g,face,ring};});
+// Independent moving island ferries. Routes leave a jumpable gap at each bank.
+const skyFerrySpecs=[
+ {from:[-4,0,18.65],to:[4,2,21.35],needs:[],travel:4.2,dwell:1.8},
+ {from:[5,2,42.65],to:[18,4,42.35],needs:[0],travel:4.5,dwell:1.4},
+ {from:[15,4,65.65],to:[-8,1,67.85],needs:[1,2],travel:6.0,dwell:1.05},
+ {from:[-7,1,90.15],to:[4,5,93.85],needs:[],travel:4.5,dwell:.85}
+];
+// Edge tiles make boarding and landing positions readable without a quest marker.
+for(const a of skyFerrySpecs){
+ for(const [end,side] of [[a.from,-1],[a.to,1]]){
+  const [x,y,z]=end,markZ=z+side*3.25;
+  for(let j=-1;j<=1;j++)skyBlock(x+j*.72,y+.025,markZ,.59,.05,.62,skyTrim);
+ }
+}
+const skyFerries=skyFerrySpecs.map((a,i)=>{
+ const g=new THREE.Group();skyRoot.add(g);g.position.set(...a.from);
+ const w=i===0?4.2:3.8,d=i===0?4.2:3.8;
+ skyBlock(0,-.23,0,w,.46,d,skyGrass,g);skyBlock(0,-.60,0,w*.94,.35,d*.94,skyTrim,g);
+ const rock=skyLump(0,-2.65,0,[w*.52,2.2,d*.52],skyRockDark,g);rock.rotation.y=0;
+ const edge=new THREE.MeshStandardMaterial({color:0x80cfb7,emissive:0x43ad94,emissiveIntensity:.55});
+ for(const side of [-1,1]){skyBlock(side*(w/2-.13),.02,0,.18,.04,d-.2,edge,g);skyBlock(0,.02,side*(d/2-.13),w-.2,.04,.18,edge,g);}
+ skyBlock(0,.015,0,w*.6,.03,d*.6,skyTile,g);
+ return {...a,g,w,d,x:a.from[0],y:a.from[1],z:a.from[2],clock:0,edge};
+});
+function ferryFraction(t,travel,dwell){const cycle=2*(travel+dwell),v=((t%cycle)+cycle)%cycle;if(v<dwell)return 0;if(v<dwell+travel)return (v-dwell)/travel;if(v<2*dwell+travel)return 1;return 1-(v-2*dwell-travel)/travel;}
+function advanceSkyFerries(dt){
+ for(const f of skyFerries){
+  const riding=player.ground&&Math.abs(player.pos.y-f.y)<.10&&withinBox(player.pos.x,player.pos.z,f);
+  const ready=f.needs.every(i=>skyPads[i].lockedBy!==null);
+  if(ready)f.clock+=dt;
+  const t=ferryFraction(f.clock,f.travel,f.dwell),oldX=f.x,oldY=f.y,oldZ=f.z;
+  f.x=THREE.MathUtils.lerp(f.from[0],f.to[0],t);f.y=THREE.MathUtils.lerp(f.from[1],f.to[1],t);f.z=THREE.MathUtils.lerp(f.from[2],f.to[2],t);
+  f.g.position.set(f.x,f.y,f.z);f.edge.emissiveIntensity=ready?.8:.06;f.edge.color.setHex(ready?0x80cfb7:0x8e9488);
+  if(riding){player.pos.x+=f.x-oldX;player.pos.y+=f.y-oldY;player.pos.z+=f.z-oldZ;}
+ }
+}
 const skyClouds=[];for(let i=0;i<42;i++){const g=new THREE.Group();const x=(skyRand()-.5)*105,z=-20+skyRand()*155,y=-12-skyRand()*10;g.position.set(x,y,z);skyRoot.add(g);for(let j=0;j<3;j++)skyLump((j-1)*4,skyRand()*1.1,(skyRand()-.5)*3,[4+skyRand()*4,1.9+skyRand()*1.6,3+skyRand()*3],skyCloudMat,g,skyCloudGeo);skyClouds.push({g,x,z,phase:skyRand()*6.28});}
 // Far floating silhouettes: scenery only, outside the playable islands.
 for(const [x,z,y] of [[-26,21,-6],[32,25,-4],[-35,61,2],[36,86,-2],[-24,111,-5],[26,125,1]]){skyLump(x,y-3,z,[7,7,6],skyRockDark);skyLump(x,y,z,[7,1.2,6],skyGrass);}
 const skyGoal=new THREE.Group();skyGoal.position.set(0,5,111);skyRoot.add(skyGoal);skyBlock(0,.045,0,6,.09,5,skyTrim,skyGoal);const skyHalo=new THREE.Mesh(new THREE.TorusGeometry(1.65,.16,10,40),skyTrim);skyHalo.position.y=3;skyGoal.add(skyHalo);const skyGem=new THREE.Mesh(new THREE.OctahedronGeometry(.75),new THREE.MeshStandardMaterial({color:0x92e4ce,emissive:0x63c8b0,emissiveIntensity:.7}));skyGem.position.y=3;skyGoal.add(skyGem);
+function makeAdventureGoal(parent,x,y,z){
+ const g=new THREE.Group();parent.add(g);g.position.set(x,y,z);
+ const gold=new THREE.MeshStandardMaterial({color:0xffda84,emissive:0xe7a737,emissiveIntensity:.65,roughness:.55});
+ const disk=new THREE.Mesh(new THREE.CylinderGeometry(2.25,2.25,.04,48),new THREE.MeshStandardMaterial({color:0xd9b464,emissive:0xc88d35,emissiveIntensity:.26}));disk.position.y=.027;g.add(disk);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.0,.075,8,48),gold);ring.rotation.x=-Math.PI/2;ring.position.y=.07;g.add(ring);
+ const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture('GOAL / ゴール'),transparent:true,depthWrite:false}));sign.position.y=3.7;sign.scale.set(3.6,1.35,1);g.add(sign);
+ const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.43),gold);gem.position.y=2.45;g.add(gem);
+ return {g,ring,gem};
+}
+const factoryGoalMark=makeAdventureGoal(factoryDecor,0,0,147);
+const skyGoalMark=makeAdventureGoal(skyRoot,0,5.10,111);skyGoalMark.gem.visible=false;skyGoalMark.g.children.find(o=>o.isSprite).position.y=4.35;
+function animateAdventureGoal(dt){const m=factory()?factoryGoalMark:skyLevel()?skyGoalMark:null;if(!m)return;m.gem.rotation.y+=dt;m.ring.material.emissiveIntensity=.62+.22*Math.sin(performance.now()*.003);}
 let skyFlight=null,skyClock=0;
 function configureSky(){skyRoot.visible=skyLevel();groundPlane.visible=!skyLevel();if(!skyLevel())return;temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');scene.background.setHex(0xdceaf8);sky.material.color.setHex(0xdceaf8);scene.fog.color.setHex(0xdceaf8);scene.fog.near=29;scene.fog.far=88;hemi.groundColor.setHex(0x9ba8b8);sun.color.setHex(0xffefd9);}
 function resetSkyRoom(roomIndex){skySpecs.forEach((a,i)=>{const b=skyBoxes[i];if(a.room!==roomIndex||b.locked)return;b.pos.set(a.x,skyIslands[a.room].y,a.z);b.vel.set(0,0,0);b.mesh.position.copy(b.pos);b.glow.visible=false;});}
-function resetSky(){skyFlight=null;skyBoxes.forEach((b,i)=>{b.locked=false;b.glow.visible=false;setPadActive(skyPads[i],false);});skyIslands.forEach((_,i)=>resetSkyRoom(i));skyLaunches.forEach(a=>{a.ring.visible=a.needs.length===0;a.face.emissiveIntensity=a.ring.visible?.8:.08;});}
+function resetSky(){skyFlight=null;skyBoxes.forEach((b,i)=>{b.locked=false;b.glow.visible=false;skyPads[i].lockedBy=null;setPadActive(skyPads[i],false);});skyIslands.forEach((_,i)=>resetSkyRoom(i));for(const f of skyFerries){f.clock=0;[f.x,f.y,f.z]=f.from;f.g.position.set(f.x,f.y,f.z);f.edge.emissiveIntensity=f.needs.length?.06:.8;}}
 function skyCheckpointStep(){if(!player.ground)return;const i=skyIslands.findIndex(p=>Math.abs(player.pos.y-p.y)<.15&&withinBox(player.pos.x,player.pos.z,p));if(i===player.checkpoint+1){player.checkpoint=player.stage=i;mmAudio.fx('check');player.canLaunch=true;skyFlight=null;burst(player.pos.x,player.pos.y+.4,player.pos.z,0x8ce2c5);}}
-function skyHints(){const i=player.stage,a=skyLaunches[i];if(i===3&&player.pos.z<82)return ['崩れた島の間に細い通路がある。','ゆっくり橋を渡り、奥の赤い発射台を使おう。N極で磁力ON。'];if(!a)return ['最後の島に到着したね。','奥に浮かぶ結晶のところまで進もう。'];if(a.needs.some(j=>!skyBoxes[j].locked))return i===1?['黄色い台が発射台につながっている。','赤い箱を黄色い台へ運ぶと発射台が起動する。箱と同じN極で手前から押そう。']:['2つの台を起動する必要があるみたい。','赤と青の箱をそれぞれ正面の黄色い台へ運ぼう。箱は台に固定される。最後はS極で発射台に乗ろう。'];return ['発射台と同じ色が鍵になりそう。',`${a.pol===1?'N':'S'}極にして磁力ONのまま発射台の中央へ。飛んでいる間は少しだけ方向を調整できるよ。`];}
+function skyHints(){const i=player.stage,f=skyFerries[i];if(i===3&&player.pos.z<82)return ['崩れた島の間に細い通路がある。','ゆっくり橋を渡り、奥の動く浮遊島を待とう。'];if(!f)return ['最後の島に到着したね。','奥の金色の光とゴールの目印へ進もう。'];if(f.needs.some(j=>skyPads[j].lockedBy===null))return ['黄色い台が浮遊島につながっている。','磁力で箱をそれぞれ黄色い台へ運ぼう。赤と青どちらでも反応する。すべて緑に光ると浮遊島が動き出すよ。'];return ['小さな島が行き来している。','岸に近づいた時にジャンプして乗り、向こう岸に近づいた時にジャンプして降りよう。'];}
 function stepSky(dt){
  for(const [i,b] of skyBoxes.entries()){
-  if(b.locked)continue;const a=skySpecs[i],p=skyIslands[a.room],pad=skyPads[i];const dx=b.pos.x-player.pos.x,dz=b.pos.z-player.pos.z,d=Math.hypot(dx,dz);const active=player.mag&&Math.abs(player.pos.y-p.y)<1.3&&d<6.6&&d>.15;b.glow.visible=active;
+  if(b.locked)continue;const a=skySpecs[i],p=skyIslands[a.room];const dx=b.pos.x-player.pos.x,dz=b.pos.z-player.pos.z,d=Math.hypot(dx,dz);const active=player.mag&&Math.abs(player.pos.y-p.y)<1.3&&d<6.6&&d>.15;b.glow.visible=active;
   if(active){const force=(player.pol===b.pol?1:-1)*(5.8+Math.max(0,3-d));b.vel.x+=dx/d*force*dt;b.vel.z+=dz/d*force*dt;}else b.vel.set(0,0,0);
   const v=Math.hypot(b.vel.x,b.vel.z);if(v>3.5)b.vel.multiplyScalar(3.5/v);
   for(const axis of ['x','z']){let m=b.vel[axis]*dt;if(Math.abs(player.pos.y-p.y)<1.05)m=clipAxis(b.pos,axis,m,player.pos,.98,.98);for(const other of skyBoxes)if(other!==b&&Math.abs(other.pos.y-p.y)<.1)m=clipAxis(b.pos,axis,m,other.pos,1.08,1.08);const c=axis==='x'?p.x:p.z,half=(axis==='x'?p.w:p.d)/2-.9;b.pos[axis]=clamp(b.pos[axis]+m,c-half,c+half);}
-  if(Math.hypot(b.pos.x-pad.x,b.pos.z-pad.z)<.92&&Math.hypot(player.pos.x-pad.x,player.pos.z-pad.z)>1.02){b.locked=true;b.pos.set(pad.x,p.y,pad.z);b.vel.set(0,0,0);b.glow.visible=false;setPadActive(pad,true);burst(pad.x,p.y+.6,pad.z,GREEN);}b.mesh.position.copy(b.pos);
+  const pad=skyPads.find((q,j)=>skySpecs[j].room===a.room&&q.lockedBy===null&&Math.hypot(b.pos.x-q.x,b.pos.z-q.z)<=1.05);
+  if(pad){pad.lockedBy=i;b.locked=true;b.pos.set(pad.x,p.y,pad.z);b.vel.set(0,0,0);b.glow.visible=false;setPadActive(pad,true);burst(pad.x,p.y+.6,pad.z,GREEN);}b.mesh.position.copy(b.pos);
  }
- for(const a of skyLaunches){const ready=a.needs.every(i=>skyBoxes[i].locked);a.ring.visible=ready;a.face.emissiveIntensity=ready?.65:.08;if(!ready||skyFlight||!player.ground||!player.mag||player.pol!==a.pol||player.stage!==a.room||Math.abs(player.pos.y-skyIslands[a.room].y)>.12||Math.hypot(player.pos.x-a.x,player.pos.z-a.z)>1.12)continue;
-  const q=skyIslands[a.room+1],dy=q.y-player.pos.y,vy=11.7,t=(vy+Math.sqrt(vy*vy-2*13.2*dy))/13.2;
-  mmAudio.fx('launch');skyFlight={vx:(q.x-player.pos.x)/t,vz:(q.z-2-player.pos.z)/t};player.vel.set(skyFlight.vx,vy,skyFlight.vz);player.ground=false;player.moveYaw=Math.atan2(skyFlight.vx,skyFlight.vz);burst(player.pos.x,player.pos.y+.3,player.pos.z,colorByPol(player.pol));break;
- }
- if(player.stage===4&&player.ground&&Math.hypot(player.pos.x,player.pos.z-111)<2.3)finish();
+ if(player.stage===4&&player.ground&&Math.hypot(player.pos.x,player.pos.z-111)<2.25)finish();
 }
 function animateSky(dt){skyClock+=dt;for(const c of skyClouds){c.g.position.x=c.x+Math.sin(skyClock*.09+c.phase)*2.8;c.g.position.z=c.z+Math.cos(skyClock*.06+c.phase)*1.3;}skyGem.rotation.y+=dt*.8;skyGem.position.y=3+Math.sin(skyClock*1.6)*.15;skyHalo.rotation.z+=dt*.12;}
 
@@ -1929,8 +1980,8 @@ const mmAudio=(()=>{
  case 'step':grit(680,.085,.095,0,'sfx',360);tone(125,68,.075,.028);break;
  case 'land':grit(550,.15,.12,0,'sfx',240);tone(110,48,.13,.055);break;
  case 'jump':tone(270,460,.16,.065,'sine');grit(950,.08,.035);break;
- case 'magOn':tone(125,270,.23,.075,'sine');tone(250,500,.16,.035,'triangle',.035);break;
- case 'magOff':tone(310,100,.18,.055);break;
+ case 'magOn':tone(135,260,.28,.15,'triangle');tone(290,780,.20,.10,'sine',.025);tone(830,1020,.15,.065,'triangle',.105);grit(1600,.12,.055,0,'sfx',3500);break;
+ case 'magOff':tone(780,300,.18,.12,'triangle');tone(300,85,.30,.105,'sine',.035);grit(1800,.12,.045,.035,'sfx',360);break;
  case 'pol':tone(440,660,.16,.055);tone(660,880,.19,.05,'sine',.085);break;
  case 'pad':tone(440,440,.16,.06,'triangle');tone(660,660,.24,.045,'sine',.09);break;
  case 'bridge':grit(170,.7,.14,0,'sfx',90);tone(65,38,.65,.09);break;
@@ -1944,7 +1995,7 @@ const mmAudio=(()=>{
  const melodies={title:[0,null,4,7,null,9,7,null,4,null,2,4,0,null,null,null],forest:[0,null,7,null,4,null,9,null,7,4,null,2,0,null,null,null],temple:[0,null,null,7,null,3,null,null,5,null,7,null,3,null,null,null],sky:[0,7,null,12,9,null,7,null,4,9,null,7,2,null,4,null]};
  function music(k,t){if(t<nextNote)return;const pattern=melodies[k]||melodies.forest;const n=pattern[noteIndex%pattern.length],base=k==='sky'?293.66:k==='temple'?220:261.63;const roots=k==='temple'?[0,-4,-2,0]:[0,-5,-3,-5];const root=roots[Math.floor(noteIndex/8)%4];if(n!==null){const f=base*Math.pow(2,(n+root)/12);tone(f,f,1.15,.035,'sine',0,'music');tone(f*2,f*2,.44,.012,'sine',0,'music');}if(noteIndex%8===0){const f=base*Math.pow(2,root/12)/2;tone(f,f,3.5,.045,'sine',0,'music');tone(f*1.5,f*1.5,3.3,.025,'sine',0,'music');}noteIndex++;nextNote=t+(k==='sky'?.51:k==='temple'?.79:.65);}
  function nature(k,t){if(t<nextNature)return;nextNature=t+3.2+Math.random()*4;if(k==='temple'){tone(1150,460,.17,.021,'sine',0,'ambient');tone(770,510,.2,.009,'sine',.18,'ambient');}else if(k!=='sky'){const f=1900+Math.random()*650;tone(f,f*1.28,.12,.018,'sine',0,'ambient');tone(f*1.1,f*.86,.14,.015,'sine',.19,'ambient');}}
- function tick(dt){if(!ctx)return;const active=ready()&&!portraitMedia.matches;const live=active&&running&&screen==='practice'&&!player.falling&&downTime<=0&&magCores>0;const menu=isTitleMenu();const k=menu?'title':skyLevel()?'sky':factory()&&player.stage>=1?'temple':'forest';const audible=active&&(live||menu);smooth(master.gain,active? .85:0,.10);smooth(wind.g.gain,audible?(k==='sky'?.22:k==='temple'?.055:.11):0,.25);smooth(wind.f.frequency,k==='sky'?680:390,.5);smooth(water.g.gain,audible?(k==='title'?.095:k==='forest'?.08:k==='temple'?.025:0):0,.3);smooth(hum.g.gain,live&&player.mag?.045:0,.08);smooth(hum.o.frequency,94+Math.sin(ctx.currentTime*3)*7,.1);
+ function tick(dt){if(!ctx)return;const active=ready()&&!portraitMedia.matches;const live=active&&running&&screen==='practice'&&!player.falling&&downTime<=0&&magCores>0;const menu=isTitleMenu();const k=menu?'title':skyLevel()?'sky':factory()&&player.stage>=1?'temple':'forest';const audible=active&&(live||menu);smooth(master.gain,active? .85:0,.10);smooth(wind.g.gain,audible?(k==='sky'?.22:k==='temple'?.055:.11):0,.25);smooth(wind.f.frequency,k==='sky'?680:390,.5);smooth(water.g.gain,audible?(k==='title'?.033:k==='forest'?.025:k==='temple'?.025:0):0,.3);smooth(hum.g.gain,live&&player.mag?.045:0,.08);smooth(hum.o.frequency,94+Math.sin(ctx.currentTime*3)*7,.1);
  if(k!==sceneKey){sceneKey=k;nextNote=0;noteIndex=0;nextNature=0;}if(audible){music(k,ctx.currentTime);nature(k,ctx.currentTime);}if(live){const p=player.pos;if(prevPos&&dt>0){const distance=Math.hypot(p.x-prevPos.x,p.z-prevPos.z);if(player.ground&&!prevGround&&Math.abs(p.y-prevPos.y)<2)fx('land');if(player.ground&&prevGround&&distance<.45){footDistance+=distance;if(footDistance>.85){fx('step');footDistance=0;}}else footDistance=0;}prevPos={x:p.x,y:p.y,z:p.z};prevGround=player.ground;}else{prevPos=null;footDistance=0;}}
  function reset(){prevPos=null;footDistance=0;prevGround=true;}
  function silence(){if(ctx){smooth(master.gain,0,.025);smooth(hum.g.gain,0,.025);}}
@@ -1954,7 +2005,7 @@ const mmAudio=(()=>{
 function showAudioSettings(back=showTitle){
  showPanel('audio','<div class="menu-kicker">SOUND SETTINGS</div><h2>音量設定</h2><p>好みに合わせて音量を調整できます。</p>'+[['music','BGM'],['ambient','環境音'],['sfx','効果音']].map(([k,n])=>`<div class="audio-row"><label for="volume-${k}">${n}</label><input id="volume-${k}" type="range" min="0" max="100" value="${Math.round(audioPrefs[k]*100)}"><output id="value-${k}">${Math.round(audioPrefs[k]*100)}%</output></div>`).join('')+'<button class="secondary" id="soundTest">効果音を試聴</button><button id="soundBack">戻る</button>');
  for(const k of Object.keys(audioPrefs))$('#volume-'+k).oninput=e=>{audioPrefs[k]=Number(e.target.value)/100;$('#value-'+k).textContent=e.target.value+'%';mmAudio.apply();try{localStorage.setItem('magnet-mates-audio-v1',JSON.stringify(audioPrefs));}catch(e){}};
- $('#soundTest').onclick=()=>{mmAudio.unlock();mmAudio.fx('pol');};$('#soundBack').onclick=back;
+ $('#soundTest').onclick=()=>{mmAudio.unlock();mmAudio.fx('magOn');setTimeout(()=>{if(screen==='audio')mmAudio.fx('magOff');},420);};$('#soundBack').onclick=back;
 }
 
 showTitle();
