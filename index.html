@@ -111,7 +111,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 #damageFlash{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 48px 12px #d64d4270;opacity:0;transition:opacity .12s}#damageFlash.on{opacity:1}
 #downMessage{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#253331eb;color:#ffe8a7;border:1px solid #b7a477;border-radius:16px;padding:15px 22px;font-weight:900;text-align:center;white-space:nowrap;z-index:5}#downMessage[hidden]{display:none}
 #coreHUD .core-lit{filter:none}#coreHUD .lost .core-lit{stroke:#48544e;opacity:1}#coreHUD .lost .core-edge{opacity:0}#overlay input{pointer-events:auto}#roomStart[hidden]{display:none}
-/* v0.26: explicit retry and landscape-only interaction */
+/* v0.28: explicit retry and landscape-only interaction */
 #overlay.core-loss-screen{background:rgba(13,28,23,.78)}
 #overlay.core-loss-screen .panel{max-width:350px;background:#263b32;border:1px solid #728d7c;color:#f1f6ed;padding:15px 22px;box-shadow:0 12px 48px #101c1870}
 .core-loss-screen .core-loss-icon{display:block;width:82px;height:82px;margin:0 auto 4px}
@@ -135,7 +135,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.26</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.28</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
@@ -1126,7 +1126,7 @@ function showPanel(name, html, menuStyle=true){
 }
 function showTitle(){
   coopLeave();level="practice";resetGame();refreshTitleSkins();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.26</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.28</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;$('#audioSettings').onclick=()=>showAudioSettings(showTitle);
 }
@@ -1347,7 +1347,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.26';
+  $('#levelLabel').textContent=levelName()+' / v0.28';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSky();configureEngine();
   $('#reset').hidden=coopLevel();
@@ -1745,7 +1745,7 @@ addEventListener('keyup', e=>{ keys[e.code] = false; });
 addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; move.x = move.y = 0; knob.style.transform=''; stickPointer = null; lookPointer = null; prevLook = null; });
 document.addEventListener('contextmenu', e=>e.preventDefault());
 
-// v0.26: separate cooperative adventure; room state is owned by the host.
+// v0.28: separate cooperative adventure; room state is owned by the host.
 const coopRoot=new THREE.Group();world.add(coopRoot);coopRoot.visible=false;
 const coopFloors=[{x:0,z:16,w:48,d:42},{x:0,z:64,w:48,d:40}];
 const coopGap={x:0,z:40.5,w:5,d:7};
@@ -2034,6 +2034,8 @@ function animateSky(dt){skyClock+=dt;for(const c of skyClouds){c.g.position.x=c.
 // STAGE 03: five rooms, recurring magnetic traps and rotating bridges.
 const engineRoot=new THREE.Group();world.add(engineRoot);engineRoot.visible=false;
 const engineFloors=[];
+// Restore the v0.26 chamber dimensions; retain the v0.27 chest clocks.
+const engineGuardRoom={xHalf:12,zMin:88,zMax:122};
 const engineCP=[{x:0,z:3,pol:1},{x:0,z:30,pol:1},{x:0,z:62,pol:1},{x:0,z:90,pol:-1},{x:0,z:124,pol:1}];
 const engineStations=[{x:-7,z:5},{x:7,z:30},{x:-8,z:51},{x:8,z:55},{x:0,z:63},{x:-8,z:94},{x:8,z:94},{x:-8,z:113},{x:8,z:113},{x:-3,z:124},{x:-3,z:141},{x:-3,z:155}];
 engineStations.forEach((s,i)=>{s.id='engineSpot'+i;makeStation(s);engineRoot.add(s.mesh);s.mesh.userData.sign.visible=false;});
@@ -2048,22 +2050,22 @@ const engWalls=[],engGears=[];
 function engBlock(x,y,z,w,h,d,mat=engStone,parent=engineRoot){return skyBlock(x,y,z,w,h,d,mat,parent);}
 function engWall(x,z,w,d,h=4.5){engBlock(x,h/2,z,w,h,d);engBlock(x,h+.09,z,w+.12,.18,d+.12,engBronze);engWalls.push({x,y:h/2,z,w,h,d});}
 function engFloor(x0,x1,z0,z1){const p={x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0};engineFloors.push(p);const base=engBlock(p.x,-.63,p.z,p.w,1.1,p.d,engDark);base.castShadow=false;return p;}
-// Tile surfaces and substrate deliberately separated vertically (v0.26 fix).
-function engRoom(z0,z1,holes=[]){const xs=[-12,12,...holes.flatMap(h=>[h.x0,h.x1])].sort((a,b)=>a-b),zs=[z0,z1,...holes.flatMap(h=>[h.z0,h.z1])].sort((a,b)=>a-b);for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const a=xs[i-1],b=xs[i],c=zs[j-1],d=zs[j];if(b-a<.01||d-c<.01||holes.some(h=>(a+b)/2>h.x0&&(a+b)/2<h.x1&&(c+d)/2>h.z0&&(c+d)/2<h.z1))continue;engFloor(a,b,c,d);}}
+// Tile surfaces and substrate deliberately separated vertically (v0.28 fix).
+function engRoom(z0,z1,holes=[],half=12){const xs=[-half,half,...holes.flatMap(h=>[h.x0,h.x1])].sort((a,b)=>a-b),zs=[z0,z1,...holes.flatMap(h=>[h.z0,h.z1])].sort((a,b)=>a-b);for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const a=xs[i-1],b=xs[i],c=zs[j-1],d=zs[j];if(b-a<.01||d-c<.01||holes.some(h=>(a+b)/2>h.x0&&(a+b)/2<h.x1&&(c+d)/2>h.z0&&(c+d)/2<h.z1))continue;engFloor(a,b,c,d);}}
 const engineHoles=[{x0:8.8,x1:12,z0:10,z1:14},{x0:-12,x1:-8.8,z0:20,z1:24},{x0:8.8,x1:12,z0:41,z1:45},{x0:-12,x1:-8.8,z0:59,z1:63}];
-engRoom(0,28,engineHoles.slice(0,2));engRoom(28,58,engineHoles.slice(2,3));engRoom(58,65,engineHoles.slice(3));engFloor(-2,2,65,88);engRoom(88,122);engRoom(122,130);engFloor(-4.5,4.5,138,144);engFloor(-4.5,4.5,152,158);engRoom(166,178);
+engRoom(0,28,engineHoles.slice(0,2));engRoom(28,58,engineHoles.slice(2,3));engRoom(58,65,engineHoles.slice(3));engFloor(-2,2,65,88);engRoom(engineGuardRoom.zMin,engineGuardRoom.zMax,[],engineGuardRoom.xHalf);engRoom(122,130);engFloor(-4.5,4.5,138,144);engFloor(-4.5,4.5,152,158);engRoom(166,178);
 for(const p of engineFloors){const nx=Math.ceil(p.w/3),nz=Math.ceil(p.d/3),w=p.w/nx,d=p.d/nz;const geo=new THREE.BoxGeometry(w-.035,.09,d-.035);for(let k=0;k<3;k++){const pos=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)if((i+j)%3===k)pos.push([p.x-p.w/2+(i+.5)*w,p.z-p.d/2+(j+.5)*d]);if(!pos.length)continue;const batch=new THREE.InstancedMesh(geo,engTile[k],pos.length);pos.forEach(([x,z],i)=>batch.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x,-.045,z)));batch.instanceMatrix.needsUpdate=true;batch.receiveShadow=true;engineRoot.add(batch);}}
 for(const h of engineHoles){engBlock((h.x0+h.x1)/2,-6,(h.z0+h.z1)/2,h.x1-h.x0,.12,h.z1-h.z0,engVoid);}
 for(const z of [134,148,162])engBlock(0,-8,z,24,.2,8,engVoid);
-engWall(-12.35,32,.7,65,5.4);engWall(12.35,32,.7,65,5.4);engWall(-12.35,133,.7,90,5.4);engWall(12.35,133,.7,90,5.4);engWall(0,-.35,25,.7);engWall(0,178.35,25,.7);
-for(const z of [28,58,122]){engWall(-8,z,8,1);engWall(8,z,8,1);engBlock(0,5.05,z,8.2,.65,1.25,engBronze);}
+engWall(-12.35,32,.7,65,5.4);engWall(12.35,32,.7,65,5.4);for(const side of [-1,1]){engWall(side*(engineGuardRoom.xHalf+.35),105,.7,34,5.4);engWall(side*12.35,150,.7,56,5.4);}engWall(0,-.35,25,.7);engWall(0,178.35,25,.7);
+for(const z of [28,58,122]){const half=z===122?engineGuardRoom.xHalf:12,w=half-4;engWall(-(4+w/2),z,w,1);engWall(4+w/2,z,w,1);engBlock(0,5.05,z,8.2,.65,1.25,engBronze);}
 // Corridor has a 4 m clear width; a 3.4 m ball leaves no passable side gap.
-for(const z of [65,88]){engWall(-7,z,10,1,5);engWall(7,z,10,1,5);}
+for(const z of [65,88]){const half=z===88?engineGuardRoom.xHalf:12,w=half-2;engWall(-(2+w/2),z,w,1,5);engWall(2+w/2,z,w,1,5);}
 engWall(-2.35,76.5,.7,23,5);engWall(2.35,76.5,.7,23,5);
 // Decorative machinery, away from the walkable center.
 function engGear(x,y,z,r,vertical=true,speed=.45,parent=engineRoot){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);const disk=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r*.8,.34,32),engBronze);disk.rotation.x=Math.PI/2;g.add(disk);for(let i=0;i<12;i++){const a=i*Math.PI/6;engBlock(Math.cos(a)*r*.86,Math.sin(a)*r*.86,0,r*.42,r*.28,.46,engBronze,g).rotation.z=a;}const hub=new THREE.Mesh(new THREE.TorusGeometry(r*.42,.11,8,24),engIron);g.add(hub);engBlock(0,0,.27,r*.25,r*.25,.3,engMint,g);if(!vertical)g.rotation.x=-Math.PI/2;engGears.push({g,speed});return g;}
 for(const [x,z,r] of [[-10.5,7,2.1],[10.5,25,2.7],[-10.5,34,2.3],[10.5,53,2.5],[-10.5,96,2.3],[10.5,116,2.6]]){const g=engGear(x,3.2,z,r,true,x<0?.4:-.4);g.rotation.y=x<0?Math.PI/2:-Math.PI/2;}
-for(const z of [5,17,32,53,92,106,116,126,173])for(const x of [-11.2,11.2]){engBlock(x,2.7,z,1.1,5.4,1.3);engBlock(x,5.47,z,1.5,.35,1.7,engBronze);}
+for(const z of [5,17,32,53,92,106,116,126,173])for(const side of [-1,1]){const x=side*(11.2);engBlock(x,2.7,z,1.1,5.4,1.3);engBlock(x,5.47,z,1.5,.35,1.7,engBronze);}
 function engDoor(z,width=8){const g=new THREE.Group();g.position.set(0,0,z);engineRoot.add(g);engBlock(0,2.2,0,width,4.4,.7,engDark,g);for(let x=-width/2+.4;x<width/2;x+=.85)engBlock(x,2.2,-.4,.12,4.3,.18,engBronze,g);engBlock(0,2.15,-.47,.8,.8,.16,engMint,g);return {g,z,width,open:false};}
 const engineDoor=engDoor(58),engineTrapDoor=engDoor(87.5,4),engineGuardDoor=engDoor(122);
 const engineDoors=[engineDoor,engineTrapDoor,engineGuardDoor];
@@ -2079,16 +2081,51 @@ function resetEngineBall(b){b.mode='wait';b.wait=b.delay;b.segment=0;b.t=b.clock
 // Same body for both polarities; dark iron/brass distinguishes the change guards.
 const changeArmor=new THREE.MeshStandardMaterial({color:0x8b9088,roughness:.64,metalness:.36});
 const changeSpecs=[{x:-5,z:98,pol:1,offset:0,period:4.0},{x:5,z:98,pol:-1,offset:1.2,period:4.6},{x:-5,z:109,pol:-1,offset:2.1,period:5.2},{x:5,z:109,pol:1,offset:.8,period:3.8}];
-const changeGuards=changeSpecs.map(s=>{const g=makeGuard(s);engineRoot.add(g.root);g.body.traverse(m=>{if(m.isMesh&&m.material===guardStone)m.material=changeArmor;else if(m.isMesh&&m.material===guardMoss)m.material=engIron;});for(const side of [-1,1]){gCyl(g.body,engIron,side*.74,1.54,-.08,.26,.18,0,Math.PI/2);gBox(g.body,engBronze,side*.56,2.19,-.07,.19,.36,.42);}const halo=guardPart(g.body,new THREE.TorusGeometry(.36,.06,8,28),engBronze,0,1.30,.47);g.initialPol=s.pol;g.offset=s.offset;g.period=s.period;return g;});
-// Three rotating bridges over real gaps. A colored magnetic control stone on each bank drives the gear.
-const engineBridges=[{z:134,pol:1,start:0,x:3,zControl:128},{z:148,pol:-1,start:0,x:3,zControl:142},{z:162,pol:1,start:0,x:3,zControl:156}].map(s=>{const g=new THREE.Group();g.position.set(0,0,s.z);engineRoot.add(g);const gear=engGear(0,-.42,0,1.55,false,0,g);engBlock(0,-.19,0,8.5,.38,3.0,engStone,g);for(let x=-3.9;x<=3.9;x+=.6)engBlock(x,.014,0,.045,.028,2.85,engBronze,g);for(const z of [-1.42,1.42])engBlock(0,.055,z,8.5,.11,.13,engBronze,g);const col=colorByPol(s.pol),mat=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.6,roughness:.35});engBlock(s.x,.43,s.zControl,.85,.86,.85,engIron);const jewel=new THREE.Mesh(new THREE.IcosahedronGeometry(.44,0),mat);jewel.position.set(s.x,1.05,s.zControl);engineRoot.add(jewel);const ring=makeRing(col,1.0);ring.position.set(s.x,.05,s.zControl);engineRoot.add(ring);return {...s,g,gear,jewel,mat,ring,angle:s.start,locked:false};});
+// Chest-mounted clock: twelve luminous intervals, depleted clockwise. Neutral light is not a polarity cue.
+const changeClockDark=new THREE.MeshBasicMaterial({color:0x394640});
+const changeClockLit=new THREE.MeshBasicMaterial({color:0xe2ffe5});
+const changeClockRim=new THREE.MeshStandardMaterial({color:0xb69d70,metalness:.4,roughness:.55});
+const changeClockSegmentGeo=new THREE.RingGeometry(.36,.49,6,1,0,Math.PI/6-.065);
+const changeClockBaseGeo=new THREE.RingGeometry(.315,.53,48);
+const changeClockMarkGeo=new THREE.CircleGeometry(.036,10);
+function attachChangeClock(g){
+ const clock=new THREE.Group();clock.position.set(0,1.30,.595);g.body.add(clock);
+ const base=new THREE.Mesh(changeClockBaseGeo,changeClockRim);clock.add(base);
+ const segments=[];
+ for(let i=0;i<12;i++){
+  const sector=new THREE.Mesh(changeClockSegmentGeo,changeClockDark);sector.position.z=.012;
+  sector.rotation.z=Math.PI/2-(i+1)*Math.PI/6+.0325;clock.add(sector);segments.push(sector);
+ }
+ // Moving dot marks the exact time boundary without covering the polarity jewel.
+ const cursor=new THREE.Group();cursor.position.z=.026;clock.add(cursor);
+ const mark=new THREE.Mesh(changeClockMarkGeo,changeClockLit);mark.position.y=.52;cursor.add(mark);
+ g.changeClock={segments,cursor};
+}
+function updateChangeClock(g,time){
+ const elapsed=((time+g.offset)%g.period)/g.period;
+ const remaining=Math.max(0,12-Math.floor(elapsed*12));
+ g.changeClock.segments.forEach((m,i)=>{m.material=i>=12-remaining?changeClockLit:changeClockDark;});
+ g.changeClock.cursor.rotation.z=-elapsed*Math.PI*2;
+}
+const changeGuards=changeSpecs.map(s=>{const g=makeGuard(s);engineRoot.add(g.root);g.body.traverse(m=>{if(m.isMesh&&m.material===guardStone)m.material=changeArmor;else if(m.isMesh&&m.material===guardMoss)m.material=engIron;});for(const side of [-1,1]){gCyl(g.body,engIron,side*.74,1.54,-.08,.26,.18,0,Math.PI/2);gBox(g.body,engBronze,side*.56,2.19,-.07,.19,.36,.42);}g.initialPol=s.pol;g.offset=s.offset;g.period=s.period;attachChangeClock(g);updateChangeClock(g,0);return g;});
+// Directional gear locks: repel N, repel S, attract N to the blue stone. Wrong direction hits a mechanical stop.
+const engineBridges=[{z:134,pol:1,dir:1,start:0,x:3,zControl:128,gateWidth:24},{z:148,pol:-1,dir:1,start:0,x:3,zControl:142,gateWidth:9},{z:162,pol:-1,dir:-1,start:0,x:3,zControl:156,gateWidth:9}].map(s=>{const g=new THREE.Group();g.position.set(0,0,s.z);engineRoot.add(g);const gear=engGear(0,-.42,0,1.55,false,0,g);engBlock(0,-.165,0,8.5,.38,3.0,engStone,g);for(let x=-3.9;x<=3.9;x+=.6)engBlock(x,.039,0,.045,.028,2.85,engBronze,g);for(const z of [-1.42,1.42])engBlock(0,.055,z,8.5,.11,.13,engBronze,g);const col=colorByPol(s.pol),mat=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.6,roughness:.35});engBlock(s.x,.43,s.zControl,.85,.86,.85,engIron);const jewel=new THREE.Mesh(new THREE.IcosahedronGeometry(.44,0),mat);jewel.position.set(s.x,1.05,s.zControl);engineRoot.add(jewel);const ring=makeRing(col,1.0);ring.position.set(s.x,.05,s.zControl);engineRoot.add(ring);// Brass device plaque distinguishes the mechanical stop from the magnetic color.
+ const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.51),new THREE.MeshBasicMaterial({map:signTexture(s.dir===1?'反発':'引き寄せ'),transparent:true,depthWrite:false}));plate.position.set(s.x,1.73,s.zControl-.04);plate.rotation.y=Math.PI;engineRoot.add(plate);
+ const door=engDoor(s.z-4,s.gateWidth);engineDoors.push(door);
+ const lockLampMat=new THREE.MeshStandardMaterial({color:0xe6ac63,emissive:0xe6ac63,emissiveIntensity:.7,roughness:.4});
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.19,12,8),lockLampMat);lamp.position.set(s.x,.78,s.zControl-.45);engineRoot.add(lamp);
+ return {...s,g,gear,jewel,mat,ring,door,lockLampMat,angle:s.start,locked:false};});
+function engineBridgeAdvance(b,pol,dt){const travel=b.angle*b.dir;const force=(pol===b.pol?1:-1)*b.dir;const next=clamp(travel+force*dt*.9,-Math.PI/6,Math.PI/2);return {angle:next*b.dir,locked:next>=Math.PI/2-.001};}
+function engineBridgeForwardLimit(z,delta,bridges){if(delta<=0)return delta;for(const b of bridges){const edge=b.z-4-.82;if(!b.locked||engineDoorSolid(b.door)){if(z<=edge+.00001&&z+delta>edge)delta=Math.max(0,edge-z);}}return delta;}
+function engineGoalReached(p,goal){return Math.abs(p.y-goal.y)<.18&&Math.hypot(p.x-goal.x,p.z-goal.z)<=2.65;}
+
 const engineGoal=makeAdventureGoal(engineRoot,0,0,173);engineGoal.g.children.find(o=>o.isSprite).position.y=4.4;
 let engineTime=0,engineTrapTriggered=false,engineGuardTime=0;
 function engineSurface(x,z){if(engineFloors.some(p=>withinBox(x,z,p)))return true;return engineBridges.some(b=>{const dx=x,dz=z-b.z,c=Math.cos(b.angle),s=Math.sin(b.angle);return Math.abs(dx*c-dz*s)<=4.25&&Math.abs(dx*s+dz*c)<=1.5;});}
 function configureEngine(){engineRoot.visible=engineLevel();if(!engineLevel())return;groundPlane.visible=false;temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');scene.background.setHex(0x747e79);sky.material.color.setHex(0x747e79);scene.fog.color.setHex(0x747e79);scene.fog.near=23;scene.fog.far=61;hemi.groundColor.setHex(0x817764);sun.color.setHex(0xffe3b2);}
-function resetEngine(){engineTime=engineGuardTime=0;engineTrapTriggered=false;for(const d of engineDoors){d.open=false;d.g.position.y=0;}for(const p of enginePads)setPadActive(p,false);engineBoxes.forEach((b,i)=>{const s=engineBoxSpecs[i];b.pos.set(s.x,0,s.z);b.vel.set(0,0,0);b.mesh.position.copy(b.pos);b.glow.visible=false;});engineBalls.forEach(resetEngineBall);for(const f of engineFragments)engineRoot.remove(f.m);engineFragments.length=0;for(const g of changeGuards){g.mode='idle';g.phase=g.flight=0;g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.body.position.y=0;g.pol=g.initialPol;for(const m of [g.eyes,g.glow]){m.color.setHex(colorByPol(g.pol));m.emissive.setHex(colorByPol(g.pol));m.emissiveIntensity=.7;}}for(const b of engineBridges){b.angle=b.start;b.locked=false;b.g.rotation.y=b.angle;b.mat.emissiveIntensity=.6;}}
+function resetEngine(){engineTime=engineGuardTime=0;engineTrapTriggered=false;for(const d of engineDoors){d.open=false;d.g.position.y=0;}for(const p of enginePads)setPadActive(p,false);engineBoxes.forEach((b,i)=>{const s=engineBoxSpecs[i];b.pos.set(s.x,0,s.z);b.vel.set(0,0,0);b.mesh.position.copy(b.pos);b.glow.visible=false;});engineBalls.forEach(resetEngineBall);for(const f of engineFragments)engineRoot.remove(f.m);engineFragments.length=0;for(const g of changeGuards){g.mode='idle';g.phase=g.flight=0;g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.body.position.y=0;g.pol=g.initialPol;for(const m of [g.eyes,g.glow]){m.color.setHex(colorByPol(g.pol));m.emissive.setHex(colorByPol(g.pol));m.emissiveIntensity=.7;}updateChangeClock(g,0);}for(const b of engineBridges){b.angle=b.start;b.locked=false;b.g.rotation.y=b.angle;b.mat.emissiveIntensity=.6;b.lockLampMat.color.setHex(0xe6ac63);b.lockLampMat.emissive.setHex(0xe6ac63);}}
 function engineDoorSolid(d){return d.g.position.y<3.3;}
-function engineMoveAxis(axis,delta){let d=delta;for(const w of engWalls)if(player.pos.y<w.h)d=clipAxis(player.pos,axis,d,w,w.w/2+.43,w.d/2+.43);for(const door of engineDoors)if(engineDoorSolid(door))d=clipAxis(player.pos,axis,d,{x:0,z:door.z},door.width/2+.43,.8);for(const b of engineBoxes)if(player.pos.y<1.1)d=clipAxis(player.pos,axis,d,b.pos,.98,.98);const p=player.pos[axis],low=axis==='x'?-11.5:.5,high=axis==='x'?11.5:177.5;player.pos[axis]=clamp(p+d,low,high);if(Math.abs(player.pos[axis]-p-delta)>1e-6)player.vel[axis]=0;}
+function engineMoveAxis(axis,delta){let d=axis==='z'?engineBridgeForwardLimit(player.pos.z,delta,engineBridges):delta;for(const w of engWalls)if(player.pos.y<w.h)d=clipAxis(player.pos,axis,d,w,w.w/2+.43,w.d/2+.43);for(const door of engineDoors)if(engineDoorSolid(door))d=clipAxis(player.pos,axis,d,{x:0,z:door.z},door.width/2+.43,.8);for(const b of engineBoxes)if(player.pos.y<1.1)d=clipAxis(player.pos,axis,d,b.pos,.98,.98);const p=player.pos[axis],half=player.pos.z>engineGuardRoom.zMin&&player.pos.z<engineGuardRoom.zMax?engineGuardRoom.xHalf:12,low=axis==='x'?-(half-.5):.5,high=axis==='x'?half-.5:177.5;player.pos[axis]=clamp(p+d,low,high);if(Math.abs(player.pos[axis]-p-delta)>1e-6)player.vel[axis]=0;}
 function engineCameraFraction(origin,offset){let hit=1;for(const b of engWalls)hit=Math.min(hit,templeRayFraction(origin,offset,b));for(const d of engineDoors)if(engineDoorSolid(d))hit=Math.min(hit,templeRayFraction(origin,offset,{x:0,y:d.g.position.y+2.2,z:d.z,w:d.width,h:4.4,d:.7}));return hit<1?Math.max(.06,hit-.035):1;}
 function engineBoxMove(b,dt){for(const axis of ['x','z']){let d=b.vel[axis]*dt;if(player.pos.y<1.1)d=clipAxis(b.pos,axis,d,player.pos,.98,.98);for(const o of engineBoxes)if(o!==b)d=clipAxis(b.pos,axis,d,o.pos,1.05,1.05);for(const w of engWalls)d=clipAxis(b.pos,axis,d,w,w.w/2+.55,w.d/2+.55);const low=axis==='x'?-9.8:29.2,high=axis==='x'?9.8:56.8,old=b.pos[axis];b.pos[axis]=clamp(old+d,low,high);if(Math.abs(b.pos[axis]-old-b.vel[axis]*dt)>1e-6)b.vel[axis]=0;}b.mesh.position.copy(b.pos);}
 function engineStepBoxes(dt){for(const b of engineBoxes){const dx=b.pos.x-player.pos.x,dz=b.pos.z-player.pos.z,d=Math.hypot(dx,dz),mag=player.mag&&d<7.2&&d>.16&&player.pos.y<1.3;b.glow.visible=mag;if(mag){const force=(player.pol===b.pol?1:-1)*(5.6+Math.max(0,3-d)*1.2);b.vel.x+=dx/d*force*dt;b.vel.z+=dz/d*force*dt;}else b.vel.multiplyScalar(Math.exp(-dt*16));const v=Math.hypot(b.vel.x,b.vel.z);if(v>5.8)b.vel.multiplyScalar(5.8/v);engineBoxMove(b,dt);if(!engineSurface(b.pos.x,b.pos.z)){const s=engineBoxSpecs[engineBoxes.indexOf(b)];b.pos.set(s.x,0,s.z);b.vel.set(0,0,0);b.mesh.position.copy(b.pos);}}const states=enginePads.map(p=>{const state=engineBoxes.some(b=>Math.hypot(b.pos.x-p.x,b.pos.z-p.z)<=.86);setPadActive(p,state);return state;});if(!engineDoor.open&&states.every(Boolean)){engineDoor.open=true;mmAudio.fx('bridge');}}
@@ -2101,22 +2138,32 @@ function engineStepBall(b,dt){const near=player.pos.z>=([0,28,65][b.room]-7)&&pl
  if(b.mode==='roll'){b.rollSound-=dt;if(d<9&&b.rollSound<=0){mmAudio.fx('ballRoll');b.rollSound=1.1;}for(const box of engineBoxes){const bx=box.pos.x-x,bz=box.pos.z-z,bd=Math.hypot(bx,bz);if(bd<b.radius+.65&&bd>.01){box.vel.x=bx/bd*5.8;box.vel.z=bz/bd*5.8;engineBoxMove(box,dt);}}}
  const hx=player.pos.x-x,hz=player.pos.z-z,hd=Math.hypot(hx,hz);if(b.mode!=='fall'&&hd<b.radius+.47&&player.pos.y<b.y+b.radius&&player.pos.y+1.5>b.y-b.radius)loseCore(hd>.02?hx/hd:0,hd>.02?hz/hd:-1);
 }
-function engineGuardMove(g,dx,dz){const p=g.root.position;for(const [axis,v] of [['x',dx],['z',dz]]){let d=v;for(const o of changeGuards)if(o!==g&&o.mode!=='dead'&&o.mode!=='fly')d=clipAxis(p,axis,d,o.root.position,1.25,1.25);p[axis]=clamp(p[axis]+d,axis==='x'?-10.5:90,axis==='x'?10.5:119.5);}}
-function engineStepGuards(dt){if(player.pos.z<89||player.pos.z>122.5)return;if(adventureTutorial('changeguard','チェンジガード出現！','胸の石と目の色が数秒ごとに変化します。<br>同じ極性の瞬間に磁力をONにして倒しましょう。<br>部屋にあるマグスポを使い、4体の兵士を倒すと扉が開きます。'))return;engineGuardTime+=dt;for(const g of changeGuards){if(g.mode==='dead')continue;const a=g.root.position;if(g.mode==='fly'){g.flight+=dt;engineGuardMove(g,g.vx*dt,g.vz*dt);a.y=Math.sin(Math.min(1,g.flight/.48)*Math.PI)*.8;g.body.rotation.z=g.flight;g.root.scale.setScalar(Math.max(.12,1-g.flight*.65));if(g.flight>=.48){burst(a.x,1,a.z,0xb9b8a4);burst(a.x,1.2,a.z,colorByPol(g.pol));g.mode='dead';g.root.visible=false;}continue;}
- const clock=engineGuardTime+g.offset,pol=Math.floor(clock/g.period)%2?-g.initialPol:g.initialPol;if(g.pol!==pol){g.pol=pol;for(const m of [g.eyes,g.glow]){m.color.setHex(colorByPol(pol));m.emissive.setHex(colorByPol(pol));}burst(a.x,1.3,a.z,colorByPol(pol));}const flash=clock%g.period>g.period-.7;g.eyes.emissiveIntensity=g.glow.emissiveIntensity=flash?.35+1.5*Math.abs(Math.sin(clock*16)):1.1;
- const dx=player.pos.x-a.x,dz=player.pos.z-a.z,d=Math.hypot(dx,dz);if(d<9)g.mode='awake';if(g.mode==='idle')continue;if(player.mag&&player.pol===g.pol&&d<=3.4&&player.pos.y<1.65){g.mode='fly';g.flight=0;g.vx=-dx/Math.max(.05,d)*8;g.vz=-dz/Math.max(.05,d)*8;mmAudio.fx('guard');burst(a.x,1.2,a.z,colorByPol(g.pol));continue;}g.phase+=dt;if(d>.05){g.root.rotation.y=Math.atan2(dx,dz);const v=player.mag&&player.pol!==g.pol&&d<5.5?3.1:2.0;if(d>1.02)engineGuardMove(g,dx/d*v*dt,dz/d*v*dt);}g.legs.forEach((l,i)=>l.rotation.x=Math.sin(g.phase*7+i*Math.PI)*.4);g.arms.forEach((l,i)=>l.rotation.x=Math.sin(g.phase*7+i*Math.PI)*.22);const hx=player.pos.x-a.x,hz=player.pos.z-a.z,hd=Math.hypot(hx,hz);if(hd<1.24&&player.pos.y<1.2)loseCore(hd>.03?hx/hd:0,hd>.03?hz/hd:-1);if(downTime>0)return;}
+function engineGuardMove(g,dx,dz){const p=g.root.position;for(const [axis,v] of [['x',dx],['z',dz]]){let d=v;for(const o of changeGuards)if(o!==g&&o.mode!=='dead'&&o.mode!=='fly')d=clipAxis(p,axis,d,o.root.position,1.25,1.25);p[axis]=clamp(p[axis]+d,axis==='x'?-(engineGuardRoom.xHalf-1.5):90,axis==='x'?engineGuardRoom.xHalf-1.5:119.5);}}
+function engineStepGuards(dt){if(player.pos.z<89||player.pos.z>122.5)return;if(adventureTutorial('changeguard','チェンジガード出現！','胸の石と目の色が数秒ごとに変化します。<br>胸の時計の光がなくなると極性が切り替わります。<br>同じ極性の瞬間に磁力をONにして倒しましょう。<br>部屋にあるマグスポを使い、4体の兵士を倒すと扉が開きます。'))return;engineGuardTime+=dt;for(const g of changeGuards){if(g.mode==='dead')continue;const a=g.root.position;if(g.mode==='fly'){g.flight+=dt;engineGuardMove(g,g.vx*dt,g.vz*dt);a.y=Math.sin(Math.min(1,g.flight/.48)*Math.PI)*.8;g.body.rotation.z=g.flight;g.root.scale.setScalar(Math.max(.12,1-g.flight*.65));if(g.flight>=.48){burst(a.x,1,a.z,0xb9b8a4);burst(a.x,1.2,a.z,colorByPol(g.pol));g.mode='dead';g.root.visible=false;}continue;}
+ updateChangeClock(g,engineGuardTime);const clock=engineGuardTime+g.offset,pol=Math.floor(clock/g.period)%2?-g.initialPol:g.initialPol;if(g.pol!==pol){g.pol=pol;for(const m of [g.eyes,g.glow]){m.color.setHex(colorByPol(pol));m.emissive.setHex(colorByPol(pol));}burst(a.x,1.3,a.z,colorByPol(pol));}const flash=clock%g.period>g.period-.7;g.eyes.emissiveIntensity=g.glow.emissiveIntensity=flash?.35+1.5*Math.abs(Math.sin(clock*16)):1.1;
+ const dx=player.pos.x-a.x,dz=player.pos.z-a.z,d=Math.hypot(dx,dz);if(d<11)g.mode='awake';if(g.mode==='idle')continue;if(player.mag&&player.pol===g.pol&&d<=3.4&&player.pos.y<1.65){g.mode='fly';g.flight=0;g.vx=-dx/Math.max(.05,d)*8;g.vz=-dz/Math.max(.05,d)*8;mmAudio.fx('guard');burst(a.x,1.2,a.z,colorByPol(g.pol));continue;}g.phase+=dt;if(d>.05){g.root.rotation.y=Math.atan2(dx,dz);const v=player.mag&&player.pol!==g.pol&&d<5.5?3.1:2.0;if(d>1.02)engineGuardMove(g,dx/d*v*dt,dz/d*v*dt);}g.legs.forEach((l,i)=>l.rotation.x=Math.sin(g.phase*7+i*Math.PI)*.4);g.arms.forEach((l,i)=>l.rotation.x=Math.sin(g.phase*7+i*Math.PI)*.22);const hx=player.pos.x-a.x,hz=player.pos.z-a.z,hd=Math.hypot(hx,hz);if(hd<1.24&&player.pos.y<1.2)loseCore(hd>.03?hx/hd:0,hd>.03?hz/hd:-1);if(downTime>0)return;}
  if(!engineGuardDoor.open&&changeGuards.every(g=>g.mode==='dead')){engineGuardDoor.open=true;mmAudio.fx('bridge');}}
-function engineStepBridges(dt){if(player.pos.z<123)return;if(adventureTutorial('enginegear','回転橋','岸の赤や青の磁力石に近づき、磁力をONにすると橋が回転します。<br>同極なら反発、異極なら引き寄せで逆方向に回転します。<br>橋が進行方向にそろうと固定されます。'))return;for(const b of engineBridges){if(b.locked)continue;const d=Math.hypot(player.pos.x-b.x,player.pos.z-b.zControl);if(player.mag&&player.ground&&d<2.8){const dir=player.pol===b.pol?1:-1;b.angle=clamp(b.angle+dir*dt*.9,-Math.PI/2,Math.PI/2);b.g.rotation.y=b.angle;b.mat.emissiveIntensity=1.3;if(Math.abs(b.angle)>=Math.PI/2-.001){b.locked=true;b.mat.emissiveIntensity=1.6;burst(b.x,1,b.zControl,colorByPol(b.pol));mmAudio.fx('bridge');}}else b.mat.emissiveIntensity=.6;}}
-function engineStep(dt){engineTime+=dt;if(player.ground){const n=player.pos.z>123?4:player.pos.z>89?3:player.pos.z>59?2:player.pos.z>29?1:0;if(n>player.checkpoint){player.checkpoint=player.stage=n;mmAudio.fx('check');}}
+function engineStepBridges(dt){
+ if(player.pos.z<123)return;
+ if(adventureTutorial('enginegear28','回転橋のロック','磁力石の色と装置の表示を見ましょう。<br>反発の装置は同じ極性、引き寄せの装置は異なる極性で動きます。<br>間違った方向にはストッパーがあり、橋は完成しません。<br>橋が完全につながり、門が開いてから渡りましょう。'))return;
+ for(const b of engineBridges){if(b.locked)continue;const d=Math.hypot(player.pos.x-b.x,player.pos.z-b.zControl);
+  if(player.mag&&player.ground&&d<2.8){const state=engineBridgeAdvance(b,player.pol,dt);b.angle=state.angle;b.g.rotation.y=b.angle;b.mat.emissiveIntensity=1.3;
+   if(state.locked){b.angle=b.dir*Math.PI/2;b.g.rotation.y=b.angle;b.locked=true;b.door.open=true;b.mat.emissiveIntensity=1.6;b.lockLampMat.color.setHex(0x87f0bc);b.lockLampMat.emissive.setHex(0x87f0bc);burst(b.x,1,b.zControl,colorByPol(b.pol));mmAudio.fx('bridge');}
+  }else b.mat.emissiveIntensity=.6;
+ }
+}
+function engineStep(dt){engineTime+=dt;
+ // The actual goal floor is the trigger. Progress is enforced by the physical doors, not stale flags.
+ if(!cleared&&downTime<=0&&magCores>0&&engineGoalReached(player.pos,engineGoal.g.position)){finish();return;}if(player.ground){const n=player.pos.z>123?4:player.pos.z>89?3:player.pos.z>59?2:player.pos.z>29?1:0;if(n>player.checkpoint){player.checkpoint=player.stage=n;mmAudio.fx('check');}}
  if(player.pos.z>66.2&&player.pos.z<88)engineTrapTriggered=true;
  if(player.pos.z>29&&player.pos.z<58)engineStepBoxes(dt);
  for(const b of engineBalls){engineStepBall(b,dt);if(downTime>0)return;}
  engineStepGuards(dt);if(!running||downTime>0)return;engineStepBridges(dt);if(!running)return;
  for(const d of engineDoors)if(d.open)d.g.position.y=Math.min(5.1,d.g.position.y+dt*2.4);
  for(let i=engineFragments.length-1;i>=0;i--){const f=engineFragments[i];f.life-=dt;f.v.y-=12*dt;f.m.position.addScaledVector(f.v,dt);f.m.rotation.x+=dt*5;f.m.rotation.z+=dt*4;f.m.scale.multiplyScalar(Math.pow(.65,dt));if(f.life<=0){engineRoot.remove(f.m);engineFragments.splice(i,1);}}
- if(downTime<=0&&engineDoor.open&&engineTrapDoor.open&&engineGuardDoor.open&&engineBridges.every(b=>b.locked)&&player.ground&&Math.hypot(player.pos.x,player.pos.z-173)<2.25)finish();}
+}
 function animateEngine(dt){if(!running||portraitMedia.matches)return;for(const {g,speed} of engGears)if(speed)g.rotateZ(dt*speed);}
-function engineHints(){return [['鉄球の転がる方向を見よう。','同極で磁力ONにすると鉄球が砕ける。色が違う鉄球は避けよう。'],['黄色い台にはボックスを運ぼう。','鉄球は加圧台を押せない。赤青のボックスを運び、両方の台を同時に緑にしよう。'],['狭い通路では逃げ場がない。','手前のマグスポで鉄球と同じ極性にし、落下してくる鉄球を磁力で壊しながら進もう。'],['チェンジガードの色を見よう。','4体を同じ極性の磁力で倒すと扉が開く。部屋の4つのマグスポを使おう。'],['橋の手前にある磁力石を見よう。','磁力石の近くで磁力をONにして3つの橋の向きをそろえよう。']][Math.min(4,player.stage)];}
+function engineHints(){return [['鉄球の転がる方向を見よう。','同極で磁力ONにすると鉄球が砕ける。色が違う鉄球は避けよう。'],['黄色い台にはボックスを運ぼう。','鉄球は加圧台を押せない。赤青のボックスを運び、両方の台を同時に緑にしよう。'],['狭い通路では逃げ場がない。','手前のマグスポで鉄球と同じ極性にし、落下してくる鉄球を磁力で壊しながら進もう。'],['チェンジガードの胸の時計を見よう。','胸の時計の光がなくなると極性が変わる。4体を同じ極性の磁力で倒すと扉が開く。部屋の4つのマグスポを使おう。'],['橋の手前にある磁力石を見よう。','装置の表示と磁力石の色を確認。同極で反発、異極で引き寄せ。マグスポで極性を切り替え、門が開くまで橋を回そう。']][Math.min(4,player.stage)];}
 
 // Original procedural audio, no external audio assets or copyrighted melodies.
 const audioDefaults={music:.36,sfx:.72};
