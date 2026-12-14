@@ -135,7 +135,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.32</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.39</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
@@ -253,7 +253,14 @@ const targetPads = [
   {x:0,z:5.6,id:'pad0'},
   {x:0,z:46.7,id:'pad1'}
 ];
-const launchPad = {x:0,z:29.75,w:3.2,d:2.1,pol:-1};
+const launchPad = {x:0,z:29.55,r:1.32,y:.80,baseY:0,bounce:8.6,travel:7.0,pol:1};
+const practiceLevel=()=>level==='practice';
+let trampolineFlight=null,trampolineAim=null,trampolinePulse=0;
+function activeTrampoline(){return practiceLevel()?launchPad:skyLevel()?skyTrampoline:null;}
+function trampolinePowered(pad=activeTrampoline()){return !!pad&&player.mag&&player.pol===pad.pol;}
+function onTrampoline(x,z,pad=activeTrampoline()){return !!pad&&Math.hypot(x-pad.x,z-pad.z)<=pad.r;}
+function resetTrampoline(){trampolineFlight=null;trampolineAim=null;trampolinePulse=0;launchPad.deck.position.y=0;launchPad.light.emissiveIntensity=.38;}
+
 const checkpoints = [
   {x:0,z:2,pol:-1},
   {x:0,z:21.8,pol:1},
@@ -322,17 +329,56 @@ for(let z=-2.1; z<=2.1; z+=0.7){
 bridge.position.set(0,0,17.5); world.add(bridge);
 const bridge2=bridge.clone(true);bridge2.position.set(2.5,0,34);bridge2.scale.z=1.2;bridge2.visible=false;world.add(bridge2);
 
-const launchMesh = new THREE.Group();
-const lBase = new THREE.Mesh(new THREE.BoxGeometry(launchPad.w,0.2,launchPad.d), new THREE.MeshStandardMaterial({color:0xf4c46d, roughness:.9}));
-lBase.position.y=0.11; lBase.receiveShadow=true; lBase.castShadow=true; launchMesh.add(lBase);
-for(let i=-1;i<=1;i++){
-  const chevron = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.04,0.18), new THREE.MeshStandardMaterial({color:0xfff0c8, emissive:0x8b6d1e, emissiveIntensity:0.18}));
-  chevron.position.set(i*0.6,0.18,-0.4 + Math.abs(i)*0.4);
-  chevron.rotation.x = 0; chevron.rotation.z = Math.PI/4 * (i===0?0:(i<0?-1:1));
-  launchMesh.add(chevron);
+// Shared raised magnetic trampoline, fixed or mobile.
+function makeTrampoline(pad,parent){
+const launchMesh=new THREE.Group();
+const launchDark=new THREE.MeshStandardMaterial({color:0x394e55,roughness:.73,metalness:.32});
+const launchTrim=new THREE.MeshStandardMaterial({color:0xc6ab73,roughness:.66,metalness:.36});
+const launchPole=new THREE.MeshStandardMaterial({color:colorByPol(pad.pol),roughness:.48,metalness:.15,emissive:colorByPol(pad.pol),emissiveIntensity:.22});
+const launchFabric=new THREE.MeshStandardMaterial({color:0x283b49,roughness:.94,metalness:0});
+const launchLight=new THREE.MeshStandardMaterial({color:pad.pol===1?0xffb3b3:0xb4d8ff,roughness:.53,emissive:colorByPol(pad.pol),emissiveIntensity:.38});
+function launchCylinder(r1,r2,h,y,mat,parent=launchMesh){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,40),mat);m.position.y=y;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function launchRing(r,t,y,mat,parent=launchMesh){const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,48),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.castShadow=true;parent.add(m);return m;}
+launchCylinder(1.22,1.30,.15,.075,launchDark);
+launchRing(1.16,.055,.15,launchTrim);
+for(let i=0;i<8;i++){
+ const a=i*Math.PI/4,x=Math.cos(a)*1.08,z=Math.sin(a)*1.08;
+ const leg=new THREE.Mesh(new THREE.CylinderGeometry(.075,.12,.51,10),launchDark);leg.position.set(x,.38,z);leg.castShadow=true;launchMesh.add(leg);
+ const foot=new THREE.Mesh(new THREE.CylinderGeometry(.19,.21,.09,12),launchTrim);foot.position.set(x,.055,z);launchMesh.add(foot);
 }
-launchMesh.position.set(launchPad.x,0,launchPad.z);
-world.add(launchMesh);
+const trampolineDeck=new THREE.Group();launchMesh.add(trampolineDeck);
+launchCylinder(1.32,1.28,.14,.68,launchDark,trampolineDeck);
+launchCylinder(1.30,1.30,.09,.755,launchPole,trampolineDeck);
+launchCylinder(1.055,1.055,.045,.7775,launchFabric,trampolineDeck);
+launchRing(1.16,.034,.78,launchTrim,trampolineDeck);
+launchRing(1.265,.032,.78,launchLight,trampolineDeck);
+// Visible radial tension springs and simple upward-chevron markings.
+for(let i=0;i<18;i++){
+ const a=i*Math.PI/9,pts=[];for(let j=0;j<=24;j++){const t=j/24,r=1.06+.14*t,ang=a+Math.sin(t*Math.PI*8)*.017;pts.push(new THREE.Vector3(Math.cos(ang)*r,.794+Math.cos(t*Math.PI*8)*.012,Math.sin(ang)*r));}
+ const coil=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.011,5,false),launchTrim);trampolineDeck.add(coil);
+}
+const trampolineCanvas=document.createElement('canvas');trampolineCanvas.width=256;trampolineCanvas.height=256;
+const tc=trampolineCanvas.getContext('2d');tc.clearRect(0,0,256,256);tc.strokeStyle=pad.pol===1?'#ffb3b3':'#b4d8ff';tc.lineWidth=7;tc.lineCap='round';tc.lineJoin='round';
+for(const y of [40,230]){tc.beginPath();tc.moveTo(94,y);tc.lineTo(128,y-22);tc.lineTo(162,y);tc.stroke();}
+tc.fillStyle='#ffffff';tc.font='900 114px sans-serif';tc.textAlign='center';tc.textBaseline='middle';tc.fillText(labelByPol(pad.pol),128,128);
+const trampolineMark=new THREE.Mesh(new THREE.PlaneGeometry(1.25,1.25),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(trampolineCanvas),transparent:true,depthWrite:false}));trampolineMark.rotation.x=-Math.PI/2;trampolineMark.position.y=.803;trampolineDeck.add(trampolineMark);
+// Four side badges make the fixed pole visible at ground level too.
+const launchBadgeMat=new THREE.MeshBasicMaterial({map:labelTexture(labelByPol(pad.pol),colorByPol(pad.pol)),transparent:true,depthWrite:false});
+for(let i=0;i<4;i++){
+ const mount=new THREE.Group();mount.rotation.y=i*Math.PI/2+Math.PI/4;launchMesh.add(mount);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(.44,.39,.07),launchPole);back.position.set(0,.39,1.115);mount.add(back);
+ const badge=new THREE.Mesh(new THREE.PlaneGeometry(.34,.34),launchBadgeMat);badge.position.set(0,.39,1.155);mount.add(badge);
+}
+if(pad.mobile){
+ for(const side of [-1,1]){
+  const runner=new THREE.Mesh(new THREE.BoxGeometry(.25,.10,2.38),launchTrim);runner.position.set(side*.83,.05,0);runner.castShadow=true;launchMesh.add(runner);
+ }
+}
+launchMesh.position.set(pad.x,pad.baseY,pad.z);parent.add(launchMesh);
+pad.mesh=launchMesh;pad.deck=trampolineDeck;pad.light=launchLight;return launchMesh;
+}
+const launchMesh=makeTrampoline(launchPad,world);
+function updateTrampolineVisual(dt,pad){trampolinePulse=Math.max(0,trampolinePulse-dt*5);pad.deck.position.y=-.045*trampolinePulse;pad.light.emissiveIntensity=trampolineFlight?.mode==='vertical'?.85+.38*Math.sin(timer*7):pad.moving?.85:.38;}
 
 function makeRing(color, radius=.95){
   const curve = new THREE.EllipseCurve(0,0,radius,radius,0,Math.PI*2,false,0);
@@ -400,20 +446,36 @@ const factoryStations=[{x:0,z:5},{x:-7,z:36},{x:0,z:66},{x:-8,z:99}];
 factoryStations.forEach((a,i)=>{a.id='fs'+i;makeStation(a);a.mesh.visible=false;});
 const activeStations=()=>toyLevel()?toyStations:engineLevel()?engineStations:skyLevel()?skyStations:coopLevel()?coopStations:factory()?factoryStations:stations;
 
+// Square, grounded pressure switch. A crate pictogram distinguishes it from a round trampoline.
+let weightPadIcon;
+function weightPadTexture(){
+  if(weightPadIcon)return weightPadIcon;
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');
+  c.strokeStyle='#4d554b';c.fillStyle='#4d554b';c.lineWidth=6;c.lineJoin='round';c.lineCap='round';
+  c.beginPath();c.moveTo(28,48);c.lineTo(64,33);c.lineTo(100,48);c.lineTo(100,84);c.lineTo(64,101);c.lineTo(28,84);c.closePath();c.stroke();
+  c.beginPath();c.moveTo(28,48);c.lineTo(64,65);c.lineTo(100,48);c.moveTo(64,65);c.lineTo(64,101);c.stroke();
+  c.beginPath();c.moveTo(64,7);c.lineTo(64,24);c.moveTo(54,15);c.lineTo(64,25);c.lineTo(74,15);c.stroke();
+  weightPadIcon=new THREE.CanvasTexture(cv);weightPadIcon.colorSpace=THREE.SRGBColorSpace;return weightPadIcon;
+}
 function makeTargetPad(p){
-  const g = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.14,24), new THREE.MeshStandardMaterial({color:0xf2d17b, roughness:.9}));
-  base.position.y = 0.08; base.castShadow=true; base.receiveShadow=true; g.add(base);
-  const center = new THREE.Mesh(new THREE.CylinderGeometry(0.76,0.76,0.03,24), new THREE.MeshStandardMaterial({color:0xfff7dd, roughness:.7}));
-  center.position.y = 0.165; g.add(center);
-  const ring = makeRing(0xbc8c35, .76); ring.position.y = 0.19; g.add(ring);
-  g.position.set(p.x,0,p.z); world.add(g); p.mesh = g;
-  p.base=base;p.center=center;p.ring=ring;
+  const g=new THREE.Group();
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(1.96,.055,1.96),new THREE.MeshStandardMaterial({color:0x535c53,roughness:.85,metalness:.2}));
+  foot.position.y=.022;foot.receiveShadow=true;g.add(foot);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(1.90,.036,1.90),new THREE.MeshStandardMaterial({color:0xf2d17b,roughness:.8}));
+  base.position.y=.055;base.receiveShadow=true;g.add(base);
+  const center=new THREE.Mesh(new THREE.BoxGeometry(1.48,.018,1.48),new THREE.MeshStandardMaterial({color:0xfff7dd,roughness:.7}));
+  center.position.y=.081;g.add(center);
+  const rimPoints=[[-.79,-.79],[.79,-.79],[.79,.79],[-.79,.79]].map(([x,z])=>new THREE.Vector3(x,0,z));
+  const ring=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rimPoints),new THREE.LineBasicMaterial({color:0xbc8c35,transparent:true,opacity:.85}));ring.position.y=.098;g.add(ring);
+  const icon=new THREE.Mesh(new THREE.PlaneGeometry(1.14,1.14),new THREE.MeshBasicMaterial({map:weightPadTexture(),transparent:true,depthWrite:false}));
+  icon.rotation.x=-Math.PI/2;icon.position.y=.100;g.add(icon);
+  g.position.set(p.x,0,p.z);world.add(g);p.mesh=g;p.base=base;p.center=center;p.ring=ring;
   if(p.id==='pad0'){
     const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture('重さスイッチ'),transparent:true,depthWrite:false}));
     sign.position.set(0,.95,-1.15);sign.scale.set(2.1,.62,1);g.add(sign);p.sign=sign;
   }
 }
+
 targetPads.forEach(makeTargetPad);
 const factoryPads=[{x:-6,z:13,room:0},{x:6,z:50,room:1},{x:-6,z:81,room:2},{x:6,z:81,room:2},{x:-6,z:115,room:3}];
 factoryPads.forEach((p,i)=>{p.id='fp'+i;makeTargetPad(p);p.mesh.visible=false;const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(i===2?'スイッチ A':i===3?'スイッチ B':'重さスイッチ'),transparent:true,depthWrite:false}));sign.position.set(0,1.05,-1.15);sign.scale.set(2.25,.65,1);p.mesh.add(sign);p.sign=sign;});
@@ -657,20 +719,33 @@ function setPlayerColors(){
 }
 setPlayerColors();
 
+// Heavy magnetic crate: iron frame, thick foot, and visible pole cores on every side.
+// Preserve the original 1.05 x 1.02 x 1.05 collision envelope and all movement rules.
 function makeBox(x,z,pol){
-  const group = new THREE.Group();
-  const main = roundedBox(1.05,1.02,1.05,0.12,colorByPol(pol));
-  main.position.y = 0.51; main.castShadow = true; main.receiveShadow = true;
-  group.add(main);
-  const face = new THREE.Sprite(new THREE.SpriteMaterial({map: labelTexture(labelByPol(pol), colorByPol(pol)), transparent:true}));
-  face.position.set(0,0.54,0.54); face.scale.set(0.42,0.42,0.42); group.add(face);
-  const top = new THREE.Sprite(new THREE.SpriteMaterial({map: labelTexture(labelByPol(pol), colorByPol(pol)), transparent:true}));
-  top.position.set(0,1.05,0); top.scale.set(0.32,0.32,0.32); top.material.rotation = 0; group.add(top);
-  const glow = makeRing(colorByPol(pol), 1.0); glow.position.y = 0.03; glow.visible = false; group.add(glow);
-  group.position.set(x,0,z);
-  world.add(group);
+  const group=new THREE.Group(),col=colorByPol(pol);
+  const main=roundedBox(.96,.94,.96,.075,pol===1?0x8d514a:0x486b8d);
+  main.position.y=.51;main.castShadow=true;main.receiveShadow=true;group.add(main);
+  const iron=new THREE.MeshStandardMaterial({color:0x454d51,roughness:.72,metalness:.38});
+  const rim=new THREE.MeshStandardMaterial({color:0x8f9996,roughness:.66,metalness:.32});
+  const core=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.28,roughness:.48,metalness:.14});
+  function part(w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.receiveShadow=true;group.add(m);return m;}
+  part(1.05,.16,1.05,0,.08,0,iron);part(1.05,.105,1.05,0,.9675,0,iron);
+  part(1.05,.025,1.05,0,.166,0,rim);part(1.05,.025,1.05,0,.902,0,rim);
+  for(const sx of [-1,1])for(const sz of [-1,1])part(.13,.74,.13,sx*.46,.54,sz*.46,iron);
+  const poleMap=labelTexture(labelByPol(pol),col);
+  const poleMat=new THREE.MeshBasicMaterial({map:poleMap,transparent:true,depthWrite:false});
+  for(let i=0;i<4;i++){
+    const mount=new THREE.Group();mount.rotation.y=i*Math.PI/2;group.add(mount);
+    const plate=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.045),rim);plate.position.set(0,.55,.484);mount.add(plate);
+    const stone=new THREE.Mesh(new THREE.CylinderGeometry(.196,.22,.032,8),core);stone.rotation.x=Math.PI/2;stone.position.set(0,.55,.508);mount.add(stone);
+    const letter=new THREE.Mesh(new THREE.PlaneGeometry(.34,.34),poleMat);letter.position.set(0,.55,.526);mount.add(letter);
+  }
+  const top=new THREE.Mesh(new THREE.PlaneGeometry(.43,.43),poleMat);top.rotation.x=-Math.PI/2;top.position.y=1.024;group.add(top);
+  const glow=makeRing(col,1.0);glow.position.y=.03;glow.visible=false;group.add(glow);
+  group.position.set(x,0,z);world.add(group);
   return {mesh:group,pos:new THREE.Vector3(x,0,z),vel:new THREE.Vector3(),pol,locked:false,glow};
 }
+
 const boxes = [makeBox(0,10.2,-1), makeBox(0,43.1,1)];
 const factoryCrateSpecs=[{x:2,z:13,pol:-1,room:0},{x:6,z:39,pol:1,room:1},{x:-6,z:74,pol:-1,room:2},{x:6,z:71,pol:1,room:2},{x:6,z:103,pol:-1,room:3}];
 const factoryBoxes=factoryCrateSpecs.map(a=>{const b=makeBox(a.x,a.z,a.pol);b.mesh.visible=false;return b;});
@@ -738,7 +813,6 @@ for(let i=0;i<2;i++){const rand=seedRandom(572+i),a=new Float32Array(90*3),base=
 // Existing interactive objects receive readable stone surfaces, but keep the original dimensions.
 for(const m of [...platformMeshes,...factoryPlatformMeshes]){m.children[0].material.color.setHex(0x9ba691);m.children[1].material.color.setHex(0x7f8c75);m.children.slice(2).forEach(a=>a.visible=false);}
 for(const s of [...stations,...factoryStations]){s.mesh.children[0].material.color.setHex(0x9a9e86);for(let i=0;i<10;i++){const a=i*Math.PI/5;const m=new THREE.Mesh(new THREE.BoxGeometry(.11,.035,.25),new THREE.MeshStandardMaterial({color:0xcbd1ac}));m.position.set(Math.sin(a)*1.10,.135,Math.cos(a)*1.10);m.rotation.y=a;s.mesh.add(m);}}
-for(const b of [...boxes,...factoryBoxes]){const m=b.mesh.children[0];m.material.color.setHex(b.pol===1?0x9a5a55:0x5a7995);m.material.roughness=.98;const mat=new THREE.MeshStandardMaterial({color:b.pol===1?0xe68d83:0x80b8f2,emissive:colorByPol(b.pol),emissiveIntensity:.15});for(const side of [-1,1])for(const h of [.19,.84]){const bar=new THREE.Mesh(new THREE.BoxGeometry(.035,.055,.81),mat);bar.position.set(side*.51,h,0);b.mesh.add(bar);const bar2=new THREE.Mesh(new THREE.BoxGeometry(.81,.055,.035),mat);bar2.position.set(0,h,side*.51);b.mesh.add(bar2);}}
 anchorBody.material.color.setHex(0x597c9b);
 for(const b of [bridge,bridge2,...factorySpans.map(a=>a.mesh)]){b.children[0].material=b.children[0].material.clone();b.children[0].material.color.setHex(0xaeb6a0);for(const m of b.children.slice(1)){m.material=m.material.clone();m.material.color.setHex(0x778c79);}}
 for(const m of gate.children.slice(0,3)){m.material.color.setHex(0xa3aa8f);}
@@ -979,6 +1053,7 @@ function updateCoreHUD(){const el=$('#coreHUD');el.hidden=!(factory()||coopLevel
 function resetCombat(){magCores=3;invulnerable=downTime=knockX=knockZ=0;playerMesh.visible=true;$('#damageFlash').classList.remove('on');$('#downMessage').hidden=true;guardRoot.visible=factory();for(const g of guards){g.mode='idle';g.phase=g.flight=0;g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.body.position.y=0;g.eyes.emissiveIntensity=.28;g.glow.emissiveIntensity=.65;for(const part of [...g.arms,...g.legs])part.rotation.set(0,0,0);}updateCoreHUD();}
 function loseCore(dx=0,dz=0,fall=false){
  if(!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel())||downTime>0||(!fall&&invulnerable>0))return false;
+ if(skyLevel()&&trampolineFlight){trampolineFlight=null;trampolineAim=null;}
  magCores=Math.max(0,magCores-1);mmAudio.fx('hurt');updateCoreHUD();invulnerable=1.5;knockX=dx*6;knockZ=dz*6;
  const hud=$('#coreHUD');hud.classList.remove('hit');void hud.offsetWidth;hud.classList.add('hit');$('#damageFlash').classList.add('on');
  if(magCores===0){mmAudio.fx('loss');downTime=.85;player.mag=false;clearInput();$('#downMessage').hidden=false;burst(player.pos.x,Math.max(.5,player.pos.y+.8),player.pos.z,GOLD);}
@@ -1229,7 +1304,7 @@ function getHelp(){
   const i=player.stage;
   if(!factory()){
     if(i===0)return padOccupiedByBox(0)?['橋が出ているね。','磁力をOFFにし、箱を台に残したまま橋を渡ろう。']:['黄色い台は重さに反応するよ。','マグスポでN極に変えて、S極の箱を黄色い台に引き寄せよう。'];
-    if(i===1)return ['同じ極どうしは反発するよ。','マグスポでS極にして、磁力ONのまま黄色い発射台に乗ろう。'];
+    if(i===1)return ['丸いトランポリンにジャンプで乗ろう。','赤いN極のトランポリンはN極で磁力ONにすると反発して上下に跳ねるよ。跳ねている間に渡りたい方向へ入力すると、次の反発でその方向に飛ぶ。S極では跳ねないよ。'];
     return boxes[1].locked?['もう道は開いているよ。','ゴールゲートをくぐろう。']:['引き寄せるだけが磁力じゃないよ。','N極に切り替え、赤い箱の手前から磁力で押して黄色い台へ運ぼう。'];
   }
   const nearby=guards.find(g=>g.mode!=='dead'&&g.mode!=='fly'&&g.room===i&&g.root.position.distanceTo(player.pos)<9);
@@ -1278,7 +1353,7 @@ function onFloorXZ(x,z){
   if(factory() && bridge2.visible && Math.abs(x-bridge2.position.x)<=1.65 && z>=31 && z<=37)return true;
   return false;
 }
-function surfaceHeight(x,z,maxY=Infinity){ if(toyLevel())return toySupport(x,z,maxY); if(skyLevel())return Math.max(-Infinity,...skySurfaces.filter(p=>p.y<=maxY&&withinBox(x,z,p)).map(p=>p.y),...skyFerries.filter(p=>p.y<=maxY&&withinFerry(x,z,p)).map(p=>p.y)); return onFloorXZ(x,z) ? 0 : -Infinity; }
+function surfaceHeight(x,z,maxY=Infinity){ if(toyLevel())return toySupport(x,z,maxY); if(skyLevel())return Math.max(-Infinity,...skySurfaces.filter(p=>p.y<=maxY&&withinBox(x,z,p)).map(p=>p.y),...skyFerries.filter(p=>p.y<=maxY&&withinFerry(x,z,p)).map(p=>p.y),skyTrampoline.y<=maxY&&onTrampoline(x,z,skyTrampoline)?skyTrampoline.y:-Infinity); if(practiceLevel()&&maxY>=launchPad.y&&onTrampoline(x,z))return launchPad.y; return onFloorXZ(x,z) ? 0 : -Infinity; }
 
 // Collision with heavy crates: the moving object stops at the obstacle's face.
 // Walking never applies a force to a crate.
@@ -1293,15 +1368,32 @@ function clipAxis(pos,axis,delta,obstacle,clearance=.93,clearZ=clearance){
   if(Math.abs(start)<clearance&&Math.abs(end)<Math.abs(start))return 0;
   return delta;
 }
+// Circle collision against the raised deck, without making the platform pushable by walking.
+function clipTrampolineAxis(pos,axis,delta,pad,r=pad.r+.25){
+ const other=axis==='x'?'z':'x',offset=pos[other]-pad[other];
+ if(Math.abs(offset)>=r)return delta;
+ const edge=Math.sqrt(r*r-offset*offset),start=pos[axis]-pad[axis],end=start+delta;
+ if(delta>0&&start<=-edge&&end>-edge)return -edge-start;
+ if(delta<0&&start>=edge&&end<edge)return edge-start;
+ if(Math.abs(start)<edge&&Math.abs(end)<Math.abs(start))return 0;
+ return delta;
+}
 function movePlayerAxis(axis,delta){
   if(toyLevel()){toyMoveAxis(axis,delta);return;}
   if(engineLevel()){engineMoveAxis(axis,delta);return;}
   let step=delta;
-  if(skyLevel()){for(const b of skyBoxes)if(Math.abs(player.pos.y-b.pos.y)<1.05)step=clipAxis(player.pos,axis,step,b.pos,.96,.96);player.pos[axis]+=step;if(Math.abs(step-delta)>1e-6)player.vel[axis]=0;return;}
+  if(skyLevel()){for(const b of skyBoxes)if(Math.abs(player.pos.y-b.pos.y)<1.05)step=clipAxis(player.pos,axis,step,b.pos,.96,.96);if(player.pos.y>=skyTrampoline.baseY-1.0&&player.pos.y<skyTrampoline.y-.025)step=clipTrampolineAxis(player.pos,axis,step,skyTrampoline);player.pos[axis]+=step;if(Math.abs(step-delta)>1e-6)player.vel[axis]=0;return;}
   if(coopLevel()){for(const w of coopWalls)if(player.pos.y<w.h)step=clipAxis(player.pos,axis,step,w,w.w/2+.43,w.d/2+.43);if(!room?.gate||coopDoor.position.y<5.2)step=clipAxis(player.pos,axis,step,{x:0,z:25},5.43,.85);const lo=axis==='x'?-23.5:-4.5,hi=axis==='x'?23.5:83.5;player.pos[axis]=clamp(player.pos[axis]+step,lo,hi);if(Math.abs(step-delta)>1e-6){player.vel[axis]=0;if(axis==='x')coopVX=0;else coopVZ=0;}return;}
   if(player.pos.y<1.10){
     for(const b of activeBoxes())step=clipAxis(player.pos,axis,step,b.pos,.98,.98);
-    if(!factory())step=clipAxis(player.pos,axis,step,anchor.position,1.55,1.01);
+    if(practiceLevel()&&player.pos.y<launchPad.y-.025){
+      const other=axis==='x'?'z':'x',r=launchPad.r+.25,offset=player.pos[other]-launchPad[other];
+      if(Math.abs(offset)<r){const edge=Math.sqrt(r*r-offset*offset),start=player.pos[axis]-launchPad[axis],end=start+step;
+        if(step>0&&start<=-edge&&end>-edge)step=-edge-start;
+        else if(step<0&&start>=edge&&end<edge)step=edge-start;
+        else if(Math.abs(start)<edge&&Math.abs(end)<Math.abs(start))step=0;
+      }
+    }
   }
   if(factory())for(const w of factoryWalls)if(player.pos.y<w.h)step=clipAxis(player.pos,axis,step,w,w.w/2+.43,w.d/2+.43);
   if(factory()&&player.pos.y+2.15>entranceDoor.position.y && player.pos.y<entranceDoor.position.y+5.06)step=clipAxis(player.pos,axis,step,doorSolid,doorSolid.w/2+.43,doorSolid.d/2+.43);
@@ -1342,7 +1434,7 @@ function configureLevel(){
   const f=factory();
   setRuinsLevel(f);
   bridge.position.x=0;bridge.visible=false;bridge2.visible=false;
-  launchMesh.visible=anchor.visible=!f;factoryDecor.visible=f;secondPadSign.visible=false;
+  launchMesh.visible=practiceLevel();anchor.visible=false;factoryDecor.visible=f;secondPadSign.visible=false;
   platformMeshes.forEach(m=>m.visible=!f);factoryPlatformMeshes.forEach(m=>m.visible=f);
   stations.forEach(a=>{a.mesh.visible=!f;a.mesh.userData.sign.visible=!f;});factoryStations.forEach(a=>{a.mesh.visible=f;a.mesh.userData.sign.visible=false;});
   targetPads.forEach(p=>{if(p.sign)p.sign.visible=!f;});factoryPads.forEach(p=>{if(p.sign)p.sign.visible=false;});factoryTextSigns.forEach(sign=>sign.visible=false);
@@ -1351,7 +1443,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.32';
+  $('#levelLabel').textContent=levelName()+' / v0.39';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSky();configureEngine();configureToy();
   $('#reset').hidden=coopLevel();
@@ -1359,7 +1451,7 @@ function configureLevel(){
 function resetFactoryBox(i){const a=factoryCrateSpecs[i],b=factoryBoxes[i];b.pos.set(a.x,0,a.z);b.vel.set(0,0,0);b.locked=false;b.glow.visible=false;b.mesh.position.copy(b.pos);}
 
 function resetGame(){
-  mmAudio.reset();
+  mmAudio.reset();resetTrampoline();
   configureLevel();
   resetTemple();templeCamScale=1;resetCombat();coopVX=coopVZ=coopBoost=0;if(coopLevel()){coopDoor.position.y=room?.gate?8.6:2.75;coopBridge.visible=!!room?.bridge;}
   const cp = activeCheckpoints()[0];
@@ -1380,7 +1472,7 @@ function resetGame(){
 }
 
 function respawn(){
-  mmAudio.reset();
+  mmAudio.reset();resetTrampoline();
   const cp = activeCheckpoints()[player.checkpoint];
   player.pos.set(cp.x,cp.y??0,cp.z); player.vel.set(0,0,0); player.pol = cp.pol; player.mag = false; player.ground = true; player.canLaunch = true; player.falling = false;
   setPlayerColors();
@@ -1398,7 +1490,7 @@ function updateHUD(){
   const titles = ['① 青い箱を引き寄せる', '② 磁力で谷を飛び越える', '③ 赤い箱を押し出す'];
   const desc = [
     padOccupiedByBox(0) ? '磁力OFFで箱を残し、橋を渡ろう' : bridge.visible ? '離れると橋が消える！ 箱を置こう' : (player.pol === 1 ? '磁力で青い箱を黄色い台へ' : '黄色い台を踏んでみよう／マグスポでN極に'),
-    player.pol === -1 ? '磁力ONで黄色い発射台から反発' : 'マグスポでS極に変更',
+    '赤いトランポリンにN極で乗って磁力ON。方向入力で飛び出そう',
     boxes[1].locked ? '開いたゲートをくぐってゴールへ' : (player.pol === 1 ? 'N極同士の反発で赤い箱を押す' : 'マグスポでN極に変更')
   ];
   if(factory()){
@@ -1445,13 +1537,13 @@ function switchPol(){
 }
 
 function jump(){
-  if(!portraitMedia.matches && running && player.ground && !player.falling && downTime<=0 && magCores>0){ player.vel.y = 5.2; player.ground = false;mmAudio.fx('jump'); }
+  if(!portraitMedia.matches && running && player.ground && !player.falling && downTime<=0 && magCores>0){ player.vel.y = 6.2; player.ground = false;mmAudio.fx('jump'); }
 }
 
 function step(dt){
   if(downTime>0){downTime-=dt;if(downTime<=0)showCoreLoss();return;}
   if(magCores===0){showCoreLoss();return;}
-  if(skyLevel())advanceSkyFerries(dt);if(toyLevel())toyAdvanceTrain(dt);
+  if(skyLevel())advanceSkyFerries(dt);if(toyLevel()){toyAdvanceTrain(dt);toyAdvanceLifts(dt);}
   timer += dt;
   invulnerable=Math.max(0,invulnerable-dt);
   hideNoticeIfNeeded();
@@ -1469,15 +1561,18 @@ function step(dt){
     player.moveYaw = Math.atan2(moveDir.x, moveDir.z);
   }
 
-  let speed = player.ground ? 4.6 : 3.7;
-  if(player.canLaunch === false && !player.ground) speed = 2.6;
+  let speed = player.ground ? 5.2 : 4.0;
+
   const targetVX = inputLen > 0.08 ? moveDir.x * speed : 0;
   const targetVZ = inputLen > 0.08 ? moveDir.z * speed : 0;
   const accel = player.ground ? 11 : 5.5;
-  if(toyLevel()&&toyFlight){player.vel.x=toyFlight.vx+moveDir.x*.65;player.vel.z=toyFlight.vz+moveDir.z*.65;}else if(skyLevel()&&skyFlight){player.vel.x=skyFlight.vx+moveDir.x*.85;player.vel.z=skyFlight.vz+moveDir.z*.85;}else if(!player.canLaunch && !player.ground && player.stage===1){
-    player.vel.x += (moveDir.x*1.8-player.vel.x)*Math.min(1,dt*3);
-    player.vel.z=8.6;
-  } else {
+  if(activeTrampoline()&&trampolineFlight?.mode==='vertical'&&!trampolinePowered()){trampolineFlight=null;trampolineAim=null;}
+  if(activeTrampoline()&&trampolineFlight?.mode==='vertical'){
+    if(inputLen>.08)trampolineAim={x:moveDir.x/Math.hypot(moveDir.x,moveDir.z),z:moveDir.z/Math.hypot(moveDir.x,moveDir.z)};
+    player.vel.x=player.vel.z=0;
+  }else if(activeTrampoline()&&trampolineFlight?.mode==='directional'){
+    player.vel.x=trampolineFlight.vx;player.vel.z=trampolineFlight.vz;
+  }else if(toyLevel()&&toyFlight){player.vel.x=toyFlight.vx+moveDir.x*.65;player.vel.z=toyFlight.vz+moveDir.z*.65;}else if(skyLevel()&&skyFlight){player.vel.x=skyFlight.vx+moveDir.x*.85;player.vel.z=skyFlight.vz+moveDir.z*.85;}else {
     player.vel.x += (targetVX - player.vel.x) * Math.min(1, dt * accel);
     player.vel.z += (targetVZ - player.vel.z) * Math.min(1, dt * accel);
   }
@@ -1493,12 +1588,13 @@ function step(dt){
   player.pos.y += player.vel.y * dt;
   if(!factory() && !coopLevel() && !skyLevel() && !engineLevel() && !toyLevel() && gate.userData.bars.visible && player.stage===2 && player.pos.z>48.0){player.pos.z=48.0;player.vel.z=Math.min(0,player.vel.z);}
 
-  const floorY = surfaceHeight(player.pos.x, player.pos.z,(skyLevel()||toyLevel())?prevY+.14:Infinity);
+  const floorY = surfaceHeight(player.pos.x, player.pos.z,(skyLevel()||toyLevel())?prevY+.14:practiceLevel()?prevY+.05:Infinity);
   if(player.pos.y <= floorY){
     if(floorY > -Infinity && prevY>=floorY-((skyLevel()||toyLevel())?.14:.05) && player.vel.y<=0){
       player.pos.y = floorY;
       player.vel.y = 0;
       player.ground = true;
+      if(activeTrampoline()&&trampolineFlight?.mode==='directional'){trampolineFlight=null;trampolineAim=null;player.vel.x=player.vel.z=0;}
       if(toyLevel()&&toyFlight){toyFlight=null;player.vel.x=player.vel.z=0;}if(skyLevel()&&skyFlight){skyFlight=null;player.vel.x=player.vel.z=0;player.canLaunch=true;}
       if(Math.abs(player.vel.x) + Math.abs(player.vel.z) > 0.1) player.walk += dt * 10;
     } else { player.ground=false; }
@@ -1517,7 +1613,7 @@ function step(dt){
     const next=player.checkpoint+1;
     if(player.ground&&next<factoryPlatforms.length&&withinBox(player.pos.x,player.pos.z,indoorFloors[next-1])&&player.pos.z>factoryPlatforms[next].z-factoryPlatforms[next].d/2+.25){player.checkpoint=next;player.stage=next;mmAudio.fx('check');notify(next===4?'最終エリア！ ゴールへ':'チェックポイント！ 次のエリアへ',2.4);}
   }else{
-    if(player.ground && player.pos.z > 20.3 && player.checkpoint < 1){player.checkpoint=1;player.stage=1;player.canLaunch=true;notify('チェックポイント！ 次は反発ジャンプ',2.4);updateHUD();}
+    if(player.ground && player.pos.z > 20.3 && player.checkpoint < 1){player.checkpoint=1;player.stage=1;player.canLaunch=true;notify('チェックポイント！ 次はN極で反発ジャンプ',2.4);updateHUD();}
     if(player.ground && player.pos.z > 37.3 && player.checkpoint < 2){player.checkpoint=2;player.stage=2;player.canLaunch=true;notify('成功！ 最後は赤い箱を押そう',2.4);updateHUD();}
   }
 
@@ -1531,11 +1627,18 @@ function step(dt){
   }
 
   if(toyLevel()){toyStep(dt);if(!running||downTime>0)return;}if(skyLevel())stepSky(dt);if(engineLevel()){engineStep(dt);if(!running||downTime>0)return;}
-  // launch pad reaction
-  const onLaunch = Math.abs(player.pos.x - launchPad.x) <= launchPad.w/2 && Math.abs(player.pos.z - launchPad.z) <= launchPad.d/2;
-  if(!factory() && !coopLevel() && !skyLevel() && !engineLevel() && !toyLevel() && player.mag && player.pol === launchPad.pol && onLaunch && player.ground && player.stage === 1 && player.canLaunch){
-    player.vel.y = 7.6; player.vel.x = 0; player.vel.z = 8.6; player.ground = false; player.canLaunch = false;
-    mmAudio.fx('launch');burst(player.pos.x, .2, player.pos.z, GOLD); notify('反発ジャンプ！',1.7);
+  // Rebound only after landing on the raised fabric, not on the floor below it.
+  const jumpPad=activeTrampoline();
+  if(jumpPad){
+    const onLaunch=player.ground&&onTrampoline(player.pos.x,player.pos.z,jumpPad)&&Math.abs(player.pos.y-jumpPad.y)<.045;
+    if(onLaunch&&trampolinePowered(jumpPad)){
+      const aim=trampolineAim||(inputLen>.08?{x:moveDir.x/Math.hypot(moveDir.x,moveDir.z),z:moveDir.z/Math.hypot(moveDir.x,moveDir.z)}:null);
+      trampolineAim=null;trampolinePulse=1;
+      trampolineFlight=aim?{mode:'directional',vx:aim.x*jumpPad.travel,vz:aim.z*jumpPad.travel}:{mode:'vertical'};
+      player.vel.y=jumpPad.bounce;player.vel.x=aim?trampolineFlight.vx:0;player.vel.z=aim?trampolineFlight.vz:0;player.ground=false;
+      mmAudio.fx('launch');burst(player.pos.x,jumpPad.y+.1,player.pos.z,colorByPol(player.pol));
+    }else if(player.ground){trampolineFlight=null;trampolineAim=null;}
+    updateTrampolineVisual(dt,jumpPad);
   }
   if(player.ground && player.stage !== 1){ player.canLaunch = true; }
 
@@ -1619,6 +1722,7 @@ function step(dt){
 
   updateCamera(dt);
   updateHUD();
+  if(skyLevel()&&player.stage===0&&player.ground&&Math.abs(player.pos.y-skyTrampoline.baseY)<1.0&&Math.hypot(player.pos.x-skyTrampoline.x,player.pos.z-skyTrampoline.z)<4.5)adventureTutorial('skyMobileTrampoline38','移動式マグトランポリン','地面に立った状態で磁力ONにすると、同極では遠ざかり、異極では引き寄せられます。<br>島の縁まで運んだら磁力OFFでジャンプして乗り、同極で磁力ON！<br>次の島へ向かって方向入力すると大きく飛び出せます。浮遊島を使っても進めます。');
 }
 
 const cameraFocus=new THREE.Vector3();
@@ -1855,6 +1959,31 @@ function coopForce(dt){if(!room?.started)return;coopBoost=Math.max(0,coopBoost-d
 // STAGE 02: separate floating-island adventure, heights in world coordinates.
 const skyRoot=new THREE.Group();world.add(skyRoot);skyRoot.visible=false;
 const skyIslands=[{x:0,z:7,y:0,w:16,d:18},{x:0,z:32,y:2,w:18,d:16},{x:18,z:54,y:4,w:18,d:18},{x:-3,z:79,y:1,w:20,d:17},{x:0,z:106,y:5,w:17,d:19}];
+// Optional first crossing: move the blue deck to the north rim and launch to island 2.
+const skyTrampoline={x:4,z:8,homeX:4,homeZ:8,baseY:skyIslands[0].y,y:skyIslands[0].y+.80,r:1.32,pol:-1,bounce:8.6,travel:10.2,mobile:true,vx:0,vz:0,moving:false};
+makeTrampoline(skyTrampoline,skyRoot);
+function resetSkyTrampoline(){const p=skyTrampoline;p.x=p.homeX;p.z=p.homeZ;p.vx=p.vz=0;p.moving=false;p.mesh.position.set(p.x,p.baseY,p.z);p.deck.position.y=0;p.light.emissiveIntensity=.38;}
+function stepSkyTrampoline(dt){
+ const p=skyTrampoline,bank=skyIslands[0],dx=p.x-player.pos.x,dz=p.z-player.pos.z,d=Math.hypot(dx,dz);
+ // Only move while standing on the source island, not while riding or in flight.
+ // No residual velocity when magnetism stops; stay where placed.
+ const active=player.mag&&player.ground&&!trampolineFlight&&Math.abs(player.pos.y-p.baseY)<.12&&withinBox(player.pos.x,player.pos.z,bank)&&d<6.6&&d>.15;
+ if(!active){p.vx=p.vz=0;p.moving=false;return;}
+ const force=(player.pol===p.pol?1:-1)*(7.0+Math.max(0,3-d)*1.2);
+ p.vx+=dx/d*force*dt;p.vz+=dz/d*force*dt;
+ const v=Math.hypot(p.vx,p.vz);if(v>3.5){p.vx*=3.5/v;p.vz*=3.5/v;}
+ const ox=p.x,oz=p.z;
+ for(const axis of ['x','z']){
+  const velocity=axis==='x'?'vx':'vz',delta=p[velocity]*dt;
+  let m=clipTrampolineAxis(p,axis,delta,player.pos,p.r+.33);
+  const half=(axis==='x'?bank.w:bank.d)/2-p.r-.12;
+  const next=clamp(p[axis]+m,bank[axis]-half,bank[axis]+half);
+  if(Math.abs(next-p[axis]-delta)>1e-6)p[velocity]=0;
+  p[axis]=next;
+ }
+ p.moving=Math.hypot(p.x-ox,p.z-oz)>1e-5;
+ p.mesh.position.set(p.x,p.baseY,p.z);
+}
 const skySurfaces=[...skyIslands.filter((_,i)=>i!==3),{x:-3,z:74.75,y:1,w:20,d:8.5},{x:-3,z:84.75,y:1,w:20,d:5.5},{x:-3,z:80.5,y:1,w:1.8,d:3}];
 const skyCheckpoints=skyIslands.map((p,i)=>({x:p.x,z:p.z-4,y:p.y,pol:i%2===0?-1:1}));
 const skyStations=skyIslands.map((p,i)=>({x:p.x-5,z:p.z-4,id:'skySpot'+i}));
@@ -2013,10 +2142,10 @@ function updateSkyGuards(dt){
 }
 let skyFlight=null,skyClock=0;
 function configureSky(){skyRoot.visible=skyLevel();groundPlane.visible=!skyLevel();if(!skyLevel())return;temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');scene.background.setHex(0xdceaf8);sky.material.color.setHex(0xdceaf8);scene.fog.color.setHex(0xdceaf8);scene.fog.near=29;scene.fog.far=88;hemi.groundColor.setHex(0x9ba8b8);sun.color.setHex(0xffefd9);}
-function resetSkyRoom(roomIndex){skySpecs.forEach((a,i)=>{const b=skyBoxes[i];if(a.room!==roomIndex)return;b.pos.set(a.x,skyIslands[a.room].y,a.z);b.vel.set(0,0,0);b.mesh.position.copy(b.pos);b.glow.visible=false;});}
+function resetSkyRoom(roomIndex){if(roomIndex===0)resetSkyTrampoline();skySpecs.forEach((a,i)=>{const b=skyBoxes[i];if(a.room!==roomIndex)return;b.pos.set(a.x,skyIslands[a.room].y,a.z);b.vel.set(0,0,0);b.mesh.position.copy(b.pos);b.glow.visible=false;});}
 function resetSky(){skyFlight=null;resetSkyGuards();skyBoxes.forEach((b,i)=>{b.locked=false;b.glow.visible=false;skyPads[i].occupied=false;setPadActive(skyPads[i],false);});skyIslands.forEach((_,i)=>resetSkyRoom(i));for(const f of skyFerries){f.clock=0;[f.x,f.y,f.z]=f.from;f.g.position.set(f.x,f.y,f.z);f.edge.emissiveIntensity=f.needs.length?.06:.8;}}
 function skyCheckpointStep(){if(!player.ground)return;const i=skyIslands.findIndex(p=>Math.abs(player.pos.y-p.y)<.15&&withinBox(player.pos.x,player.pos.z,p));if(i===player.checkpoint+1){player.checkpoint=player.stage=i;mmAudio.fx('check');player.canLaunch=true;skyFlight=null;burst(player.pos.x,player.pos.y+.4,player.pos.z,0x8ce2c5);}}
-function skyHints(){const i=player.stage,f=skyFerries[i];if(i===3&&player.pos.z<82)return ['崩れた島の間に細い通路がある。','ゆっくり橋を渡り、奥の動く浮遊島を待とう。'];if(!f)return ['最後の島に到着したね。','奥の金色の光とゴールの目印へ進もう。'];if(f.needs.some(j=>!skyPads[j].occupied))return ['黄色い台が浮遊島につながっている。','磁力で箱をそれぞれ黄色い台へ運ぼう。赤と青どちらでも反応する。すべて緑に光っている間、浮遊島が動くよ。箱は固定されないから磁力をOFFにしてね。'];return ['小さな島が行き来している。','岸に近づいた時にジャンプして乗り、向こう岸に近づいた時にジャンプして降りよう。'];}
+function skyHints(){const i=player.stage,f=skyFerries[i];if(i===0)return ['青い移動式マグトランポリンでも次の島へ渡れる。','地面に立って同極で反発、異極で引き寄せ。北の縁へ運び、磁力OFFで乗ってS極でON。次の島の方向へ入力して跳ぼう。浮遊島に乗る方法でも進めるよ。'];if(i===3&&player.pos.z<82)return ['崩れた島の間に細い通路がある。','ゆっくり橋を渡り、奥の動く浮遊島を待とう。'];if(!f)return ['最後の島に到着したね。','奥の金色の光とゴールの目印へ進もう。'];if(f.needs.some(j=>!skyPads[j].occupied))return ['黄色い台が浮遊島につながっている。','磁力で箱をそれぞれ黄色い台へ運ぼう。赤と青どちらでも反応する。すべて緑に光っている間、浮遊島が動くよ。箱は固定されないから磁力をOFFにしてね。'];return ['小さな島が行き来している。','岸に近づいた時にジャンプして乗り、向こう岸に近づいた時にジャンプして降りよう。'];}
 function skyPadOccupied(p){
  const y=skyIslands[p.room].y;
  const box=skyBoxes.some((b,i)=>skySpecs[i].room===p.room&&Math.hypot(b.pos.x-p.x,b.pos.z-p.z)<=.86);
@@ -2025,6 +2154,7 @@ function skyPadOccupied(p){
 }
 function refreshSkyPads(){for(const p of skyPads){p.occupied=skyPadOccupied(p);setPadActive(p,p.occupied);}}
 function stepSky(dt){
+ stepSkyTrampoline(dt);
  for(const [i,b] of skyBoxes.entries()){
   const a=skySpecs[i],p=skyIslands[a.room];const dx=b.pos.x-player.pos.x,dz=b.pos.z-player.pos.z,d=Math.hypot(dx,dz);const active=player.mag&&Math.abs(player.pos.y-p.y)<1.3&&d<6.6&&d>.15;b.glow.visible=active;
   if(active){const force=(player.pol===b.pol?1:-1)*(5.8+Math.max(0,3-d));b.vel.x+=dx/d*force*dt;b.vel.z+=dz/d*force*dt;}else b.vel.set(0,0,0);
@@ -2286,11 +2416,12 @@ const toyMat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
 const toyWood=toyMat(0xd9b78a),toyCream=toyMat(0xf5ddab),toyRed=toyMat(0xd87572),toyBlue=toyMat(0x79aacb),toyGreen=toyMat(0x91b997),toyGold=toyMat(0xe6bd62),toyDark=toyMat(0x65747a),toyPal=[toyRed,toyBlue,toyGreen,toyGold];
 const toyFloors=[{x:0,z:8,w:24,d:16,y:0},{x:0,z:19,w:24,d:6,y:2.1},{x:0,z:27,w:24,d:10,y:0},{x:0,z:59,w:24,d:18,y:0},{x:0,z:86,w:24,d:12,y:3.2},{x:0,z:106,w:24,d:28,y:0},{x:0,z:136,w:24,d:32,y:0}];
 const toyCP=[{x:0,z:2,pol:1},{x:0,z:26,pol:1},{x:0,z:55,pol:1},{x:0,z:95,pol:1},{x:0,z:124,pol:1}];
-const toyStations=[{x:-5,z:7},{x:-5,z:27},{x:-5,z:63},{x:-7,z:96},{x:7,z:112},{x:-5,z:124},{x:5,z:132}];
+const toyStations=[{x:-5,z:7},{x:-5,z:27},{x:-5,z:63},{x:-7,z:96},{x:7,z:112},{x:-5,z:124}];
 const toyBox=(x,y,z,w,h,d,m=toyWood,p=toyRoot)=>skyBlock(x,y,z,w,h,d,m,p);
 const toySign=(parent,x,y,z,txt,w=3)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(txt),transparent:true,depthWrite:false}));s.position.set(x,y,z);s.scale.set(w,w*.36,1);parent.add(s);return s;};
 for(const [k,p] of toyFloors.entries()){
- toyBox(p.x,p.y-.75,p.z,p.w,1.35,p.d,toyWood);
+ const bottom=-1.45,top=p.y-.085;
+ toyBox(p.x,(bottom+top)/2,p.z,p.w,top-bottom,p.d,toyWood);
  const nx=8,nz=Math.ceil(p.d/3),w=p.w/nx,d=p.d/nz;
  for(const [k,mat] of [toyCream,toyWood].entries()){const pts=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)if(((i+j)%3===0?0:1)===k)pts.push([-p.w/2+w*(i+.5),p.y-.055,p.z-p.d/2+d*(j+.5)]);const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(w-.035,.11,d-.035),mat,pts.length),matrix=new THREE.Matrix4();pts.forEach((a,i)=>mesh.setMatrixAt(i,matrix.makeTranslation(...a)));mesh.receiveShadow=true;toyRoot.add(mesh);}
  // High painted rafters with an open central skylight. No shadow casting on the play area.
@@ -2308,7 +2439,7 @@ for(let z=3,i=0;z<150;z+=7,i++)for(const side of [-1,1]){
 toyStations.forEach((s,i)=>{s.id='toySpot'+i;makeStation(s);toyRoot.add(s.mesh);s.mesh.userData.sign.visible=false;});
 // Magnetic building blocks are guided along horizontal rails; their top faces are solid.
 const toyBlocks=[{x:-5,z:11.3,w:2.8,d:3.3,y:.75,pol:1},{x:5,z:14.6,w:2.8,d:3.3,y:1.45,pol:-1}].map(s=>{
- const g=new THREE.Group();toyRoot.add(g);g.position.set(s.x,0,s.z);toyBox(0,s.y/2,0,s.w,s.y,s.d,s.pol===1?toyRed:toyBlue,g);toyBox(0,s.y-.06,0,s.w-.18,.12,s.d-.18,toyCream,g);toySign(g,0,s.y*.55,-s.d/2-.03,labelByPol(s.pol),1.2);
+ const g=new THREE.Group();toyRoot.add(g);g.position.set(s.x,0,s.z);toyBox(0,(s.y-.12)/2,0,s.w,s.y-.12,s.d,s.pol===1?toyRed:toyBlue,g);toyBox(0,s.y-.06,0,s.w-.035,.12,s.d-.035,toyCream,g);toySign(g,0,s.y*.55,-s.d/2-.03,labelByPol(s.pol),1.2);
  toyBox(0,.025,s.z,20,.05,.14,toyDark);toyBox(0,.035,s.z,2.9,.07,3.15,toyGold);return {...s,start:s.x,g,v:0};
 });
 // The train carries the player across a gap. An un-switched route returns to the station.
@@ -2319,13 +2450,13 @@ for(let z=30;z<=52;z+=1.3)toyBox(0,-.78,z,3.5,.13,.34,toyWood);
 for(let z=35;z<40.5;z+=.5){const x=(z-35)*.9;for(const side of [-1,1]){const rail=toyBox(x+side*1.25,-.65,z,.13,.15,.74,toyDark);rail.rotation.y=Math.atan(.9);}const tie=toyBox(x,-.78,z,3.5,.13,.25,toyWood);tie.rotation.y=Math.atan(.9);}
 toyBox(5,-.55,41.4,3.5,.25,.5,toyRed);
 const toyTrainG=new THREE.Group();toyRoot.add(toyTrainG);
-toyBox(0,-.36,0,4.2,.72,5.6,toyGreen,toyTrainG);toyBox(0,-.02,0,4.1,.04,5.45,toyCream,toyTrainG);
+toyBox(0,-.25,0,4.2,.82,5.6,toyGreen,toyTrainG);toyBox(0,.20,0,4.16,.08,5.56,toyCream,toyTrainG);
 for(const side of [-1,1])for(const z of [-1.65,1.65]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.59,.59,.28,16),toyDark);w.rotation.z=Math.PI/2;w.position.set(side*2.02,-.65,z);toyTrainG.add(w);}
 // Locomotive is a low nose, not a camera-obstructing cabin.
 toyBox(0,.36,2.25,3.5,.72,1.0,toyRed,toyTrainG);toyBox(0,1.02,2.25,.44,.65,.44,toyDark,toyTrainG);toyBox(0,.74,2.7,.8,.22,.12,toyGold,toyTrainG);
 // A miniature decorative locomotive circulates outside the stage, with no collisions.
 const toyScenicTrain=new THREE.Group();toyRoot.add(toyScenicTrain);toyBox(0,.43,0,1.8,.86,2.3,toyRed,toyScenicTrain);toyBox(0,1.1,-.55,1.75,.72,.95,toyBlue,toyScenicTrain);toyBox(0,1.2,.7,.42,.7,.42,toyDark,toyScenicTrain);for(const x of [-.93,.93])for(const z of [-.65,.65]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.16,12),toyDark);w.rotation.z=Math.PI/2;w.position.set(x,.35,z);toyScenicTrain.add(w);}let toyScenicTime=0;
-const toyTrain={x:0,z:30.8,w:4.2,d:5.6,y:0,g:toyTrainG,t:0,routed:false,phase:'wait',wait:3};
+const toyTrain={x:0,z:30.8,w:4.2,d:5.6,y:.24,g:toyTrainG,t:0,routed:false,phase:'wait',wait:3};
 const toySwitch={x:4,z:28.3,pol:1,ready:false};
 function toyDevice(x,z,pol,label){const g=new THREE.Group();toyRoot.add(g);g.position.set(x,0,z);toyBox(0,.38,0,1.25,.76,1.25,toyDark,g);const c=new THREE.Mesh(new THREE.OctahedronGeometry(.44),new THREE.MeshStandardMaterial({color:colorByPol(pol),emissive:colorByPol(pol),emissiveIntensity:.5}));c.position.y=1.05;g.add(c);toySign(g,0,1.9,0,label,2.6);return {g,c};}
 Object.assign(toySwitch,toyDevice(toySwitch.x,toySwitch.z,1,'線路切替 / N'));
@@ -2343,32 +2474,63 @@ const toyGuards=[{x:-6,z:98,pol:1},{x:6,z:102,pol:-1},{x:-5,z:111,pol:-1},{x:5,z
  const g=makeGuard(s);toyRoot.add(g.root);g.body.traverse(m=>{if(m.isMesh){if(m.material===guardStone)m.material=toyWood;else if(m.material===guardTrim)m.material=toyGold;else if(m.material===guardJoint)m.material=toyDark;else if(m.material===guardMoss)m.material=toyGreen;}});
  const key=new THREE.Group();key.position.set(0,1.35,-.55);g.body.add(key);toyBox(0,0,-.23,.15,.15,.55,toyGold,key);for(const x of [-.36,.36]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.26,.085,8,20),toyGold);ring.position.set(x,0,-.49);key.add(ring);}g.key=key;g.charge=0;g.dash=0;return g;
 });
-// The two domino chains are separate; each is triggered by same-pole repulsion.
-const toyDomino=[{x:-4,pol:1},{x:4,pol:-1}].map(s=>{const g=new THREE.Group();toyRoot.add(g);const parts=[];for(let i=0;i<8;i++){const p=new THREE.Group();p.position.set(s.x,0,134+i*1.15);g.add(p);toyBox(0,.84,0,1.1,1.68,.25,i===0?(s.pol===1?toyRed:toyBlue):toyPal[i%4],p);toyBox(0,1.35,-.14,.28,.26,.04,toyCream,p);parts.push(p);}toySign(g,s.x,2.5,133.4,labelByPol(s.pol)+' / 反発',2.4);return {...s,g,parts,t:-1,done:false};});
-const toyGateSpecs=[{z:120,open:false},{z:145,open:false}];
+// STAGE 04 finale: a rechargeable battery powers three vertical lifts.
+const toyBattery={x:-2.7,z:126.2,energy:0,clock:0,charging:false};
+const toyBatteryG=new THREE.Group();toyBatteryG.position.set(toyBattery.x,0,toyBattery.z);toyRoot.add(toyBatteryG);
+const toyPowerMat=new THREE.MeshStandardMaterial({color:0x435d53,emissive:0x62df9a,emissiveIntensity:0,roughness:.65});
+const toyBatteryLit=new THREE.MeshStandardMaterial({color:0x8defa7,emissive:0x57df87,emissiveIntensity:1.1});
+const toyBatteryOff=toyMat(0x3e514d);
+toyBox(0,.11,0,1.7,.22,1.45,toyGold,toyBatteryG);
+toyBox(0,.99,0,1.38,1.78,1.12,toyDark,toyBatteryG);
+toyBox(0,1.99,0,.56,.24,.62,toyGold,toyBatteryG);
+const toyBatteryBars=[];for(const side of [-1,1])for(let i=0;i<10;i++)toyBatteryBars.push({i,m:toyBox(0,.36+i*.14,side*.571,.94,.105,.022,toyBatteryOff,toyBatteryG)});
+// Lightning symbol on the top cap, visible without a tutorial popup.
+const toyBolt=new THREE.Shape();toyBolt.moveTo(-.13,.3);toyBolt.lineTo(.09,.3);toyBolt.lineTo(-.02,.04);toyBolt.lineTo(.21,.04);toyBolt.lineTo(-.15,-.35);toyBolt.lineTo(-.05,-.08);toyBolt.lineTo(-.24,-.08);toyBolt.closePath();
+for(const side of [-1,1]){const b=new THREE.Mesh(new THREE.ShapeGeometry(toyBolt),new THREE.MeshBasicMaterial({color:0xffe39b,side:THREE.DoubleSide}));b.position.set(side*.701,1.07,0);b.rotation.y=side*Math.PI/2;toyBatteryG.add(b);}
+const toyLiftSpecs=[{x:0,z:130.5,lo:.35,hi:2.65,phase:0},{x:0,z:135,lo:2.05,hi:4.4,phase:3},{x:0,z:139.5,lo:3.85,hi:6.25,phase:0}];
+const toyLiftY=(l,t)=>l.lo+(l.hi-l.lo)*(.5-.5*Math.cos((t+l.phase)*Math.PI/3));
+const toyLifts=toyLiftSpecs.map((s,i)=>{const l={...s,w:4.8,d:3.8,y:toyLiftY(s,0),g:new THREE.Group()};toyRoot.add(l.g);l.g.position.set(l.x,l.y,l.z);
+ toyBox(0,-.19,0,l.w,.30,l.d,toyPal[i],l.g);toyBox(0,-.02,0,l.w-.12,.04,l.d-.12,toyCream,l.g);
+ for(const side of [-1,1]){toyBox(side*2.34,-.12,0,.10,.08,l.d-.2,toyPowerMat,l.g);toyBox(side*2.65,(l.hi+.35)/2,l.z,.20,l.hi+.7,.28,toyDark);toyBox(side*2.65,.10,l.z,.75,.20,.75,toyGold);}
+ // Guide rails and visible pulleys outside the walking area.
+ toyBox(0,l.hi+.65,l.z,5.7,.22,.40,toyGold);for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,16),toyDark);wheel.rotation.z=Math.PI/2;wheel.position.set(side*2.65,l.hi+.40,l.z);toyRoot.add(wheel);}
+ return l;});
+// Cable follows the floor and connects to each lift rail.
+toyBox(-3.25,.035,133.3,.16,.07,15.0,toyPowerMat);toyBox(-2.98,.035,126.2,.55,.07,.16,toyPowerMat);
+for(const l of toyLifts){toyBox(-2.95,.035,l.z,.65,.07,.16,toyPowerMat);toyBox(-2.65,l.hi/2,l.z-.17,.08,l.hi,.08,toyPowerMat);}
+const toyCastleDeck={x:0,z:148,w:12,d:9,y:6.15};
+toyBox(0,3.0,148,12,6.0,9,toyWood);toyBox(0,6.075,148,12,.15,9,toyCream);
+const toyGateSpecs=[{z:120,open:false}];
 for(const d of toyGateSpecs){d.g=new THREE.Group();d.g.position.set(0,0,d.z);toyRoot.add(d.g);for(let i=0;i<8;i++)toyBox(-10.5+i*3,1.35,0,2.95,2.7,.55,toyPal[i%4],d.g);}
-// Toy castle silhouette and unmistakable goal platform.
-for(const side of [-1,1]){toyBox(side*7,3,149,3.5,6,3.5,toyBlue);const roof=new THREE.Mesh(new THREE.ConeGeometry(2.7,2.8,4),toyRed);roof.rotation.y=Math.PI/4;roof.position.set(side*7,7.35,149);toyRoot.add(roof);}
-toyBox(0,5.7,150,10,1.5,2.0,toyCream);toySign(toyRoot,0,7.1,150,'MAG TOY CASTLE',5.0);
-const toyGoal=makeAdventureGoal(toyRoot,0,0,149);toyGoal.g.children.find(o=>o.isSprite).position.y=4.4;
+// Toy castle elevated above the recovery floor.
+for(const side of [-1,1]){toyBox(side*4.7,8.9,150,2.5,5.5,2.5,toyBlue);const roof=new THREE.Mesh(new THREE.ConeGeometry(1.9,2.2,4),toyRed);roof.rotation.y=Math.PI/4;roof.position.set(side*4.7,12.75,150);toyRoot.add(roof);}
+toyBox(0,10.9,150,7.1,1.05,1.3,toyCream);toySign(toyRoot,0,12,150,'MAG TOY CASTLE',4.4);
+const toyGoal=makeAdventureGoal(toyRoot,0,toyCastleDeck.y,148.7);toyGoal.g.children.find(o=>o.isSprite).position.y=3.4;
+function toyBatteryVisual(){const b=toyBattery;toyBatteryBars.forEach(({i,m})=>m.material=b.energy>i*1.5+.01?toyBatteryLit:toyBatteryOff);toyPowerMat.color.setHex(b.energy>0?0x86d8a2:0x435d53);toyPowerMat.emissiveIntensity=b.energy>0?.95:0;}
+function resetToyBattery(){Object.assign(toyBattery,{energy:0,clock:0,charging:false});for(const l of toyLifts){l.y=toyLiftY(l,0);l.g.position.y=l.y;}toyBatteryVisual();}
+function toyAdvanceLifts(dt){const b=toyBattery,p=player.pos;const charging=player.mag&&Math.abs(p.y)<1.3&&Math.hypot(p.x-b.x,p.z-b.z)<3.25&&p.z>=121;
+ const oldEnergy=b.energy;b.energy=clamp(b.energy+(charging?10:-1)*dt,0,15);if(charging&&!b.charging)mmAudio.fx('pad');if(oldEnergy<14.999&&b.energy>=15)mmAudio.fx('bridge');b.charging=charging;
+ // Charge first, then use the stored energy; partial charge also works once the player leaves.
+ if(b.energy>0&&(!charging||b.energy>=14.999))b.clock+=Math.min(dt,charging?dt:oldEnergy);
+ for(const l of toyLifts){const old=l.y;const riding=player.ground&&Math.abs(p.y-old)<.12&&withinBox(p.x,p.z,l);l.y=toyLiftY(l,b.clock);l.g.position.y=l.y;if(riding)p.y+=l.y-old;}
+ toyBatteryVisual();}
 function configureToy(){toyRoot.visible=toyLevel();if(!toyLevel())return;groundPlane.visible=false;temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(s=>s.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');scene.background.setHex(0xf2dcb6);sky.material.color.setHex(0xf2dcb6);scene.fog.color.setHex(0xf2dcb6);scene.fog.near=32;scene.fog.far=85;hemi.groundColor.setHex(0xc1a68b);sun.color.setHex(0xffe9c9);}
-function resetToy(){toyFlight=null;for(const b of toyBlocks){b.x=b.start;b.v=0;b.g.position.x=b.x;}Object.assign(toyTrain,{x:0,z:30.8,t:0,routed:false,phase:'wait',wait:3});toyTrainG.position.set(0,0,30.8);toySwitch.ready=false;toySwitch.c.material.emissiveIntensity=.5;toyRailLamp.material.color.setHex(0xe87570);toyRailLamp.material.emissive.setHex(0xe87570);toySpring.charge=0;toySpring.was=false;for(const b of toyChargeBars)b.material=toyCream;for(const g of toyGuards){g.mode='idle';g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.phase=g.flight=g.charge=g.dash=0;g.key.rotation.z=0;for(const part of [...g.arms,...g.legs])part.rotation.set(0,0,0);}for(const d of toyDomino){d.t=-1;d.done=false;for(const p of d.parts)p.rotation.x=0;}for(const d of toyGateSpecs){d.open=false;d.g.visible=true;d.g.position.y=0;}}
-function toySupport(x,z,maxY=Infinity){let y=-Infinity;for(const p of [...toyFloors,...toyBlocks,toyTrain])if(p.y<=maxY&&withinBox(x,z,p))y=Math.max(y,p.y);return y;}
-function toyMoveAxis(axis,delta){let d=delta;const p=player.pos;for(const b of [...toyBlocks,...toyFloors.filter(s=>s.y>0)])if(p.y<b.y-.12)d=clipAxis(p,axis,d,b,b.w/2+.32,b.d/2+.32);for(const g of toyGateSpecs)if(!g.open||g.g.position.y> -2.65)d=clipAxis(p,axis,d,{x:0,z:g.z},12.45,.78);const old=p[axis];p[axis]=clamp(old+d,axis==='x'?-11.65:.35,axis==='x'?11.65:151.5);if(Math.abs(p[axis]-old-delta)>1e-6)player.vel[axis]=0;}
-function toyAdvanceTrain(dt){toyScenicTime+=dt;const a=toyScenicTime*.13;toyScenicTrain.position.set(22,0,76+65*Math.sin(a));toyScenicTrain.rotation.y=Math.cos(a)>0?0:Math.PI;const t=toyTrain;const oldZ=t.z,oldX=t.x;const riding=player.ground&&Math.abs(player.pos.y)<.12&&withinBox(player.pos.x,player.pos.z,t);if(t.phase==='wait'){t.wait-=dt;if(t.wait<=0){t.phase='out';t.routed=toySwitch.ready;}}else if(t.phase==='out'){t.z=Math.min(t.routed?51.3:40.5,t.z+dt*3.8);if(!t.routed)t.x=Math.min(5,Math.max(0,(t.z-35)*.9));if(t.z>=(t.routed?51.3:40.5)){t.phase='stop';t.wait=3.4;}}else if(t.phase==='stop'){t.wait-=dt;if(t.wait<=0)t.phase='back';}else if(t.phase==='back'){t.z=Math.max(30.8,t.z-dt*3.8);t.x=Math.max(0,(t.z-35)*.9)*(t.routed?0:1);if(t.z<=30.8){t.x=0;t.phase='wait';t.wait=3.4;}}t.g.position.set(t.x,0,t.z);if(riding){player.pos.x+=t.x-oldX;player.pos.z+=t.z-oldZ;}}
+function resetToy(){toyFlight=null;for(const b of toyBlocks){b.x=b.start;b.v=0;b.g.position.x=b.x;}Object.assign(toyTrain,{x:0,z:30.8,t:0,routed:false,phase:'wait',wait:3});toyTrainG.position.set(0,0,30.8);toySwitch.ready=false;toySwitch.c.material.emissiveIntensity=.5;toyRailLamp.material.color.setHex(0xe87570);toyRailLamp.material.emissive.setHex(0xe87570);toySpring.charge=0;toySpring.was=false;for(const b of toyChargeBars)b.material=toyCream;for(const g of toyGuards){g.mode='idle';g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.phase=g.flight=g.charge=g.dash=0;g.key.rotation.z=0;for(const part of [...g.arms,...g.legs])part.rotation.set(0,0,0);}resetToyBattery();for(const d of toyGateSpecs){d.open=false;d.g.visible=true;d.g.position.y=0;}}
+function toySupport(x,z,maxY=Infinity){let y=-Infinity;for(const p of [...toyFloors,...toyBlocks,toyTrain,...toyLifts,toyCastleDeck])if(p.y<=maxY&&withinBox(x,z,p))y=Math.max(y,p.y);return y;}
+function toyMoveAxis(axis,delta){let d=delta;const p=player.pos;for(const b of [...toyBlocks,...toyFloors.filter(s=>s.y>0),toyCastleDeck])if(p.y<b.y-.12)d=clipAxis(p,axis,d,b,b.w/2+.32,b.d/2+.32);for(const g of toyGateSpecs)if(!g.open||g.g.position.y> -2.65)d=clipAxis(p,axis,d,{x:0,z:g.z},12.45,.78);const old=p[axis];p[axis]=clamp(old+d,axis==='x'?-11.65:.35,axis==='x'?11.65:151.5);if(Math.abs(p[axis]-old-delta)>1e-6)player.vel[axis]=0;}
+function toyAdvanceTrain(dt){toyScenicTime+=dt;const a=toyScenicTime*.13;toyScenicTrain.position.set(22,0,76+65*Math.sin(a));toyScenicTrain.rotation.y=Math.cos(a)>0?0:Math.PI;const t=toyTrain;const oldZ=t.z,oldX=t.x;const riding=player.ground&&Math.abs(player.pos.y-t.y)<.12&&withinBox(player.pos.x,player.pos.z,t);if(t.phase==='wait'){t.wait-=dt;if(t.wait<=0){t.phase='out';t.routed=toySwitch.ready;}}else if(t.phase==='out'){t.z=Math.min(t.routed?51.3:40.5,t.z+dt*3.8);if(!t.routed)t.x=Math.min(5,Math.max(0,(t.z-35)*.9));if(t.z>=(t.routed?51.3:40.5)){t.phase='stop';t.wait=3.4;}}else if(t.phase==='stop'){t.wait-=dt;if(t.wait<=0)t.phase='back';}else if(t.phase==='back'){t.z=Math.max(30.8,t.z-dt*3.8);t.x=Math.max(0,(t.z-35)*.9)*(t.routed?0:1);if(t.z<=30.8){t.x=0;t.phase='wait';t.wait=3.4;}}t.g.position.set(t.x,0,t.z);if(riding){player.pos.x+=t.x-oldX;player.pos.z+=t.z-oldZ;}}
 function toyGuardStep(dt){for(const g of toyGuards){if(g.mode==='dead')continue;const a=g.root.position;if(g.mode==='fly'){g.flight+=dt;a.x=clamp(a.x+g.vx*dt,-10.7,10.7);a.z=clamp(a.z+g.vz*dt,93.5,119);a.y=Math.sin(Math.min(1,g.flight/.5)*Math.PI)*.8;g.body.rotation.z=g.flight;if(g.flight>=.5){burst(a.x,1,a.z,colorByPol(g.pol));g.mode='dead';g.root.visible=false;}continue;}const dx=player.pos.x-a.x,dz=player.pos.z-a.z,d=Math.hypot(dx,dz);if(d<10)g.mode='awake';if(g.mode==='idle')continue;if(player.mag&&player.pol===g.pol&&d<3.5&&player.pos.y<1.7){g.mode='fly';g.flight=0;g.vx=-dx/Math.max(.1,d)*8;g.vz=-dz/Math.max(.1,d)*8;mmAudio.fx('guard');continue;}g.phase+=dt;g.root.rotation.y=Math.atan2(dx,dz);let speed=1.7;if(g.dash>0){g.dash-=dt;speed=5.7;g.key.rotation.z+=dt*15;}else if(g.charge>0){g.charge-=dt;speed=0;g.key.rotation.z+=dt*22;if(g.charge<=0){g.dash=.7;g.phase=0;mmAudio.fx('launch');}}else{g.key.rotation.z+=dt*2;if(d<7&&g.phase>2.5){g.charge=.65;g.phase=0;}}if(player.mag&&player.pol!==g.pol&&d<5)speed+=1.7;if(d>.95){a.x=clamp(a.x+dx/d*speed*dt,-10.7,10.7);a.z=clamp(a.z+dz/d*speed*dt,93.5,119);}g.legs.forEach((l,i)=>l.rotation.x=Math.sin(g.phase*8+i*Math.PI)*.38);const hx=player.pos.x-a.x,hz=player.pos.z-a.z,hd=Math.hypot(hx,hz);if(hd<1.24&&player.pos.y<1.2)loseCore(hx/Math.max(.1,hd),hz/Math.max(.1,hd));if(downTime>0)return;}}
 function toyStep(dt){const p=player.pos;
  if(player.ground){const n=p.z>=121?4:p.z>=93?3:p.z>=50?2:p.z>=22?1:0;if(n>player.checkpoint){player.checkpoint=player.stage=n;mmAudio.fx('check');}}
- if(p.z<16){if(adventureTutorial('toyblocks','マグブロック','赤と青の大きな積み木は横方向に動きます。<br>磁力で中央の黄色い目印へ移動させ、高さの違う積み木をジャンプで登ってみましょう。'))return;for(const b of toyBlocks){const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz),old=b.x;const active=player.mag&&d<7.2&&d>.15&&p.y<b.y+.15;if(active)b.v=clamp(b.v+(player.pol===b.pol?1:-1)*dx/d*6*dt,-3.5,3.5);else b.v=0;let move=b.v*dt;if(p.y<b.y-.1)move=clipAxis(b,'x',move,p,b.w/2+.43,b.d/2+.43);b.x=clamp(b.x+move,-8,8);b.g.position.x=b.x;if(player.ground&&Math.abs(p.y-b.y)<.15&&Math.abs(p.x-old)<b.w/2&&Math.abs(p.z-b.z)<b.d/2)p.x+=b.x-old;}}
- if(p.z>=22&&p.z<50){if(adventureTutorial('toytrain','マグトレイン','線路の切替装置に同じN極の磁力を当てると、電車が向こう岸に向かいます。<br>緑のランプを確認して、駅で電車に乗りましょう。'))return;if(!toySwitch.ready&&player.mag&&player.pol===toySwitch.pol&&Math.hypot(p.x-toySwitch.x,p.z-toySwitch.z)<3.0){toySwitch.ready=true;toySwitch.c.material.emissiveIntensity=1.7;toyRailLamp.material.color.setHex(0x8ee9a8);toyRailLamp.material.emissive.setHex(0x8ee9a8);mmAudio.fx('pad');}}
- if(p.z>=50&&p.z<80){if(adventureTutorial('toyspring','マグスプリング','黄色いバネ台に乗り、S極の装置をN極で引き寄せましょう。<br>光が5つたまったら、磁力をOFFにすると高い場所へ飛べます。溜める長さで高さが変わります。'))return;const on=player.ground&&withinBox(p.x,p.z,toySpring)&&p.y<.2;const active=on&&player.mag&&player.pol!==toySpring.pol;if(active)toySpring.charge=Math.min(1,toySpring.charge+dt*.62);else if(toySpring.was&&on&&!player.mag&&toySpring.charge>.12){const c=toySpring.charge;player.vel.y=6.2+6.2*c;player.ground=false;toyFlight={vx:0,vz:7.5+3.8*c};mmAudio.fx('launch');burst(p.x,.3,p.z,GOLD);toySpring.charge=0;}else if(!active)toySpring.charge=0;toySpring.was=active;}
+ if(p.z<16){for(const b of toyBlocks){const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz),old=b.x;const active=player.mag&&d<7.2&&d>.15&&p.y<b.y+.15;if(active)b.v=clamp(b.v+(player.pol===b.pol?1:-1)*dx/d*6*dt,-3.5,3.5);else b.v=0;let move=b.v*dt;if(p.y<b.y-.1)move=clipAxis(b,'x',move,p,b.w/2+.43,b.d/2+.43);b.x=clamp(b.x+move,-8,8);b.g.position.x=b.x;if(player.ground&&Math.abs(p.y-b.y)<.15&&Math.abs(p.x-old)<b.w/2&&Math.abs(p.z-b.z)<b.d/2)p.x+=b.x-old;}}
+ if(p.z>=22&&p.z<50){if(!toySwitch.ready&&player.mag&&player.pol===toySwitch.pol&&Math.hypot(p.x-toySwitch.x,p.z-toySwitch.z)<3.0){toySwitch.ready=true;toySwitch.c.material.emissiveIntensity=1.7;toyRailLamp.material.color.setHex(0x8ee9a8);toyRailLamp.material.emissive.setHex(0x8ee9a8);mmAudio.fx('pad');}}
+ if(p.z>=50&&p.z<80){const on=player.ground&&withinBox(p.x,p.z,toySpring)&&p.y<.2;const active=on&&player.mag&&player.pol!==toySpring.pol;if(active)toySpring.charge=Math.min(1,toySpring.charge+dt*.62);else if(toySpring.was&&on&&!player.mag&&toySpring.charge>.12){const c=toySpring.charge;player.vel.y=6.2+6.2*c;player.ground=false;toyFlight={vx:0,vz:7.5+3.8*c};mmAudio.fx('launch');burst(p.x,.3,p.z,GOLD);toySpring.charge=0;}else if(!active)toySpring.charge=0;toySpring.was=active;}
  toyCoil.scale.y=.2+.45*(1-toySpring.charge);toySpringTop.position.y=.12+.10*(1-toySpring.charge);toyChargeBars.forEach((b,i)=>b.material=toySpring.charge>=(i+1)/5-.001?toyGreen:toyCream);
- if(p.z>=93&&p.z<120){if(adventureTutorial('toyguard','トイガード出現！','背中のゼンマイが高速回転したら突進の合図。<br>同じ極性で反発させて倒しましょう。4体を倒すと扉が開きます。'))return;toyGuardStep(dt);if(downTime>0)return;if(toyGuards.every(g=>g.mode==='dead')&&!toyGateSpecs[0].open){toyGateSpecs[0].open=true;mmAudio.fx('bridge');}}
- if(p.z>=121){if(adventureTutorial('toydomino','磁力ドミノ','赤と青の先頭ドミノを、それぞれ同じ極性で反発させて倒しましょう。<br>2つの連鎖が完成すると城への扉が開きます。'))return;for(const d of toyDomino){if(d.t<0&&player.mag&&player.pol===d.pol&&Math.hypot(p.x-d.x,p.z-134)<3.1&&p.z<134){d.t=0;mmAudio.fx('pad');}if(d.t>=0&&!d.done){d.t+=dt;for(const [i,b] of d.parts.entries())b.rotation.x=clamp((d.t-i*.19)/.25,0,1)*Math.PI*.48;if(d.t>=1.7){d.done=true;mmAudio.fx('bridge');}}}if(toyDomino.every(d=>d.done)&&!toyGateSpecs[1].open){toyGateSpecs[1].open=true;mmAudio.fx('bridge');}}
+ if(p.z>=93&&p.z<120){toyGuardStep(dt);if(downTime>0)return;if(toyGuards.every(g=>g.mode==='dead')&&!toyGateSpecs[0].open){toyGateSpecs[0].open=true;mmAudio.fx('bridge');}}
  for(const d of toyGateSpecs)if(d.open){d.g.position.y=Math.max(-2.8,d.g.position.y-dt*10);d.g.visible=d.g.position.y> -2.8;}
  if(player.ground&&toyGateSpecs.every(d=>d.open)&&engineGoalReached(p,toyGoal.g.position))finish();
 }
-function toyHints(){return [['積み木の高さと黄色い目印を見よう。','磁力で2つの積み木を中央へ動かして、低い方から順にジャンプで登ろう。'],['線路のランプを見よう。','N極で線路切替装置を反発させてから電車に乗ろう。'],['バネ台に磁力をためよう。','N極でS極のバネを引き寄せ、5つ点灯してから磁力OFF。奥の高台に飛ぼう。'],['ゼンマイが速く回ると突進する。','同極で反発し、4体を倒すと扉が開く。'],['2列のドミノがある。','先頭の色と同じ極性でそれぞれ反発させよう。']][Math.min(4,player.stage)];}
+function toyHints(){return [['積み木の高さと黄色い目印を見よう。','磁力で2つの積み木を中央へ動かして、低い方から順にジャンプで登ろう。'],['線路のランプを見よう。','N極で線路切替装置を反発させてから、電車にジャンプして乗ろう。'],['バネ台に磁力をためよう。','N極でS極のバネを引き寄せ、5つ点灯してから磁力OFF。奥の高台に飛ぼう。'],['ゼンマイが速く回ると突進する。','同極で反発し、4体を倒すと扉が開く。'],['電池のゲージと昇降足場を見よう。','電池の近くで磁力ONにして充電。足場が上下する間に順番にジャンプで渡ろう。電力が切れたら下の床から戻って充電できる。']][Math.min(4,player.stage)];}
 
 // Original procedural audio, no external audio assets or copyrighted melodies.
 const audioDefaults={music:.36,sfx:.72};
