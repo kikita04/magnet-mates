@@ -135,7 +135,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.31</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.32</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
@@ -228,15 +228,16 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(90,24,24), new THREE.MeshBas
 scene.add(sky);
 
 const PROGRESS_KEY="magnet-mates-progress-v1";
-let progress={practice:false,factory:false,sky:false,engine:false};
-try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");progress.practice=saved?.practice===true;progress.factory=progress.practice&&saved?.factory===true;progress.coop=progress.practice&&saved?.coop===true;progress.sky=progress.factory&&saved?.sky===true;progress.engine=progress.sky&&saved?.engine===true;}catch(e){}
+let progress={practice:false,factory:false,sky:false,engine:false,toy:false};
+try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");progress.practice=saved?.practice===true;progress.factory=progress.practice&&saved?.factory===true;progress.coop=progress.practice&&saved?.coop===true;progress.sky=progress.factory&&saved?.sky===true;progress.engine=progress.sky&&saved?.engine===true;progress.toy=progress.engine&&saved?.toy===true;}catch(e){}
 function recordClear(id){progress[id]=true;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));return true;}catch(e){return false;}}
 let level="practice";
 const factory=()=>level==="factory";
 const coopLevel=()=>level==="coop";
 const skyLevel=()=>level==="sky";
 const engineLevel=()=>level==="engine";
-const levelName=()=>engineLevel()?"STAGE 03 磁導機関の神殿":skyLevel()?"STAGE 02 浮遊石の島":coopLevel()?"STAGE 01 緑に眠る遺跡 / 協力":factory()?"STAGE 01 緑に眠る遺跡":"はじまりのマグ遺跡";
+const toyLevel=()=>level==="toy";
+const levelName=()=>toyLevel()?"STAGE 04 マグトイ遺跡":engineLevel()?"STAGE 03 磁導機関の神殿":skyLevel()?"STAGE 02 浮遊石の島":coopLevel()?"STAGE 01 緑に眠る遺跡 / 協力":factory()?"STAGE 01 緑に眠る遺跡":"はじまりのマグ遺跡";
 const platforms = [
   {x:0,z:7.5,w:11,d:15,name:'start'},
   {x:0,z:25.5,w:11,d:11,name:'mid'},
@@ -306,8 +307,8 @@ factoryPlatformMeshes.forEach(m=>{m.visible=false;m.children[0].material.color.s
 const factorySpans=[{x:-7,z:27.5,w:3.3,d:7,pads:[0]}, {x:7,z:58.5,w:2.8,d:7,pads:[1]}, {x:-6,z:91.5,w:2.6,d:7,pads:[2,3]}, {x:5,z:124.5,w:2.2,d:7,pads:[4]}];
 const factoryCheckpoints=[{x:0,z:2,pol:-1},{x:-7,z:33,pol:1},{x:7,z:64,pol:1},{x:-6,z:97,pol:1},{x:5,z:130,pol:1}];
 const factoryWalls=[{x:0,z:109,w:2,d:8,h:2.5}];
-const activeCheckpoints=()=>engineLevel()?engineCP:skyLevel()?skyCheckpoints:coopLevel()?[{x:0,z:2,pol:1}]:factory()?factoryCheckpoints:checkpoints;
-const activePlatforms=()=>engineLevel()?engineFloors:skyLevel()?skyIslands:coopLevel()?coopFloors:factory()?factoryPlatforms:platforms;
+const activeCheckpoints=()=>toyLevel()?toyCP:engineLevel()?engineCP:skyLevel()?skyCheckpoints:coopLevel()?[{x:0,z:2,pol:1}]:factory()?factoryCheckpoints:checkpoints;
+const activePlatforms=()=>toyLevel()?toyFloors:engineLevel()?engineFloors:skyLevel()?skyIslands:coopLevel()?coopFloors:factory()?factoryPlatforms:platforms;
 
 
 const bridge = new THREE.Group();
@@ -397,7 +398,7 @@ function makeStation(s){
 stations.forEach(makeStation);
 const factoryStations=[{x:0,z:5},{x:-7,z:36},{x:0,z:66},{x:-8,z:99}];
 factoryStations.forEach((a,i)=>{a.id='fs'+i;makeStation(a);a.mesh.visible=false;});
-const activeStations=()=>engineLevel()?engineStations:skyLevel()?skyStations:coopLevel()?coopStations:factory()?factoryStations:stations;
+const activeStations=()=>toyLevel()?toyStations:engineLevel()?engineStations:skyLevel()?skyStations:coopLevel()?coopStations:factory()?factoryStations:stations;
 
 function makeTargetPad(p){
   const g = new THREE.Group();
@@ -673,7 +674,7 @@ function makeBox(x,z,pol){
 const boxes = [makeBox(0,10.2,-1), makeBox(0,43.1,1)];
 const factoryCrateSpecs=[{x:2,z:13,pol:-1,room:0},{x:6,z:39,pol:1,room:1},{x:-6,z:74,pol:-1,room:2},{x:6,z:71,pol:1,room:2},{x:6,z:103,pol:-1,room:3}];
 const factoryBoxes=factoryCrateSpecs.map(a=>{const b=makeBox(a.x,a.z,a.pol);b.mesh.visible=false;return b;});
-const activeBoxes=()=>engineLevel()?[]:skyLevel()?[]:coopLevel()?[]:factory()?factoryBoxes:boxes;
+const activeBoxes=()=>toyLevel()?[]:engineLevel()?[]:skyLevel()?[]:coopLevel()?[]:factory()?factoryBoxes:boxes;
 
 const anchor = new THREE.Group();
 const anchorBody = roundedBox(2.2,1.05,1.12,0.12,BLUE); anchorBody.position.y = 0.53; anchorBody.castShadow = true; anchor.add(anchorBody);
@@ -974,10 +975,10 @@ for(const sign of [-1,1]){
  crack(crackGroups[1],[[.24,1.34,.48*sign],[.10,1.20,.63*sign],[.26,1.08,.61*sign],[.13,.91,.59*sign],[.26,.79,.46*sign]]);
 }
 let magCores=3,invulnerable=0,downTime=0,knockX=0,knockZ=0;
-function updateCoreHUD(){const el=$('#coreHUD');el.hidden=!(factory()||coopLevel()||skyLevel()||engineLevel());el.setAttribute('aria-label','マグコア '+magCores+' / 3');el.querySelectorAll('.core-segment').forEach((c,i)=>c.classList.toggle('lost',i>=magCores));el.classList.toggle('critical',magCores===1);el.classList.toggle('empty',magCores===0);crackGroups[0].visible=magCores<=2;crackGroups[1].visible=magCores<=1;}
+function updateCoreHUD(){const el=$('#coreHUD');el.hidden=!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel());el.setAttribute('aria-label','マグコア '+magCores+' / 3');el.querySelectorAll('.core-segment').forEach((c,i)=>c.classList.toggle('lost',i>=magCores));el.classList.toggle('critical',magCores===1);el.classList.toggle('empty',magCores===0);crackGroups[0].visible=magCores<=2;crackGroups[1].visible=magCores<=1;}
 function resetCombat(){magCores=3;invulnerable=downTime=knockX=knockZ=0;playerMesh.visible=true;$('#damageFlash').classList.remove('on');$('#downMessage').hidden=true;guardRoot.visible=factory();for(const g of guards){g.mode='idle';g.phase=g.flight=0;g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.body.position.y=0;g.eyes.emissiveIntensity=.28;g.glow.emissiveIntensity=.65;for(const part of [...g.arms,...g.legs])part.rotation.set(0,0,0);}updateCoreHUD();}
 function loseCore(dx=0,dz=0,fall=false){
- if(!(factory()||coopLevel()||skyLevel()||engineLevel())||downTime>0||(!fall&&invulnerable>0))return false;
+ if(!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel())||downTime>0||(!fall&&invulnerable>0))return false;
  magCores=Math.max(0,magCores-1);mmAudio.fx('hurt');updateCoreHUD();invulnerable=1.5;knockX=dx*6;knockZ=dz*6;
  const hud=$('#coreHUD');hud.classList.remove('hit');void hud.offsetWidth;hud.classList.add('hit');$('#damageFlash').classList.add('on');
  if(magCores===0){mmAudio.fx('loss');downTime=.85;player.mag=false;clearInput();$('#downMessage').hidden=false;burst(player.pos.x,Math.max(.5,player.pos.y+.8),player.pos.z,GOLD);}
@@ -1022,7 +1023,7 @@ function updateGuards(dt){
   if(hitD<1.24&&player.pos.y<1.1){const nx=hitD>.03?hitX/hitD:0,nz=hitD>.03?hitZ/hitD:-1;loseCore(nx,nz);}
  }
 }
-function combatVisual(){playerMesh.visible=!(factory()||coopLevel()||skyLevel()||engineLevel())||downTime>0||invulnerable<=0||Math.floor(invulnerable*12)%2===0;$('#damageFlash').classList.toggle('on',(factory()||skyLevel()||engineLevel())&&invulnerable>1.30&&downTime<=0);}
+function combatVisual(){playerMesh.visible=!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel())||downTime>0||invulnerable<=0||Math.floor(invulnerable*12)%2===0;$('#damageFlash').classList.toggle('on',(factory()||skyLevel()||engineLevel()||toyLevel())&&invulnerable>1.30&&downTime<=0);}
 const move = {x:0,y:0};
 const keys = {};
 let lookPointer = null;
@@ -1126,7 +1127,7 @@ function showPanel(name, html, menuStyle=true){
 }
 function showTitle(){
   coopLeave();level="practice";resetGame();refreshTitleSkins();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.28</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.32</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;$('#audioSettings').onclick=()=>showAudioSettings(showTitle);
 }
@@ -1184,8 +1185,8 @@ function showModes(){
 function showStages(){
  if(!progress.practice){showModes();return;}
  const stages=[['緑に眠る遺跡','森に眠る古代文明を探検'],['浮遊石の島','雲海・動く浮遊島'],['磁導機関の神殿','巨大歯車・古代からくり'],['マグトイ遺跡','巨大な積み木・汽車・おもちゃの世界']];
- const unlocked=i=>i===0||i===1&&progress.factory||i===2&&progress.sky;
- showPanel('stages',`<div class="menu-kicker">SOLO ADVENTURE</div><h2>ステージ選択</h2>${stages.map((a,i)=>`<button class="mode-choice stage-theme-${i} ${unlocked(i)?'':'stage-locked'}" id="stage${i}" ${unlocked(i)?'':'disabled'}>STAGE 0${i+1}　${a[0]} <span class="stage-result">${i===0?(progress.factory?'CLEAR ✓':'START'):i===1?(progress.sky?'CLEAR ✓':progress.factory?'START':'🔒 STAGE 01クリアで解放'):i===2?(progress.engine?'CLEAR ✓':progress.sky?'START':'🔒 STAGE 02クリアで解放'):'🔒 開発中'}</span><small>${a[1]}</small></button>`).join('')}<button class="secondary" id="backModes">戻る</button>`);$('#stage0').onclick=()=>startLevel('factory');$('#stage1').onclick=()=>startLevel('sky');$('#stage2').onclick=()=>startLevel('engine');$('#backModes').onclick=showModes;
+ const unlocked=i=>i===0||i===1&&progress.factory||i===2&&progress.sky||i===3&&progress.engine;
+ showPanel('stages',`<div class="menu-kicker">SOLO ADVENTURE</div><h2>ステージ選択</h2>${stages.map((a,i)=>`<button class="mode-choice stage-theme-${i} ${unlocked(i)?'':'stage-locked'}" id="stage${i}" ${unlocked(i)?'':'disabled'}>STAGE 0${i+1}　${a[0]} <span class="stage-result">${i===0?(progress.factory?'CLEAR ✓':'START'):i===1?(progress.sky?'CLEAR ✓':progress.factory?'START':'🔒 STAGE 01クリアで解放'):i===2?(progress.engine?'CLEAR ✓':progress.sky?'START':'🔒 STAGE 02クリアで解放'):(progress.toy?'CLEAR ✓':progress.engine?'START':'🔒 STAGE 03クリアで解放')}</span><small>${a[1]}</small></button>`).join('')}<button class="secondary" id="backModes">戻る</button>`);$('#stage0').onclick=()=>startLevel('factory');$('#stage1').onclick=()=>startLevel('sky');$('#stage2').onclick=()=>startLevel('engine');$('#stage3').onclick=()=>startLevel('toy');$('#backModes').onclick=showModes;
 }
 function resumePractice(){
   screen='practice';clearInput();running=true;$('#hud').hidden=false;$('#overlay').hidden=true;
@@ -1198,7 +1199,7 @@ function adventureTutorial(key,title,copy){
  $('#adventureContinue').onclick=()=>{if(portraitMedia.matches)return;adventureSeen.add(key);try{localStorage.setItem('magnet-mates-tutorials-v1',JSON.stringify([...adventureSeen]));}catch(e){}resumePractice();};return true;
 }
 function startLevel(id){
-  if(!['practice','factory','sky','engine'].includes(id)||id==='factory'&&!progress.practice||id==='sky'&&!progress.factory||id==='engine'&&!progress.sky){showModes();return;}
+  if(!['practice','factory','sky','engine','toy'].includes(id)||id==='factory'&&!progress.practice||id==='sky'&&!progress.factory||id==='engine'&&!progress.sky||id==='toy'&&!progress.engine){showModes();return;}
   level=id;resetGame();resumePractice();if(engineLevel())adventureTutorial('magball26','マグボール出現！','巨大な鉄球が天井から降りて、通路を転がってきます。<br>同じ極性で磁力ONにすると砕け散ります。異なる極性では引き寄せるので注意。<br>鉄球にぶつかるとマグコアが1個壊れます。破片は安全です。');if(level==='practice')notify('まず黄色い台を踏んでみよう！',3);if(skyLevel())adventureTutorial('ferry','動く浮遊島','小さな浮遊島が島と島の間を往復しています。<br>岸に近づくタイミングでジャンプして乗り、反対側の岸に近づいたらジャンプして降りましょう。<br>黄色い加圧台がある場所では、箱を載せたままにすると浮遊島が動きます。台から箱を外すと止まります。');
 }
 function startPractice(){if(portraitMedia.matches||screen==='practice'&&(downTime>0||magCores===0))return;if(coopLevel()){coopRespawn();return;}startLevel(level);}
@@ -1216,11 +1217,12 @@ function pausePractice(){
   if(portraitMedia.matches||!running||downTime>0||magCores===0)return;
   if(coopLevel()){player.mag=false;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';showPanel('pause','<h2>協力モード</h2><p>自分の操作を停止しています。仲間はプレイを続けます。</p><button id="resume">ゲームに戻る</button><button class="secondary" id="quit">部屋を退出</button>',false);$('#resume').onclick=resumePractice;$('#quit').onclick=showCoop;return;}
   showPanel('pause','<div class="menu-kicker">MAGNET MATES</div><h2>メニュー</h2><button id="resume">ゲームに戻る</button><button class="secondary" id="soundPause">音量設定</button><button class="secondary" id="restart">最初から</button><button class="secondary" id="stageReturn">ステージ選択へ</button><button class="secondary" id="quit">タイトルへ戻る</button>');
-  $('#resume').onclick=resumePractice;$('#soundPause').onclick=()=>showAudioSettings(resumePractice);$('#restart').onclick=startPractice;$('#stageReturn').onclick=(factory()||skyLevel()||engineLevel())?showStages:showModes;$('#quit').onclick=showTitle;
+  $('#resume').onclick=resumePractice;$('#soundPause').onclick=()=>showAudioSettings(resumePractice);$('#restart').onclick=startPractice;$('#stageReturn').onclick=(factory()||skyLevel()||engineLevel()||toyLevel())?showStages:showModes;$('#quit').onclick=showTitle;
 }
 
 // The hint provider is independent of the display, ready for a future optional reward gate.
 function getHelp(){
+  if(toyLevel())return toyHints();
   if(engineLevel())return engineHints();
   if(skyLevel())return skyHints();
   if(coopLevel())return !room?.gate?['離れた2つの台がある。','仲間と同時に黄色い台に乗ろう。']:!room?.bridge?['仲間の磁力で向こうへ飛べそう。','同じ極性にして、片方が磁力ON。谷に向かってもう片方がジャンプし、反発で向こうの台へ。橋が開くよ。']:['みんなで奥へ進もう。','全員で最深部の金色の床に集まろう。'];
@@ -1251,7 +1253,7 @@ function showHelp(){
   $('#helpBack').onclick=resumePractice;
 }
 function notify(text, seconds=2.2){
-  if(factory()||coopLevel()||skyLevel()||engineLevel())return; // no unsolicited puzzle hints in the adventure
+  if(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel())return; // no unsolicited puzzle hints in the adventure
   const n = $('#notice');
   n.textContent = text; n.classList.add('show'); noticeTimer = timer + seconds;
 }
@@ -1266,6 +1268,7 @@ function hideNoticeIfNeeded(){
 function withinBox(x,z,b){ return Math.abs(x-b.x) <= b.w/2 && Math.abs(z-b.z) <= b.d/2; }
 function withinFerry(x,z,f){return Math.abs(x-f.x)<=f.w/2+.22&&Math.abs(z-f.z)<=f.d/2+.22;}
 function onFloorXZ(x,z){
+  if(toyLevel())return toySupport(x,z)>-Infinity;
   if(engineLevel())return engineSurface(x,z);
   if(skyLevel())return skySurfaces.some(p=>withinBox(x,z,p))||skyFerries.some(p=>withinFerry(x,z,p));
   if(coopLevel())return coopFloors.some(p=>withinBox(x,z,p))||!!room?.bridge&&withinBox(x,z,coopGap);
@@ -1275,7 +1278,7 @@ function onFloorXZ(x,z){
   if(factory() && bridge2.visible && Math.abs(x-bridge2.position.x)<=1.65 && z>=31 && z<=37)return true;
   return false;
 }
-function surfaceHeight(x,z,maxY=Infinity){ if(skyLevel())return Math.max(-Infinity,...skySurfaces.filter(p=>p.y<=maxY&&withinBox(x,z,p)).map(p=>p.y),...skyFerries.filter(p=>p.y<=maxY&&withinFerry(x,z,p)).map(p=>p.y)); return onFloorXZ(x,z) ? 0 : -Infinity; }
+function surfaceHeight(x,z,maxY=Infinity){ if(toyLevel())return toySupport(x,z,maxY); if(skyLevel())return Math.max(-Infinity,...skySurfaces.filter(p=>p.y<=maxY&&withinBox(x,z,p)).map(p=>p.y),...skyFerries.filter(p=>p.y<=maxY&&withinFerry(x,z,p)).map(p=>p.y)); return onFloorXZ(x,z) ? 0 : -Infinity; }
 
 // Collision with heavy crates: the moving object stops at the obstacle's face.
 // Walking never applies a force to a crate.
@@ -1291,6 +1294,7 @@ function clipAxis(pos,axis,delta,obstacle,clearance=.93,clearZ=clearance){
   return delta;
 }
 function movePlayerAxis(axis,delta){
+  if(toyLevel()){toyMoveAxis(axis,delta);return;}
   if(engineLevel()){engineMoveAxis(axis,delta);return;}
   let step=delta;
   if(skyLevel()){for(const b of skyBoxes)if(Math.abs(player.pos.y-b.pos.y)<1.05)step=clipAxis(player.pos,axis,step,b.pos,.96,.96);player.pos[axis]+=step;if(Math.abs(step-delta)>1e-6)player.vel[axis]=0;return;}
@@ -1310,7 +1314,7 @@ function padOccupiedByBox(i){
 function factoryPadByBox(i){const p=factoryPads[i];return factoryBoxes.some((b,k)=>factoryCrateSpecs[k].room===p.room&&Math.hypot(b.pos.x-p.x,b.pos.z-p.z)<=.86);}
 function setPadActive(p,active){if(active&&!p.audioActive&&running)mmAudio.fx('pad');p.audioActive=active;p.base.material.color.setHex(active?0x86c69f:0xf2d17b);p.center.material.color.setHex(active?0xb9f2d0:0xfff7dd);p.ring.material.color.setHex(active?0x319b68:0xbc8c35);}
 function refreshBridge(announce=true){
-  if(coopLevel()||skyLevel()||engineLevel())return;
+  if(coopLevel()||skyLevel()||engineLevel()||toyLevel())return;
   if(factory()){
     const occupied=factoryPads.map((p,i)=>{const a=factoryPadByBox(i)||(player.ground&&Math.abs(player.pos.y)<.12&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<=1);setPadActive(p,a);return a;});
     factorySpans.forEach((span,i)=>{const active=span.pads.every(j=>occupied[j]);if(active&&!span.mesh.visible&&announce)mmAudio.fx('bridge');if(active!==span.mesh.visible&&announce&&player.stage===i)notify(active?'橋が出た！ 箱を残して渡ろう':'橋が消えた！ 台の重さを確認',2.2);span.mesh.visible=active;});
@@ -1347,9 +1351,9 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.31';
+  $('#levelLabel').textContent=levelName()+' / v0.32';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
-  configureSky();configureEngine();
+  configureSky();configureEngine();configureToy();
   $('#reset').hidden=coopLevel();
 }
 function resetFactoryBox(i){const a=factoryCrateSpecs[i],b=factoryBoxes[i];b.pos.set(a.x,0,a.z);b.vel.set(0,0,0);b.locked=false;b.glow.visible=false;b.mesh.position.copy(b.pos);}
@@ -1363,7 +1367,7 @@ function resetGame(){
   cameraYaw = 0; cameraPitch = 0.48; timer = 0; last = 0; running = false; cleared = false;
   bridge.visible = false; bridge2.visible=false; gate.userData.bars.visible = !factory();
   boxes[0].locked = false; boxes[1].locked = false;
-  boxes[0].mesh.visible = !factory()&&!coopLevel()&&!skyLevel()&&!engineLevel(); boxes[1].mesh.visible = !factory()&&!coopLevel()&&!skyLevel()&&!engineLevel();
+  boxes[0].mesh.visible = !factory()&&!coopLevel()&&!skyLevel()&&!engineLevel()&&!toyLevel(); boxes[1].mesh.visible = !factory()&&!coopLevel()&&!skyLevel()&&!engineLevel()&&!toyLevel();
   factoryBoxes.forEach((b,i)=>resetFactoryBox(i));
   resetBoxPositions();
   boxes.forEach(b=>{b.mesh.position.copy(b.pos);b.glow.visible=false;});
@@ -1371,7 +1375,7 @@ function resetGame(){
   setPlayerColors(); updateHUD(); $('#mag').classList.remove('active'); $('#mag small').textContent = 'OFF';
   magnetRing.visible=false;sparkGroup.visible=false;sparkClock=0;fxRoot.visible=false;fxKick=0;fxLastMag=false;playerMesh.userData.limbs.forEach(l=>l.rotation.set(0,0,0));refreshBridge(false); $('#notice').classList.remove('show');noticeTimer=0;
   stations.forEach(s=>s.flash=0);
-  if(skyLevel())resetSky();if(engineLevel())resetEngine();
+  if(skyLevel())resetSky();if(engineLevel())resetEngine();if(toyLevel())resetToy();
   for(const p of particles){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();}particles.length=0;
 }
 
@@ -1381,7 +1385,7 @@ function respawn(){
   player.pos.set(cp.x,cp.y??0,cp.z); player.vel.set(0,0,0); player.pol = cp.pol; player.mag = false; player.ground = true; player.canLaunch = true; player.falling = false;
   setPlayerColors();
   if(skyLevel()){skyFlight=null;resetSkyRoom(player.checkpoint);refreshSkyPads();const f=skyFerries[player.checkpoint];if(f){f.clock=0;[f.x,f.y,f.z]=f.from;f.g.position.set(f.x,f.y,f.z);}}
-  else if(engineLevel()){}
+  else if(engineLevel()||toyLevel()){if(toyLevel())toyFlight=null;}
   else if(factory()){factoryCrateSpecs.forEach((a,i)=>{if(a.room===player.checkpoint)resetFactoryBox(i);});}
   else {if(player.checkpoint===0&&!padOccupiedByBox(0))resetOneBox(0);if(player.checkpoint===2&&!boxes[1].locked)resetOneBox(1);}
   $('#mag').classList.remove('active'); $('#mag small').textContent = 'OFF';
@@ -1390,7 +1394,7 @@ function respawn(){
 }
 
 function updateHUD(){
-  if(coopLevel()||skyLevel()||engineLevel()){$('#switch').classList.toggle('ready',!!player.nearStation);$('#switch small').textContent='極性変更';return;}
+  if(coopLevel()||skyLevel()||engineLevel()||toyLevel()){$('#switch').classList.toggle('ready',!!player.nearStation);$('#switch small').textContent='極性変更';return;}
   const titles = ['① 青い箱を引き寄せる', '② 磁力で谷を飛び越える', '③ 赤い箱を押し出す'];
   const desc = [
     padOccupiedByBox(0) ? '磁力OFFで箱を残し、橋を渡ろう' : bridge.visible ? '離れると橋が消える！ 箱を置こう' : (player.pol === 1 ? '磁力で青い箱を黄色い台へ' : '黄色い台を踏んでみよう／マグスポでN極に'),
@@ -1417,9 +1421,9 @@ function finish(){
   const newlyUnlocked=level==='practice'&&!progress.practice;
   const saved=recordClear(level);
   cleared=true;player.mag=false;magnetRing.visible=false;
-  showPanel('clear',`<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>${levelName()} クリア！</h2><p>クリアタイム　${Math.floor(timer/60)}分 ${String(Math.floor(timer%60)).padStart(2,'0')}秒</p>${newlyUnlocked?'<p><strong>🔓 ソロモード・協力モード 解放！</strong></p>':''}${!saved?'<p>端末に保存できなかったため、解放は今回の起動中のみ有効です。</p>':''}${level==='practice'||factory()||skyLevel()?'<button id="nextStage">次のステージへ</button>':''}<button class="secondary" id="again">もう一度遊ぶ</button><button class="secondary" id="modeReturn">ステージ選択へ</button>`);
+  showPanel('clear',`<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>${levelName()} クリア！</h2><p>クリアタイム　${Math.floor(timer/60)}分 ${String(Math.floor(timer%60)).padStart(2,'0')}秒</p>${newlyUnlocked?'<p><strong>🔓 ソロモード・協力モード 解放！</strong></p>':''}${!saved?'<p>端末に保存できなかったため、解放は今回の起動中のみ有効です。</p>':''}${level==='practice'||factory()||skyLevel()||engineLevel()?'<button id="nextStage">次のステージへ</button>':''}<button class="secondary" id="again">もう一度遊ぶ</button><button class="secondary" id="modeReturn">ステージ選択へ</button>`);
   if($('#nextStage'))$('#nextStage').onclick=showStages;
-  $('#again').onclick=startPractice;$('#modeReturn').onclick=(factory()||skyLevel()||engineLevel())?showStages:showModes;
+  $('#again').onclick=startPractice;$('#modeReturn').onclick=(factory()||skyLevel()||engineLevel()||toyLevel())?showStages:showModes;
 }
 
 function toggleMag(){
@@ -1447,7 +1451,7 @@ function jump(){
 function step(dt){
   if(downTime>0){downTime-=dt;if(downTime<=0)showCoreLoss();return;}
   if(magCores===0){showCoreLoss();return;}
-  if(skyLevel())advanceSkyFerries(dt);
+  if(skyLevel())advanceSkyFerries(dt);if(toyLevel())toyAdvanceTrain(dt);
   timer += dt;
   invulnerable=Math.max(0,invulnerable-dt);
   hideNoticeIfNeeded();
@@ -1470,7 +1474,7 @@ function step(dt){
   const targetVX = inputLen > 0.08 ? moveDir.x * speed : 0;
   const targetVZ = inputLen > 0.08 ? moveDir.z * speed : 0;
   const accel = player.ground ? 11 : 5.5;
-  if(skyLevel()&&skyFlight){player.vel.x=skyFlight.vx+moveDir.x*.85;player.vel.z=skyFlight.vz+moveDir.z*.85;}else if(!player.canLaunch && !player.ground && player.stage===1){
+  if(toyLevel()&&toyFlight){player.vel.x=toyFlight.vx+moveDir.x*.65;player.vel.z=toyFlight.vz+moveDir.z*.65;}else if(skyLevel()&&skyFlight){player.vel.x=skyFlight.vx+moveDir.x*.85;player.vel.z=skyFlight.vz+moveDir.z*.85;}else if(!player.canLaunch && !player.ground && player.stage===1){
     player.vel.x += (moveDir.x*1.8-player.vel.x)*Math.min(1,dt*3);
     player.vel.z=8.6;
   } else {
@@ -1487,15 +1491,15 @@ function step(dt){
   movePlayerAxis('z',(player.vel.z+knockZ+(coopLevel()?coopVZ:0)) * dt);
   knockX*=Math.exp(-dt*5.0);knockZ*=Math.exp(-dt*5.0);
   player.pos.y += player.vel.y * dt;
-  if(!factory() && !coopLevel() && !skyLevel() && !engineLevel() && gate.userData.bars.visible && player.stage===2 && player.pos.z>48.0){player.pos.z=48.0;player.vel.z=Math.min(0,player.vel.z);}
+  if(!factory() && !coopLevel() && !skyLevel() && !engineLevel() && !toyLevel() && gate.userData.bars.visible && player.stage===2 && player.pos.z>48.0){player.pos.z=48.0;player.vel.z=Math.min(0,player.vel.z);}
 
-  const floorY = surfaceHeight(player.pos.x, player.pos.z,skyLevel()?prevY+.14:Infinity);
+  const floorY = surfaceHeight(player.pos.x, player.pos.z,(skyLevel()||toyLevel())?prevY+.14:Infinity);
   if(player.pos.y <= floorY){
-    if(floorY > -Infinity && prevY>=floorY-(skyLevel()?.14:.05) && player.vel.y<=0){
+    if(floorY > -Infinity && prevY>=floorY-((skyLevel()||toyLevel())?.14:.05) && player.vel.y<=0){
       player.pos.y = floorY;
       player.vel.y = 0;
       player.ground = true;
-      if(skyLevel()&&skyFlight){skyFlight=null;player.vel.x=player.vel.z=0;player.canLaunch=true;}
+      if(toyLevel()&&toyFlight){toyFlight=null;player.vel.x=player.vel.z=0;}if(skyLevel()&&skyFlight){skyFlight=null;player.vel.x=player.vel.z=0;player.canLaunch=true;}
       if(Math.abs(player.vel.x) + Math.abs(player.vel.z) > 0.1) player.walk += dt * 10;
     } else { player.ground=false; }
   } else {
@@ -1504,12 +1508,12 @@ function step(dt){
 
   if(player.pos.y < -8){
     player.falling = true;
-    if(factory()||coopLevel()||skyLevel()||engineLevel()){loseCore(0,0,true);if(downTime>0)return;}
+    if(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()){loseCore(0,0,true);if(downTime>0)return;}
     if(coopLevel())coopRespawn();else respawn();knockX=knockZ=0;
   }
 
   // stage progression: reaching the next island is a checkpoint.
-  if(skyLevel()){skyCheckpointStep();}else if(coopLevel()||engineLevel()){}else if(factory()){
+  if(skyLevel()){skyCheckpointStep();}else if(coopLevel()||engineLevel()||toyLevel()){}else if(factory()){
     const next=player.checkpoint+1;
     if(player.ground&&next<factoryPlatforms.length&&withinBox(player.pos.x,player.pos.z,indoorFloors[next-1])&&player.pos.z>factoryPlatforms[next].z-factoryPlatforms[next].d/2+.25){player.checkpoint=next;player.stage=next;mmAudio.fx('check');notify(next===4?'最終エリア！ ゴールへ':'チェックポイント！ 次のエリアへ',2.4);}
   }else{
@@ -1526,10 +1530,10 @@ function step(dt){
     if(near) player.nearStation = s;
   }
 
-  if(skyLevel())stepSky(dt);if(engineLevel()){engineStep(dt);if(!running||downTime>0)return;}
+  if(toyLevel()){toyStep(dt);if(!running||downTime>0)return;}if(skyLevel())stepSky(dt);if(engineLevel()){engineStep(dt);if(!running||downTime>0)return;}
   // launch pad reaction
   const onLaunch = Math.abs(player.pos.x - launchPad.x) <= launchPad.w/2 && Math.abs(player.pos.z - launchPad.z) <= launchPad.d/2;
-  if(!factory() && !coopLevel() && !skyLevel() && !engineLevel() && player.mag && player.pol === launchPad.pol && onLaunch && player.ground && player.stage === 1 && player.canLaunch){
+  if(!factory() && !coopLevel() && !skyLevel() && !engineLevel() && !toyLevel() && player.mag && player.pol === launchPad.pol && onLaunch && player.ground && player.stage === 1 && player.canLaunch){
     player.vel.y = 7.6; player.vel.x = 0; player.vel.z = 8.6; player.ground = false; player.canLaunch = false;
     mmAudio.fx('launch');burst(player.pos.x, .2, player.pos.z, GOLD); notify('反発ジャンプ！',1.7);
   }
@@ -1587,7 +1591,7 @@ function step(dt){
   refreshBridge();
   if(player.ground && !onFloorXZ(player.pos.x,player.pos.z)){player.ground=false;}
 
-  if(!coopLevel() && !skyLevel() && !engineLevel() && player.ground && player.checkpoint===(factory()?4:2) && !gate.userData.bars.visible && (factory()?Math.hypot(player.pos.x,player.pos.z-147)<2.25:player.pos.z>49.5&&Math.abs(player.pos.x)<3)) finish();
+  if(!coopLevel() && !skyLevel() && !engineLevel() && !toyLevel() && player.ground && player.checkpoint===(factory()?4:2) && !gate.userData.bars.visible && (factory()?Math.hypot(player.pos.x,player.pos.z-147)<2.25:player.pos.z>49.5&&Math.abs(player.pos.x)<3)) finish();
 
   // visual updates
   playerMesh.position.copy(player.pos);
@@ -1643,7 +1647,7 @@ function updateCamera(dt){
   camera.lookAt(cameraFocus);
   if(engineLevel())engineUpdateOcclusion(camera.position,cameraFocus);
   sky.position.copy(camera.position);
-  if(factory()||coopLevel()||skyLevel()||engineLevel()){sun.position.set(player.pos.x+7,16+(skyLevel()?player.pos.y:0),player.pos.z+8);sun.target.position.set(player.pos.x,skyLevel()?player.pos.y:0,player.pos.z);groundPlane.position.z=player.pos.z;}
+  if(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()){sun.position.set(player.pos.x+7,16+(skyLevel()?player.pos.y:0),player.pos.z+8);sun.target.position.set(player.pos.x,skyLevel()?player.pos.y:0,player.pos.z);groundPlane.position.z=player.pos.z;}
   else{sun.position.set(7,16,8);sun.target.position.set(0,0,0);groundPlane.position.z=0;}
 }
 
@@ -1657,7 +1661,7 @@ function animate(t){
   if(running&&(!portraitMedia.matches||coopLevel())) step(dt); else if(!portraitMedia.matches) updateCamera(dt || 0.016), hideNoticeIfNeeded();
   animateSpots(dt);
   if(coopLevel())coopVisual(dt);
-  if(skyLevel())animateSky(dt);else if(engineLevel())animateEngine(dt);else animateRuins(dt);
+  if(skyLevel())animateSky(dt);else if(engineLevel())animateEngine(dt);else if(!toyLevel())animateRuins(dt);
   animateTemple(dt);animateAdventureGoal(dt);
   updateSparks(dt);
   updateSkinFX(dt);
@@ -1951,7 +1955,7 @@ function makeAdventureGoal(parent,x,y,z){
 }
 const factoryGoalMark=makeAdventureGoal(factoryDecor,0,0,147);
 const skyGoalMark=makeAdventureGoal(skyRoot,0,5.10,111);skyGoalMark.gem.visible=false;const skyGoalSign=skyGoalMark.g.children.find(o=>o.isSprite);skyGoalSign.position.set(0,6.5,0);skyGoalSign.scale.set(3.5,1.05,1);
-function animateAdventureGoal(dt){const m=factory()?factoryGoalMark:skyLevel()?skyGoalMark:engineLevel()?engineGoal:null;if(!m)return;m.gem.rotation.y+=dt;m.ring.material.emissiveIntensity=.62+.22*Math.sin(performance.now()*.003);}
+function animateAdventureGoal(dt){const m=factory()?factoryGoalMark:skyLevel()?skyGoalMark:engineLevel()?engineGoal:toyLevel()?toyGoal:null;if(!m)return;m.gem.rotation.y+=dt;m.ring.material.emissiveIntensity=.62+.22*Math.sin(performance.now()*.003);}
 // Sky guardians: lightweight ancient airborne sentinels, unique to STAGE 02.
 const skyGuardArmor=new THREE.MeshStandardMaterial({color:0xe0dfd0,roughness:.73,metalness:.12});
 const skyGuardMetal=new THREE.MeshStandardMaterial({color:0x819ea6,roughness:.47,metalness:.52});
@@ -2237,7 +2241,7 @@ function engineStepBall(b,dt){const near=player.pos.z>=([0,28,65][b.room]-7)&&pl
  const pullX=dx+b.shiftX,pullZ=dz+b.shiftZ,pullDist=Math.hypot(pullX,pullZ),magHeight=Math.abs(b.y-(player.pos.y+.8))<3.5;
  if(b.mode!=='fall'&&player.mag&&player.pol===b.pol&&d<5.1&&magHeight){engineBreakBall(b);return;}
  if(b.mode==='roll'&&player.mag&&player.pol!==b.pol&&pullDist<5.1&&magHeight){
-  // v0.31: stronger attraction, based on the visible ball rather than its unshifted rail position.
+  // v0.32: stronger attraction, based on the visible ball rather than its unshifted rail position.
   if(pullDist>.1){const shiftStep=Math.min(pullDist,dt*10.4),limit=3.6;
    const roomMin=[0,28,58][b.room],roomMax=[28,58,88][b.room];
    const nextX=clamp(b.shiftX-pullX/pullDist*shiftStep,-limit,limit),nextZ=clamp(b.shiftZ-pullZ/pullDist*shiftStep,-limit,limit);
@@ -2276,6 +2280,96 @@ function engineStep(dt){engineTime+=dt;
 function animateEngine(dt){if(!running||portraitMedia.matches)return;for(const {g,speed} of engGears)if(speed)g.rotateZ(dt*speed);}
 function engineHints(){return [['鉄球の転がる方向を見よう。','同極で磁力ONにすると鉄球が砕ける。色が違う鉄球は避けよう。'],['黄色い台にはボックスを運ぼう。','鉄球は加圧台を押せない。赤青のボックスを運び、両方の台を同時に緑にしよう。'],['狭い通路では逃げ場がない。','手前のマグスポで鉄球と同じ極性にし、落下してくる鉄球を磁力で壊しながら進もう。'],['チェンジガードの胸の時計を見よう。','胸の時計の光がなくなると極性が変わる。4体を同じ極性の磁力で倒すと扉が開く。部屋の4つのマグスポを使おう。'],['橋の手前にある磁力石を見よう。','装置の表示と磁力石の色を確認。同極で反発、異極で引き寄せ。マグスポで極性を切り替え、門が開くまで橋を回そう。']][Math.min(4,player.stage)];}
 
+// STAGE 04: dedicated toy world, with five distinct magnetic challenges.
+const toyRoot=new THREE.Group();world.add(toyRoot);toyRoot.visible=false;
+const toyMat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
+const toyWood=toyMat(0xd9b78a),toyCream=toyMat(0xf5ddab),toyRed=toyMat(0xd87572),toyBlue=toyMat(0x79aacb),toyGreen=toyMat(0x91b997),toyGold=toyMat(0xe6bd62),toyDark=toyMat(0x65747a),toyPal=[toyRed,toyBlue,toyGreen,toyGold];
+const toyFloors=[{x:0,z:8,w:24,d:16,y:0},{x:0,z:19,w:24,d:6,y:2.1},{x:0,z:27,w:24,d:10,y:0},{x:0,z:59,w:24,d:18,y:0},{x:0,z:86,w:24,d:12,y:3.2},{x:0,z:106,w:24,d:28,y:0},{x:0,z:136,w:24,d:32,y:0}];
+const toyCP=[{x:0,z:2,pol:1},{x:0,z:26,pol:1},{x:0,z:55,pol:1},{x:0,z:95,pol:1},{x:0,z:124,pol:1}];
+const toyStations=[{x:-5,z:7},{x:-5,z:27},{x:-5,z:63},{x:-7,z:96},{x:7,z:112},{x:-5,z:124},{x:5,z:132}];
+const toyBox=(x,y,z,w,h,d,m=toyWood,p=toyRoot)=>skyBlock(x,y,z,w,h,d,m,p);
+const toySign=(parent,x,y,z,txt,w=3)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(txt),transparent:true,depthWrite:false}));s.position.set(x,y,z);s.scale.set(w,w*.36,1);parent.add(s);return s;};
+for(const [k,p] of toyFloors.entries()){
+ toyBox(p.x,p.y-.75,p.z,p.w,1.35,p.d,toyWood);
+ const nx=8,nz=Math.ceil(p.d/3),w=p.w/nx,d=p.d/nz;
+ for(const [k,mat] of [toyCream,toyWood].entries()){const pts=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)if(((i+j)%3===0?0:1)===k)pts.push([-p.w/2+w*(i+.5),p.y-.055,p.z-p.d/2+d*(j+.5)]);const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(w-.035,.11,d-.035),mat,pts.length),matrix=new THREE.Matrix4();pts.forEach((a,i)=>mesh.setMatrixAt(i,matrix.makeTranslation(...a)));mesh.receiveShadow=true;toyRoot.add(mesh);}
+ // High painted rafters with an open central skylight. No shadow casting on the play area.
+ for(const side of [-1,1]){const roof=toyBox(side*8,p.y+12.1,p.z,8,.3,p.d,toyCream);roof.castShadow=false;}
+ for(const z of [p.z-p.d/2+1,p.z+p.d/2-1]){const beam=toyBox(0,p.y+12.2,z,24,.55,.65,toyPal[k%4]);beam.castShadow=false;}
+ // High, open-sided toy-room framing: no obstructing walls in the camera path.
+ for(const side of [-1,1]){for(const z of [p.z-p.d/2+1.1,p.z+p.d/2-1.1]){toyBox(side*11.55,p.y+5.8,z,.7,11.6,.75,toyPal[(k+2)%4]);toyBox(side*11.55,p.y+11.7,z,1.1,.5,1.1,toyCream);}toyBox(side*11.55,p.y+11.7,p.z,.8,.65,p.d,toyPal[k%4]);}
+}
+// Decorative oversized wooden blocks, beads and toy towers, outside the playable strip.
+for(let z=3,i=0;z<150;z+=7,i++)for(const side of [-1,1]){
+ const g=new THREE.Group();g.position.set(side*(14+(i%3)*1.5),0,z);toyRoot.add(g);const h=2.5+(i%4)*1.15;
+ toyBox(0,h/2,0,3.1,h,3.1,toyPal[(i+(side>0?1:0))%4],g);toyBox(0,h+.18,0,3.2,.36,3.2,toyCream,g);
+ if(i%3===0){const b=new THREE.Mesh(new THREE.SphereGeometry(1.1,20,12),toyPal[(i+1)%4]);b.position.y=h+1.4;g.add(b);}else{const c=new THREE.Mesh(new THREE.ConeGeometry(2,1.5,4),toyPal[(i+2)%4]);c.position.y=h+.95;c.rotation.y=Math.PI/4;g.add(c);}
+}
+toyStations.forEach((s,i)=>{s.id='toySpot'+i;makeStation(s);toyRoot.add(s.mesh);s.mesh.userData.sign.visible=false;});
+// Magnetic building blocks are guided along horizontal rails; their top faces are solid.
+const toyBlocks=[{x:-5,z:11.3,w:2.8,d:3.3,y:.75,pol:1},{x:5,z:14.6,w:2.8,d:3.3,y:1.45,pol:-1}].map(s=>{
+ const g=new THREE.Group();toyRoot.add(g);g.position.set(s.x,0,s.z);toyBox(0,s.y/2,0,s.w,s.y,s.d,s.pol===1?toyRed:toyBlue,g);toyBox(0,s.y-.06,0,s.w-.18,.12,s.d-.18,toyCream,g);toySign(g,0,s.y*.55,-s.d/2-.03,labelByPol(s.pol),1.2);
+ toyBox(0,.025,s.z,20,.05,.14,toyDark);toyBox(0,.035,s.z,2.9,.07,3.15,toyGold);return {...s,start:s.x,g,v:0};
+});
+// The train carries the player across a gap. An un-switched route returns to the station.
+const toyRailZ=32, toyRailEnd=50, toyRailX=0;
+for(const x of [-1.25,1.25])toyBox(x,-.65,41,.13,.15,22,toyDark);
+for(let z=30;z<=52;z+=1.3)toyBox(0,-.78,z,3.5,.13,.34,toyWood);
+// Visible branch to the return siding, matching the train path.
+for(let z=35;z<40.5;z+=.5){const x=(z-35)*.9;for(const side of [-1,1]){const rail=toyBox(x+side*1.25,-.65,z,.13,.15,.74,toyDark);rail.rotation.y=Math.atan(.9);}const tie=toyBox(x,-.78,z,3.5,.13,.25,toyWood);tie.rotation.y=Math.atan(.9);}
+toyBox(5,-.55,41.4,3.5,.25,.5,toyRed);
+const toyTrainG=new THREE.Group();toyRoot.add(toyTrainG);
+toyBox(0,-.36,0,4.2,.72,5.6,toyGreen,toyTrainG);toyBox(0,-.02,0,4.1,.04,5.45,toyCream,toyTrainG);
+for(const side of [-1,1])for(const z of [-1.65,1.65]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.59,.59,.28,16),toyDark);w.rotation.z=Math.PI/2;w.position.set(side*2.02,-.65,z);toyTrainG.add(w);}
+// Locomotive is a low nose, not a camera-obstructing cabin.
+toyBox(0,.36,2.25,3.5,.72,1.0,toyRed,toyTrainG);toyBox(0,1.02,2.25,.44,.65,.44,toyDark,toyTrainG);toyBox(0,.74,2.7,.8,.22,.12,toyGold,toyTrainG);
+// A miniature decorative locomotive circulates outside the stage, with no collisions.
+const toyScenicTrain=new THREE.Group();toyRoot.add(toyScenicTrain);toyBox(0,.43,0,1.8,.86,2.3,toyRed,toyScenicTrain);toyBox(0,1.1,-.55,1.75,.72,.95,toyBlue,toyScenicTrain);toyBox(0,1.2,.7,.42,.7,.42,toyDark,toyScenicTrain);for(const x of [-.93,.93])for(const z of [-.65,.65]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.16,12),toyDark);w.rotation.z=Math.PI/2;w.position.set(x,.35,z);toyScenicTrain.add(w);}let toyScenicTime=0;
+const toyTrain={x:0,z:30.8,w:4.2,d:5.6,y:0,g:toyTrainG,t:0,routed:false,phase:'wait',wait:3};
+const toySwitch={x:4,z:28.3,pol:1,ready:false};
+function toyDevice(x,z,pol,label){const g=new THREE.Group();toyRoot.add(g);g.position.set(x,0,z);toyBox(0,.38,0,1.25,.76,1.25,toyDark,g);const c=new THREE.Mesh(new THREE.OctahedronGeometry(.44),new THREE.MeshStandardMaterial({color:colorByPol(pol),emissive:colorByPol(pol),emissiveIntensity:.5}));c.position.y=1.05;g.add(c);toySign(g,0,1.9,0,label,2.6);return {g,c};}
+Object.assign(toySwitch,toyDevice(toySwitch.x,toySwitch.z,1,'線路切替 / N'));
+const toyRailLamp=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),new THREE.MeshStandardMaterial({color:0xe87570,emissive:0xe87570,emissiveIntensity:.7}));toyRailLamp.position.set(2,1.2,31);toyRoot.add(toyRailLamp);
+// Spring: opposite pole charges while standing on it, release launches to the upper deck.
+const toySpring={x:0,z:65.8,w:3.8,d:3.8,pol:-1,charge:0,was:false};
+const toySpringG=new THREE.Group();toyRoot.add(toySpringG);toySpringG.position.set(0,0,65.8);
+toyBox(0,.08,0,3.8,.16,3.8,toyBlue,toySpringG);const toyCoil=new THREE.Group();toySpringG.add(toyCoil);
+const coilPts=[];for(let i=0;i<=100;i++){const a=i/100*Math.PI*10;coilPts.push(new THREE.Vector3(Math.cos(a)*1.15,.12+i/100*.8,Math.sin(a)*1.15));}const coilCurve=new THREE.CatmullRomCurve3(coilPts);toyCoil.add(new THREE.Mesh(new THREE.TubeGeometry(coilCurve,100,.095,8,false),toyDark));
+const toySpringTop=toyBox(0,.12,0,3.55,.22,3.55,toyGold,toySpringG);toySign(toySpringG,0,2.6,0,'S / 引き寄せ',3.0);
+const toyChargeBars=Array.from({length:5},(_,i)=>toyBox(-1.2+i*.6,1.8,-.05,.42,.18,.15,toyCream,toySpringG));
+let toyFlight=null;
+// Toy guards reuse the proven collision/damage loop, with painted wood armour and wind-up keys.
+const toyGuards=[{x:-6,z:98,pol:1},{x:6,z:102,pol:-1},{x:-5,z:111,pol:-1},{x:5,z:115,pol:1}].map(s=>{
+ const g=makeGuard(s);toyRoot.add(g.root);g.body.traverse(m=>{if(m.isMesh){if(m.material===guardStone)m.material=toyWood;else if(m.material===guardTrim)m.material=toyGold;else if(m.material===guardJoint)m.material=toyDark;else if(m.material===guardMoss)m.material=toyGreen;}});
+ const key=new THREE.Group();key.position.set(0,1.35,-.55);g.body.add(key);toyBox(0,0,-.23,.15,.15,.55,toyGold,key);for(const x of [-.36,.36]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.26,.085,8,20),toyGold);ring.position.set(x,0,-.49);key.add(ring);}g.key=key;g.charge=0;g.dash=0;return g;
+});
+// The two domino chains are separate; each is triggered by same-pole repulsion.
+const toyDomino=[{x:-4,pol:1},{x:4,pol:-1}].map(s=>{const g=new THREE.Group();toyRoot.add(g);const parts=[];for(let i=0;i<8;i++){const p=new THREE.Group();p.position.set(s.x,0,134+i*1.15);g.add(p);toyBox(0,.84,0,1.1,1.68,.25,i===0?(s.pol===1?toyRed:toyBlue):toyPal[i%4],p);toyBox(0,1.35,-.14,.28,.26,.04,toyCream,p);parts.push(p);}toySign(g,s.x,2.5,133.4,labelByPol(s.pol)+' / 反発',2.4);return {...s,g,parts,t:-1,done:false};});
+const toyGateSpecs=[{z:120,open:false},{z:145,open:false}];
+for(const d of toyGateSpecs){d.g=new THREE.Group();d.g.position.set(0,0,d.z);toyRoot.add(d.g);for(let i=0;i<8;i++)toyBox(-10.5+i*3,1.35,0,2.95,2.7,.55,toyPal[i%4],d.g);}
+// Toy castle silhouette and unmistakable goal platform.
+for(const side of [-1,1]){toyBox(side*7,3,149,3.5,6,3.5,toyBlue);const roof=new THREE.Mesh(new THREE.ConeGeometry(2.7,2.8,4),toyRed);roof.rotation.y=Math.PI/4;roof.position.set(side*7,7.35,149);toyRoot.add(roof);}
+toyBox(0,5.7,150,10,1.5,2.0,toyCream);toySign(toyRoot,0,7.1,150,'MAG TOY CASTLE',5.0);
+const toyGoal=makeAdventureGoal(toyRoot,0,0,149);toyGoal.g.children.find(o=>o.isSprite).position.y=4.4;
+function configureToy(){toyRoot.visible=toyLevel();if(!toyLevel())return;groundPlane.visible=false;temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(s=>s.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');scene.background.setHex(0xf2dcb6);sky.material.color.setHex(0xf2dcb6);scene.fog.color.setHex(0xf2dcb6);scene.fog.near=32;scene.fog.far=85;hemi.groundColor.setHex(0xc1a68b);sun.color.setHex(0xffe9c9);}
+function resetToy(){toyFlight=null;for(const b of toyBlocks){b.x=b.start;b.v=0;b.g.position.x=b.x;}Object.assign(toyTrain,{x:0,z:30.8,t:0,routed:false,phase:'wait',wait:3});toyTrainG.position.set(0,0,30.8);toySwitch.ready=false;toySwitch.c.material.emissiveIntensity=.5;toyRailLamp.material.color.setHex(0xe87570);toyRailLamp.material.emissive.setHex(0xe87570);toySpring.charge=0;toySpring.was=false;for(const b of toyChargeBars)b.material=toyCream;for(const g of toyGuards){g.mode='idle';g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.phase=g.flight=g.charge=g.dash=0;g.key.rotation.z=0;for(const part of [...g.arms,...g.legs])part.rotation.set(0,0,0);}for(const d of toyDomino){d.t=-1;d.done=false;for(const p of d.parts)p.rotation.x=0;}for(const d of toyGateSpecs){d.open=false;d.g.visible=true;d.g.position.y=0;}}
+function toySupport(x,z,maxY=Infinity){let y=-Infinity;for(const p of [...toyFloors,...toyBlocks,toyTrain])if(p.y<=maxY&&withinBox(x,z,p))y=Math.max(y,p.y);return y;}
+function toyMoveAxis(axis,delta){let d=delta;const p=player.pos;for(const b of [...toyBlocks,...toyFloors.filter(s=>s.y>0)])if(p.y<b.y-.12)d=clipAxis(p,axis,d,b,b.w/2+.32,b.d/2+.32);for(const g of toyGateSpecs)if(!g.open||g.g.position.y> -2.65)d=clipAxis(p,axis,d,{x:0,z:g.z},12.45,.78);const old=p[axis];p[axis]=clamp(old+d,axis==='x'?-11.65:.35,axis==='x'?11.65:151.5);if(Math.abs(p[axis]-old-delta)>1e-6)player.vel[axis]=0;}
+function toyAdvanceTrain(dt){toyScenicTime+=dt;const a=toyScenicTime*.13;toyScenicTrain.position.set(22,0,76+65*Math.sin(a));toyScenicTrain.rotation.y=Math.cos(a)>0?0:Math.PI;const t=toyTrain;const oldZ=t.z,oldX=t.x;const riding=player.ground&&Math.abs(player.pos.y)<.12&&withinBox(player.pos.x,player.pos.z,t);if(t.phase==='wait'){t.wait-=dt;if(t.wait<=0){t.phase='out';t.routed=toySwitch.ready;}}else if(t.phase==='out'){t.z=Math.min(t.routed?51.3:40.5,t.z+dt*3.8);if(!t.routed)t.x=Math.min(5,Math.max(0,(t.z-35)*.9));if(t.z>=(t.routed?51.3:40.5)){t.phase='stop';t.wait=3.4;}}else if(t.phase==='stop'){t.wait-=dt;if(t.wait<=0)t.phase='back';}else if(t.phase==='back'){t.z=Math.max(30.8,t.z-dt*3.8);t.x=Math.max(0,(t.z-35)*.9)*(t.routed?0:1);if(t.z<=30.8){t.x=0;t.phase='wait';t.wait=3.4;}}t.g.position.set(t.x,0,t.z);if(riding){player.pos.x+=t.x-oldX;player.pos.z+=t.z-oldZ;}}
+function toyGuardStep(dt){for(const g of toyGuards){if(g.mode==='dead')continue;const a=g.root.position;if(g.mode==='fly'){g.flight+=dt;a.x=clamp(a.x+g.vx*dt,-10.7,10.7);a.z=clamp(a.z+g.vz*dt,93.5,119);a.y=Math.sin(Math.min(1,g.flight/.5)*Math.PI)*.8;g.body.rotation.z=g.flight;if(g.flight>=.5){burst(a.x,1,a.z,colorByPol(g.pol));g.mode='dead';g.root.visible=false;}continue;}const dx=player.pos.x-a.x,dz=player.pos.z-a.z,d=Math.hypot(dx,dz);if(d<10)g.mode='awake';if(g.mode==='idle')continue;if(player.mag&&player.pol===g.pol&&d<3.5&&player.pos.y<1.7){g.mode='fly';g.flight=0;g.vx=-dx/Math.max(.1,d)*8;g.vz=-dz/Math.max(.1,d)*8;mmAudio.fx('guard');continue;}g.phase+=dt;g.root.rotation.y=Math.atan2(dx,dz);let speed=1.7;if(g.dash>0){g.dash-=dt;speed=5.7;g.key.rotation.z+=dt*15;}else if(g.charge>0){g.charge-=dt;speed=0;g.key.rotation.z+=dt*22;if(g.charge<=0){g.dash=.7;g.phase=0;mmAudio.fx('launch');}}else{g.key.rotation.z+=dt*2;if(d<7&&g.phase>2.5){g.charge=.65;g.phase=0;}}if(player.mag&&player.pol!==g.pol&&d<5)speed+=1.7;if(d>.95){a.x=clamp(a.x+dx/d*speed*dt,-10.7,10.7);a.z=clamp(a.z+dz/d*speed*dt,93.5,119);}g.legs.forEach((l,i)=>l.rotation.x=Math.sin(g.phase*8+i*Math.PI)*.38);const hx=player.pos.x-a.x,hz=player.pos.z-a.z,hd=Math.hypot(hx,hz);if(hd<1.24&&player.pos.y<1.2)loseCore(hx/Math.max(.1,hd),hz/Math.max(.1,hd));if(downTime>0)return;}}
+function toyStep(dt){const p=player.pos;
+ if(player.ground){const n=p.z>=121?4:p.z>=93?3:p.z>=50?2:p.z>=22?1:0;if(n>player.checkpoint){player.checkpoint=player.stage=n;mmAudio.fx('check');}}
+ if(p.z<16){if(adventureTutorial('toyblocks','マグブロック','赤と青の大きな積み木は横方向に動きます。<br>磁力で中央の黄色い目印へ移動させ、高さの違う積み木をジャンプで登ってみましょう。'))return;for(const b of toyBlocks){const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz),old=b.x;const active=player.mag&&d<7.2&&d>.15&&p.y<b.y+.15;if(active)b.v=clamp(b.v+(player.pol===b.pol?1:-1)*dx/d*6*dt,-3.5,3.5);else b.v=0;let move=b.v*dt;if(p.y<b.y-.1)move=clipAxis(b,'x',move,p,b.w/2+.43,b.d/2+.43);b.x=clamp(b.x+move,-8,8);b.g.position.x=b.x;if(player.ground&&Math.abs(p.y-b.y)<.15&&Math.abs(p.x-old)<b.w/2&&Math.abs(p.z-b.z)<b.d/2)p.x+=b.x-old;}}
+ if(p.z>=22&&p.z<50){if(adventureTutorial('toytrain','マグトレイン','線路の切替装置に同じN極の磁力を当てると、電車が向こう岸に向かいます。<br>緑のランプを確認して、駅で電車に乗りましょう。'))return;if(!toySwitch.ready&&player.mag&&player.pol===toySwitch.pol&&Math.hypot(p.x-toySwitch.x,p.z-toySwitch.z)<3.0){toySwitch.ready=true;toySwitch.c.material.emissiveIntensity=1.7;toyRailLamp.material.color.setHex(0x8ee9a8);toyRailLamp.material.emissive.setHex(0x8ee9a8);mmAudio.fx('pad');}}
+ if(p.z>=50&&p.z<80){if(adventureTutorial('toyspring','マグスプリング','黄色いバネ台に乗り、S極の装置をN極で引き寄せましょう。<br>光が5つたまったら、磁力をOFFにすると高い場所へ飛べます。溜める長さで高さが変わります。'))return;const on=player.ground&&withinBox(p.x,p.z,toySpring)&&p.y<.2;const active=on&&player.mag&&player.pol!==toySpring.pol;if(active)toySpring.charge=Math.min(1,toySpring.charge+dt*.62);else if(toySpring.was&&on&&!player.mag&&toySpring.charge>.12){const c=toySpring.charge;player.vel.y=6.2+6.2*c;player.ground=false;toyFlight={vx:0,vz:7.5+3.8*c};mmAudio.fx('launch');burst(p.x,.3,p.z,GOLD);toySpring.charge=0;}else if(!active)toySpring.charge=0;toySpring.was=active;}
+ toyCoil.scale.y=.2+.45*(1-toySpring.charge);toySpringTop.position.y=.12+.10*(1-toySpring.charge);toyChargeBars.forEach((b,i)=>b.material=toySpring.charge>=(i+1)/5-.001?toyGreen:toyCream);
+ if(p.z>=93&&p.z<120){if(adventureTutorial('toyguard','トイガード出現！','背中のゼンマイが高速回転したら突進の合図。<br>同じ極性で反発させて倒しましょう。4体を倒すと扉が開きます。'))return;toyGuardStep(dt);if(downTime>0)return;if(toyGuards.every(g=>g.mode==='dead')&&!toyGateSpecs[0].open){toyGateSpecs[0].open=true;mmAudio.fx('bridge');}}
+ if(p.z>=121){if(adventureTutorial('toydomino','磁力ドミノ','赤と青の先頭ドミノを、それぞれ同じ極性で反発させて倒しましょう。<br>2つの連鎖が完成すると城への扉が開きます。'))return;for(const d of toyDomino){if(d.t<0&&player.mag&&player.pol===d.pol&&Math.hypot(p.x-d.x,p.z-134)<3.1&&p.z<134){d.t=0;mmAudio.fx('pad');}if(d.t>=0&&!d.done){d.t+=dt;for(const [i,b] of d.parts.entries())b.rotation.x=clamp((d.t-i*.19)/.25,0,1)*Math.PI*.48;if(d.t>=1.7){d.done=true;mmAudio.fx('bridge');}}}if(toyDomino.every(d=>d.done)&&!toyGateSpecs[1].open){toyGateSpecs[1].open=true;mmAudio.fx('bridge');}}
+ for(const d of toyGateSpecs)if(d.open){d.g.position.y=Math.max(-2.8,d.g.position.y-dt*10);d.g.visible=d.g.position.y> -2.8;}
+ if(player.ground&&toyGateSpecs.every(d=>d.open)&&engineGoalReached(p,toyGoal.g.position))finish();
+}
+function toyHints(){return [['積み木の高さと黄色い目印を見よう。','磁力で2つの積み木を中央へ動かして、低い方から順にジャンプで登ろう。'],['線路のランプを見よう。','N極で線路切替装置を反発させてから電車に乗ろう。'],['バネ台に磁力をためよう。','N極でS極のバネを引き寄せ、5つ点灯してから磁力OFF。奥の高台に飛ぼう。'],['ゼンマイが速く回ると突進する。','同極で反発し、4体を倒すと扉が開く。'],['2列のドミノがある。','先頭の色と同じ極性でそれぞれ反発させよう。']][Math.min(4,player.stage)];}
+
 // Original procedural audio, no external audio assets or copyrighted melodies.
 const audioDefaults={music:.36,sfx:.72};
 let audioPrefs={...audioDefaults};
@@ -2312,6 +2406,7 @@ const mmAudio=(()=>{
  }}
  // Original folk-inspired 6/8 tunes; no sampled music or borrowed song melody.
  const folk={
+ toy:{base:329.63,step:.30,notes:[0,4,7,9,7,4,2,4,7,4,2,null,5,9,12,9,7,5,4,7,9,7,4,null,0,2,4,7,9,12,11,9,7,4,2,null,5,4,2,0,2,4,7,4,2,0,null,null],chords:[0,0,5,0,0,5,-2,0]},
  engine:{base:220,step:.34,notes:[0,3,5,7,5,3,0,2,3,2,0,null,7,5,3,2,3,5,7,10,9,7,5,null,0,3,7,5,3,0,2,3,5,7,3,null,5,3,2,0,-2,0,3,2,0,null,null,null],chords:[0,0,5,-2,0,5,-2,0]},
  title:{base:293.66,step:.30,notes:[0,2,5,7,null,5,2,0,-2,0,null,null,5,7,9,10,9,7,5,2,0,2,null,null,7,9,10,12,null,10,9,7,5,7,null,null,5,2,0,-2,0,2,5,2,0,null,null,null],chords:[0,0,5,-2,0,5,-2,0]},
  forest:{base:293.66,step:.32,notes:[0,2,3,7,null,5,3,2,0,2,null,null,5,7,9,7,5,3,2,3,5,2,0,null,7,9,10,12,10,9,7,5,3,5,null,null,2,3,5,3,2,0,-2,0,2,0,null,null],chords:[0,-2,5,0,0,-2,5,0]},
@@ -2323,12 +2418,12 @@ const mmAudio=(()=>{
   for(const [h,amp] of partials){const o=ctx.createOscillator(),a=ctx.createGain();o.type='sine';o.frequency.value=f*h;a.gain.value=amp;o.connect(a).connect(g);o.start(t);o.stop(t+d+.025);}
  }
  function music(k,t){if(t<nextNote)return;const tune=folk[k]||folk.forest,idx=noteIndex%tune.notes.length,n=tune.notes[idx],root=tune.chords[Math.floor(idx/6)],hz=n=>tune.base*Math.pow(2,n/12);
-  if(n!==null){const hold=tune.notes[(idx+1)%tune.notes.length]===null?1.75:.91;folkNote(hz(n),tune.step*hold,.065,'flute');}
+  if(n!==null){const hold=tune.notes[(idx+1)%tune.notes.length]===null?1.75:.91;folkNote(hz(n),tune.step*hold,k==='toy'?.046:.065,k==='toy'?'harp':'flute');}
   const beat=idx%6,arp=[-12,-5,0,-5,0,7];folkNote(hz(root+arp[beat]),tune.step*(beat===0?2.5:1.3),beat===0?.034:.019,'harp');
   if(beat===0)folkNote(hz(root-12),tune.step*5.8,.023,'flute');
   noteIndex++;nextNote=t+tune.step;
  }
- function tick(dt){if(!ctx)return;const active=ready()&&!portraitMedia.matches;const live=active&&running&&screen==='practice'&&!player.falling&&downTime<=0&&magCores>0;const menu=isTitleMenu();const k=menu?'title':engineLevel()?'engine':skyLevel()?'sky':factory()&&player.stage>=1?'temple':'forest';const audible=active&&(live||menu);smooth(master.gain,active? .85:0,.10);smooth(hum.g.gain,live&&player.mag?.045:0,.08);smooth(hum.o.frequency,94+Math.sin(ctx.currentTime*3)*7,.1);
+ function tick(dt){if(!ctx)return;const active=ready()&&!portraitMedia.matches;const live=active&&running&&screen==='practice'&&!player.falling&&downTime<=0&&magCores>0;const menu=isTitleMenu();const k=menu?'title':toyLevel()?'toy':engineLevel()?'engine':skyLevel()?'sky':factory()&&player.stage>=1?'temple':'forest';const audible=active&&(live||menu);smooth(master.gain,active? .85:0,.10);smooth(hum.g.gain,live&&player.mag?.045:0,.08);smooth(hum.o.frequency,94+Math.sin(ctx.currentTime*3)*7,.1);
  if(k!==sceneKey){sceneKey=k;nextNote=0;noteIndex=0;}if(audible){music(k,ctx.currentTime);}if(live){const p=player.pos;if(prevPos&&dt>0){const distance=Math.hypot(p.x-prevPos.x,p.z-prevPos.z);if(player.ground&&!prevGround&&Math.abs(p.y-prevPos.y)<2)fx('land');if(player.ground&&prevGround&&distance<.45){footDistance+=distance;if(footDistance>.85){fx('step');footDistance=0;}}else footDistance=0;}prevPos={x:p.x,y:p.y,z:p.z};prevGround=player.ground;}else{prevPos=null;footDistance=0;}}
  function reset(){prevPos=null;footDistance=0;prevGround=true;}
  function silence(){if(ctx){smooth(master.gain,0,.025);smooth(hum.g.gain,0,.025);}}
