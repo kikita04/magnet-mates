@@ -88,7 +88,7 @@ html:has(#overlay.profile-screen:not([hidden])),body:has(#overlay.profile-screen
 #overlay.menu-screen .panel{background:#f9f6eaeF;border-color:#f8f1da;color:#254d42;max-height:94dvh;overflow-y:auto;touch-action:pan-y}
 #overlay.menu-screen .mode-choice{background:#355d4d}.panel .stage-locked:disabled{background:#778680;opacity:.65;cursor:default}
 .panel .stage-theme-0:not(:disabled){background:#47764b!important}.panel .stage-theme-1{background:#62899e!important}.panel .stage-theme-2{background:#8a6b4a!important}.panel .stage-theme-3{background:#b8736c!important}.panel .stage-theme-4{background:#747fae!important}
-.skin-thumb{width:100%;height:clamp(40px,16vh,86px);object-fit:contain;display:block;border-radius:7px}.skin-screen .panel{max-width:800px!important}
+.panel .skin-option:disabled{opacity:1;cursor:default;background:#e1e7e4}.reward-condition{font-size:10px;line-height:1.35;font-weight:800;color:#38535a}.skin-thumb{width:100%;height:clamp(40px,16vh,86px);object-fit:contain;display:block;border-radius:7px}.skin-screen .panel{max-width:800px!important}
 html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([hidden])),#app:has(#overlay.menu-screen:not([hidden])),#overlay.menu-screen{touch-action:pan-y}
 /* Exploration HUD: tutorial prompts remain exclusive to training. */
 #hud.exploration .mission,#hud.exploration #lookHint,#hud.exploration #notice{display:none}
@@ -129,7 +129,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 
 .audio-row{display:grid;grid-template-columns:66px minmax(80px,1fr) 44px;gap:9px;align-items:center;text-align:left;margin:14px 0;font-size:13px;font-weight:700}.audio-row input[type=range]{width:100%;accent-color:#478b72;touch-action:pan-x}.audio-row output{text-align:right;font-variant-numeric:tabular-nums}
 
-/* v0.49: full-width stage selection, independently scrollable list */
+/* v0.50: full-width stage selection, independently scrollable list */
 #overlay.stage-screen{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(135deg,#182f2cde,#243c46da);touch-action:pan-y}
 #overlay.stage-screen .panel{width:100%;height:100%;max-width:none;max-height:none;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:10px 14px;border-radius:18px;background:#f7f5eaf5;text-align:left;touch-action:pan-y}
 html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not([hidden])),#app:has(#overlay.stage-screen:not([hidden])){touch-action:pan-y}
@@ -137,7 +137,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){#overlay.menu-screen.stage-screen .panel{padding:8px 12px;gap:6px}.stage-screen .stage-card{min-height:80px;padding:6px 9px;gap:8px}.stage-card-art{width:65px;height:62px;flex-basis:65px}.stage-card-copy{gap:1px}.stage-card-no{line-height:1.1}.stage-card-name{font-size:clamp(15px,2.15vw,19px);line-height:1.15}.stage-card-desc{line-height:1.15}.stage-card-state{padding:2px 6px;line-height:1.15}.stage-card-bottom{margin-top:1px}.stage-screen .stage-mode-tabs button{padding:7px 14px}.stage-screen .stage-footer button{padding:7px 11px}}
 @media(max-width:570px){.stage-grid{grid-template-columns:1fr}.stage-header{gap:5px}.stage-screen .stage-mode-tabs button{padding:7px 10px}.stage-footer-note{display:none}}
 
-/* v0.49: dominant stage numbers; retain the existing two-column layout */
+/* v0.50: dominant stage numbers; retain the existing two-column layout */
 .stage-index{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;flex:0 0 64px;min-width:0;gap:2px;padding:4px 3px;border-radius:9px;background:#142b304d;color:#fff;text-shadow:0 2px 3px #10231e55;}
 .stage-index-label{font-size:9px;letter-spacing:.14em;font-weight:900;line-height:1.1;color:#fffdf1;}
 .stage-index-number{font-size:44px;font-weight:950;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;}
@@ -151,7 +151,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){.stage-index{flex-basis:58px;}.stage-index-number{font-size:40px;}.stage-card-art{width:52px;flex-basis:52px;height:54px;}.stage-progress-count b{font-size:19px;}}
 @media(min-width:571px) and (max-width:740px){.stage-screen .stage-card{gap:6px;}.stage-card-art{width:40px;flex-basis:40px;height:46px;}.stage-index{flex-basis:52px;}.stage-index-number{font-size:36px;}.stage-index.training .stage-index-number{font-size:20px;}.stage-card-no{font-size:8px;}}
 
-/* v0.49 difficulty selection and independent time trial records */
+/* v0.50 difficulty selection and independent time trial records */
 .stage-best{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff1bd;white-space:nowrap}
 .difficulty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0;align-items:stretch}
 .difficulty-screen .difficulty-option{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:7px;padding:12px;text-align:left;margin:0;border-radius:12px;background:var(--diff-bg);color:#fff;min-width:0;min-height:145px;box-shadow:none;border:1px solid #ffffff55;touch-action:manipulation}
@@ -165,7 +165,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.49</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.50</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -1351,18 +1351,21 @@ function showNickname(){
   $('#nicknameCancel').onclick=()=>{input.blur();showTitle();};refresh();
 }
 const skinThumbs=new Map();
-function realSkinThumb(id,pole){
- const key=pole+id;if(skinThumbs.has(key))return skinThumbs.get(key);
+function realSkinThumb(id,pole,locked=false){
+ const key=pole+id+(locked?':silhouette':':color');if(skinThumbs.has(key))return skinThumbs.get(key);
  const oldPol=player.pol,oldSkin=skins[pole],oldPos=playerMesh.position.clone(),oldRot=playerMesh.rotation.clone();
  const preview=new THREE.Scene();preview.background=new THREE.Color(0xe7eee7);preview.add(new THREE.HemisphereLight(0xffffff,0x929d9f,2));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(3,5,4);preview.add(light);
  const cam=new THREE.PerspectiveCamera(38,1,.1,30);cam.position.set(3,2.5,6.2);cam.lookAt(0,1.4,0);
- const oldSize=renderer.getSize(new THREE.Vector2()),oldRatio=renderer.getPixelRatio();let url='';
- try{player.pol=pole==='N'?1:-1;skins[pole]=id;setPlayerColors();preview.add(playerMesh);playerMesh.position.set(0,0,0);playerMesh.rotation.set(0,.12,0);renderer.setPixelRatio(1);renderer.setSize(160,160,false);renderer.render(preview,cam);url=renderer.domElement.toDataURL('image/png');}
- catch(e){}finally{world.add(playerMesh);player.pol=oldPol;skins[pole]=oldSkin;setPlayerColors();playerMesh.position.copy(oldPos);playerMesh.rotation.copy(oldRot);renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);}
+ const oldSize=renderer.getSize(new THREE.Vector2()),oldRatio=renderer.getPixelRatio();let url='';const hiddenSprites=[];const silhouette=locked?new THREE.MeshBasicMaterial({color:0x27363b,side:THREE.DoubleSide}):null;if(locked)preview.overrideMaterial=silhouette;
+ try{player.pol=pole==='N'?1:-1;skins[pole]=id;setPlayerColors();preview.add(playerMesh);if(locked)playerMesh.traverse(o=>{if(o.isSprite&&o.visible){hiddenSprites.push(o);o.visible=false;}});playerMesh.position.set(0,0,0);playerMesh.rotation.set(0,.12,0);renderer.setPixelRatio(1);renderer.setSize(160,160,false);renderer.render(preview,cam);url=renderer.domElement.toDataURL('image/png');}
+ catch(e){}finally{for(const o of hiddenSprites)o.visible=true;silhouette?.dispose();world.add(playerMesh);player.pol=oldPol;skins[pole]=oldSkin;setPlayerColors();playerMesh.position.copy(oldPos);playerMesh.rotation.copy(oldRot);renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);}
  if(url)skinThumbs.set(key,url);return url;
 }
 function skinPreview(id,pole){
-  if(id.startsWith('reward_')){const [,stage,d]=id.split('_');const c='#'+REWARD_SPECS[stage][3].toString(16).padStart(6,'0');return `<svg viewBox="0 0 90 94" aria-hidden="true"><rect x="17" y="18" width="56" height="43" rx="18" fill="${d==='expert'?'#29323a':c}"/><rect x="25" y="30" width="40" height="19" rx="8" fill="#294348"/><rect x="26" y="60" width="38" height="23" rx="9" fill="${c}"/><text x="45" y="74" fill="white" text-anchor="middle" font-size="16">${pole}</text></svg>`;}const thumb=realSkinThumb(id,pole);if(thumb)return `<img class="skin-thumb" src="${thumb}" alt="">`;
+  if(id.startsWith('reward_')){const locked=!skinUnlocked(id),thumb=realSkinThumb(id,pole,locked);if(thumb)return `<img class="skin-thumb" src="${thumb}" alt="${locked?'未解放スキンのシルエット':''}">`;
+   const [,stage,d]=id.split('_'),c=locked?'#27363b':d==='expert'?'#29323a':'#'+REWARD_SPECS[stage][3].toString(16).padStart(6,'0');
+   const shape={factory:'<path d="M23 24L18 7L37 18L45 5L54 18L72 7L67 24Z"/>',sky:'<circle cx="27" cy="20" r="12"/><circle cx="45" cy="15" r="13"/><circle cx="63" cy="20" r="12"/>',engine:'<circle cx="45" cy="57" r="31"/>',toy:'<path d="M64 58H87V74H64Z"/>',temple5:'<ellipse cx="45" cy="8" rx="22" ry="5"/><path d="M19 43L4 26L15 63M71 43L86 26L75 63"/>',aqua:'<path d="M35 22L45 2L55 22M18 28L4 17L11 51M72 28L86 17L79 51"/>'}[stage];
+   return `<svg viewBox="0 0 90 94" aria-hidden="true"><g fill="${c}">${shape}<rect x="17" y="18" width="56" height="43" rx="18"/><rect x="26" y="55" width="38" height="26" rx="9"/><rect x="13" y="54" width="13" height="22" rx="5"/><rect x="64" y="54" width="13" height="22" rx="5"/><rect x="28" y="76" width="14" height="14" rx="5"/><rect x="48" y="76" width="14" height="14" rx="5"/></g>${locked?'':`<rect x="25" y="30" width="40" height="19" rx="8" fill="#294348"/><text x="45" y="74" fill="white" text-anchor="middle" font-size="16">${pole}</text>`}</svg>`;}const thumb=realSkinThumb(id,pole);if(thumb)return `<img class="skin-thumb" src="${thumb}" alt="">`;
   const c=pole==='N'?'#dd5b60':'#438bdb',head=pole==='N'?'#e87b83':'#77b4ef';
   if(fxStyles[id]){
     const accent='#'+fxStyles[id].color.toString(16).padStart(6,'0');
@@ -1376,7 +1379,7 @@ function skinPreview(id,pole){
   return `<svg viewBox="0 0 90 94" aria-hidden="true"><ellipse cx="45" cy="88" rx="24" ry="4" fill="#888" opacity=".2"/>${id==='cat'?`<path d="M63 70Q87 78 81 53" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`:''}<g fill="${c}"><rect x="29" y="68" width="13" height="19" rx="6"/><rect x="48" y="68" width="13" height="19" rx="6"/><rect x="15" y="48" width="12" height="26" rx="6"/><rect x="63" y="48" width="12" height="26" rx="6"/><rect x="24" y="43" width="42" height="34" rx="14"/></g>${ear}${helm}<circle cx="45" cy="65" r="9" fill="#fff"/><text x="45" y="69" font-size="12" font-weight="bold" text-anchor="middle" fill="${c}">${pole}</text></svg>`;
 }
 function showSkins(){
-  const side=k=>`<section class="skin-side" style="--pole:${k==='N'?'#dd5b60':'#438bdb'}"><h3 style="color:var(--pole)">${k}極スキン</h3><div class="skin-options">${skinCatalog[k].map(a=>`<button class="skin-option" data-pole="${k}" data-skin="${a.id}" aria-pressed="${skins[k]===a.id}" ${skinUnlocked(a.id)?'':'disabled'}>${skinPreview(a.id,k)}<span>${a.name}</span>${a.reward?`<small>${skinUnlocked(a.id)?'獲得済み':'🔒 '+a.d+' '+formatRunTime(rewardTarget(a.stage,a.d))}</small>`:''}${a.reward?'<small class="fx-label">限定・特殊演出</small>':a.fx?`<small class="fx-label">${a.fx}・特殊演出</small>`:'<small class="fx-label basic-label">通常</small>'}</button>`).join('')}</div></section>`;
+  const side=k=>`<section class="skin-side" style="--pole:${k==='N'?'#dd5b60':'#438bdb'}"><h3 style="color:var(--pole)">${k}極スキン</h3><div class="skin-options">${skinCatalog[k].map(a=>`<button class="skin-option" data-pole="${k}" data-skin="${a.id}" aria-pressed="${skins[k]===a.id}" ${skinUnlocked(a.id)?'':'disabled'}>${skinPreview(a.id,k)}<span>${a.reward&&!skinUnlocked(a.id)?'？？？':a.name}</span>${a.reward?`<small class="reward-condition">${skinUnlocked(a.id)?'獲得済み':'🔒 STAGE '+String(SOLO_STAGES.indexOf(a.stage)+1).padStart(2,'0')+' '+a.d+'<br>'+formatRunTime(rewardTarget(a.stage,a.d))+'以内にクリア'}</small>`:''}${a.reward?'<small class="fx-label">限定・特殊演出</small>':a.fx?`<small class="fx-label">${a.fx}・特殊演出</small>`:'<small class="fx-label basic-label">通常</small>'}</button>`).join('')}</div></section>`;
   showPanel('skins',`<h2>スキン設定</h2><p>N極・S極を別々に選択。通常スキン16種＋タイムアタック報酬。性能差なし。</p><div class="skin-columns">${side('N')}${side('S')}</div><div class="skin-summary" id="skinSummary"></div><button class="secondary" id="skinBack">決定・タイトルへ</button>`);
   const summary=()=>{$('#skinSummary').textContent='N：'+skinCatalog.N.find(a=>a.id===skins.N).name+' ／ S：'+skinCatalog.S.find(a=>a.id===skins.S).name;};
   const buttons=[...document.querySelectorAll('.skin-option')];
@@ -1621,7 +1624,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.49';
+  $('#levelLabel').textContent=levelName()+' / v0.50';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -3037,16 +3040,45 @@ aqWall(-3.7,.1,130.5,10.6,6.0,.65);aqWall(3.7,.1,134.5,10.6,6.0,.65);
 aqFloor(-6,2.25,128.9,3.4,2.6);aqFloor(6,2.25,132.3,3.4,2.6);aqFloor(-6,2.25,136.8,3.4,2.6);
 const aqVortex=new THREE.Group();aqVortex.position.set(6.6,-.015,58.7);aquaRoot.add(aqVortex);for(let i=0;i<4;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.4+i*.43,.045,5,36,Math.PI*1.5),new THREE.MeshBasicMaterial({color:0xd1f8f2,transparent:true,opacity:.62,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.rotation.z=i*.8;aqVortex.add(ring);} 
 const aquaGoal=makeAdventureGoal(aquaRoot,0,3.5,142);let aqClock=0,aqWheelAngle=0,aqSwim=false;
+// Current direction markings: bright arrows on the actual water surface.
+const aqFlowGeo=new THREE.BufferGeometry();
+aqFlowGeo.setAttribute('position',new THREE.Float32BufferAttribute([
+ -.13,0,-.65,.13,0,-.65,.13,0,.12, -.13,0,-.65,.13,0,.12,-.13,0,.12,
+ -.47,0,.05,.47,0,.05,0,0,.76
+],3));aqFlowGeo.computeVertexNormals();
+const aqFlowMat=new THREE.MeshBasicMaterial({color:0xe1ffff,transparent:true,opacity:.92,depthWrite:false,side:THREE.DoubleSide});
+const aqFlowShadow=new THREE.MeshBasicMaterial({color:0x175965,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide});
+function aqCurrent(r,x,z,t=difficultyTier(),clock=aqClock){
+ let vx=0,vz=0;
+ if(r.i===1)vz=-[3.5,4.0,4.5][t];
+ if(r.i===2){vz=-[3.0,3.7,4.4][t];vx=Math.sin(clock*1.7)*.85;const dx=6.6-x,dz=58.7-z,d=Math.hypot(dx,dz);if(d<3.6&&d>.05){const f=(1-d/3.6)*[3.0,4.2,5.4][t];vx+=dx/d*f;vz+=dz/d*f;}}
+ return {vx,vz};
+}
+for(const r of aquaRooms){r.flowMarks=[];if(![1,2].includes(r.i))continue;
+ for(let col=0;col<6;col++)for(let row=0;row<4;row++){
+  const g=new THREE.Group(),back=new THREE.Mesh(aqFlowGeo,aqFlowShadow),front=new THREE.Mesh(aqFlowGeo,aqFlowMat);
+  back.scale.set(1.28,1,1.13);back.renderOrder=4;front.position.y=.009;front.renderOrder=5;g.add(back,front);aquaRoot.add(g);
+  const x=-7.0+col*2.75,z=r.z+8.1+row*2.55+(col%2)*.28;g.position.set(x,r.level+.045,z);r.flowMarks.push({g,x,z,homeX:x,homeZ:z});
+ }
+}
+function aqUpdateFlow(r,dt,reset=false){for(const m of r.flowMarks){
+ if(reset){m.x=m.homeX;m.z=m.homeZ;}
+ const {vx,vz}=aqCurrent(r,m.x,m.z);m.x+=vx*dt*.56;m.z+=vz*dt*.56;
+ // Recycle at the opposite end of the pool, never on the stone banks.
+ if(m.z<r.z+8||m.z>r.z+17||Math.abs(m.x)>7.75||(r.i===2&&Math.hypot(m.x-6.6,m.z-58.7)<.7)){m.x=m.homeX;m.z=r.z+16.9;}
+ const flow=aqCurrent(r,m.x,m.z);m.g.position.set(m.x,r.level+.045,m.z);m.g.rotation.y=Math.atan2(flow.vx,flow.vz);
+ }}
+function aqFishBounds(f){const r=aquaRooms[3],margin=1.35;f.x=clamp(f.x,-9+margin,9-margin);f.z=clamp(f.z,r.z+7+margin,r.z+18-margin);}
 function aqRoomAt(z){return aquaRooms[clamp(Math.floor(z/24),0,5)];}
 function aqBasin(r,x,z){return Math.abs(x)<9&&z>=r.z+7&&z<=r.z+18;}
 function aqSupport(x,z,maxY=Infinity){let h=-Infinity;for(const p of aquaFloors)if(p.y<=maxY&&withinBox(x,z,p))h=Math.max(h,p.y);return h;}
 function aqMoveAxis(axis,delta){const p=player.pos;let d=delta;for(const w of aquaWalls)if(p.y<w.y+w.h-.05)d=clipAxis(p,axis,d,w,w.w/2+.33,w.d/2+.33);for(const r of aquaRooms)if(!r.open||r.gate.position.y<r.exit+4)d=clipAxis(p,axis,d,{x:0,z:r.z+23},9.5,.50);for(const b of aquaFloors){if(b.g===aqBuoy.g||b.g===aqRaftMain.g||aqGondolas.includes(b))continue;if(p.y<b.y-.75&&p.y>b.y-4)d=clipAxis(p,axis,d,b,b.w/2+.03,b.d/2+.03);}p[axis]=clamp(p[axis]+d,axis==='x'?-8.94:-.05,axis==='x'?8.94:143.7);if(Math.abs(d-delta)>.001)player.vel[axis]=0;}
 function aqPlace(p,x,y,z){const aboard=player.ground&&Math.abs(player.pos.y-p.y)<.18&&withinBox(player.pos.x,player.pos.z,p);if(aboard){player.pos.x+=x-p.x;player.pos.y+=y-p.y;player.pos.z+=z-p.z;}p.x=x;p.y=y;p.z=z;p.g.position.set(x,y,z);}
 function aqSetGondolas(carry=true){for(let j=0;j<6;j++){const a=aqWheelAngle+j*Math.PI/3,p=aqGondolas[j],y=1.25+Math.cos(a)*4.65,z=109.7+Math.sin(a)*4.65;if(carry)aqPlace(p,0,y,z);else{p.x=0;p.y=y;p.z=z;p.g.position.set(0,y,z);}}aqWheel.rotation.x=aqWheelAngle;}
-function resetAqua(){aqClock=aqWheelAngle=0;aqSwim=false;for(const r of aquaRooms){r.open=[1,2].includes(r.i);r.level=r.target=r.i===0?-1.85:r.base-.05;r.gate.position.y=r.exit+(r.open?5:0);r.water.position.y=r.level;for(const s of r.switches){s.charge=0;s.lamp.material.emissiveIntensity=0;}}for(const p of aqRafts){p.x=p.homeX;p.z=p.homeZ;p.y=aquaRooms[p.i].level+.25;p.g.position.set(p.x,p.y,p.z);}for(const f of aquaFish){f.x=f.homeX;f.z=f.homeZ;f.dead=false;f.attack=0;f.g.visible=true;f.g.position.set(f.x,.15,f.z);}aqSetGondolas(false);}
+function resetAqua(){aqClock=aqWheelAngle=0;aqSwim=false;for(const r of aquaRooms){r.open=[1,2].includes(r.i);r.level=r.target=r.i===0?-1.85:r.base-.05;r.gate.position.y=r.exit+(r.open?5:0);r.water.position.y=r.level;aqUpdateFlow(r,0,true);for(const s of r.switches){s.charge=0;s.lamp.material.emissiveIntensity=0;}}for(const p of aqRafts){p.x=p.homeX;p.z=p.homeZ;p.y=aquaRooms[p.i].level+.25;p.g.position.set(p.x,p.y,p.z);}for(const f of aquaFish){f.x=f.homeX;f.z=f.homeZ;f.dead=false;f.attack=0;f.g.visible=true;aqFishBounds(f);f.g.position.set(f.x,aquaRooms[3].level-.13,f.z);}aqSetGondolas(false);}
 function configureAqua(){aquaRoot.visible=aquaLevel();if(!aquaLevel())return;groundPlane.visible=false;temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(s=>s.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');scene.background.setHex(0x729a9f);sky.material.color.setHex(0x729a9f);scene.fog.color.setHex(0x729a9f);scene.fog.near=19;scene.fog.far=60;hemi.groundColor.setHex(0x416c69);sun.color.setHex(0xd7f5f3);}
 function aqAdvance(dt){aqClock+=dt;aqVortex.rotation.y-=dt*2.6;const t=difficultyTier(),p=player.pos;for(const r of aquaRooms){for(const s of r.switches){if(player.mag&&player.pol===s.pol&&Math.hypot(p.x-s.x,p.z-s.z)<3.4&&Math.abs(p.y-r.base)<1.7)s.charge=Math.min(1,s.charge+dt*[1.1,.85,.65][t]);else if(s.charge<1)s.charge=Math.max(0,s.charge-dt*.3);s.lamp.material.emissiveIntensity=s.charge*1.7;if(s.charge>=1){r.open=true;if(r.i===0)r.target=-.05;if(r.i===5)r.target=r.base-1.30;}}
- r.level+=(r.target-r.level)*Math.min(1,dt*2);r.water.position.y=r.level;for(const [j,m] of r.ripples.entries()){m.position.y=r.level+.018;m.scale.setScalar(1+.20*Math.sin(aqClock*2+j));m.material.opacity=.18+.12*Math.sin(aqClock*1.8+j);}
+ r.level+=(r.target-r.level)*Math.min(1,dt*2);r.water.position.y=r.level;for(const [j,m] of r.ripples.entries()){m.position.y=r.level+.018;m.scale.setScalar(1+.20*Math.sin(aqClock*2+j));m.material.opacity=.18+.12*Math.sin(aqClock*1.8+j);}aqUpdateFlow(r,dt);
  if(r.open)r.gate.position.y=Math.min(r.exit+5,r.gate.position.y+dt*5);}
  aqPlace(aqBuoy,0,aquaRooms[0].level+.25,12.5);
  const f=aqRaftMain,d=Math.hypot(p.x-f.x,p.z-f.z),aboard=player.ground&&Math.abs(p.y-f.y)<.18&&withinBox(p.x,p.z,f);let x=f.x,z=f.z;
@@ -3054,10 +3086,10 @@ function aqAdvance(dt){aqClock+=dt;aqVortex.rotation.y-=dt*2.6;const t=difficult
  aqPlace(f,clamp(x,-6.7,6.7),aquaRooms[1].level+.20,clamp(z,32.8,40.4));
  if(aquaRooms[4].open)aqWheelAngle+=dt*[.62,.85,1.12][t];aqSetGondolas();
 }
-function aqVelocity(dt,dir){const p=player.pos,r=aqRoomAt(p.z);if(!aqSwim)return false;let vx=dir.x*[3.0,2.6,2.4][difficultyTier()],vz=dir.z*[3.0,2.6,2.4][difficultyTier()];if(r.i===1)vz-=[3.5,4.0,4.5][difficultyTier()];if(r.i===2){vz-=[3.0,3.7,4.4][difficultyTier()];vx+=Math.sin(aqClock*1.7)*.85;if(player.mag){const a=aquaAnchors.filter(a=>Math.hypot(a.x-p.x,a.z-p.z)<9).sort((a,b)=>(Math.hypot(a.x-p.x,a.z-p.z)-2.8*(dir.x*(a.x-p.x)+dir.z*(a.z-p.z))/Math.max(.5,Math.hypot(a.x-p.x,a.z-p.z)))-(Math.hypot(b.x-p.x,b.z-p.z)-2.8*(dir.x*(b.x-p.x)+dir.z*(b.z-p.z))/Math.max(.5,Math.hypot(b.x-p.x,b.z-p.z))))[0];if(a){const dx=a.x-p.x,dz=a.z-p.z,d=Math.max(.4,Math.hypot(dx,dz)),s=player.pol===a.pol?-1:1;vx+=s*dx/d*6.8;vz+=s*dz/d*6.8;}}}if(r.i===2){const dx=6.6-p.x,dz=58.7-p.z,d=Math.hypot(dx,dz);if(d<3.6&&d>.05){const f=(1-d/3.6)*[3.0,4.2,5.4][difficultyTier()];vx+=dx/d*f;vz+=dz/d*f;}}player.vel.x+=(vx-player.vel.x)*Math.min(1,dt*6);player.vel.z+=(vz-player.vel.z)*Math.min(1,dt*6);player.vel.y=0;return true;}
+function aqVelocity(dt,dir){const p=player.pos,r=aqRoomAt(p.z);if(!aqSwim)return false;let vx=dir.x*[3.0,2.6,2.4][difficultyTier()],vz=dir.z*[3.0,2.6,2.4][difficultyTier()];const current=aqCurrent(r,p.x,p.z);vx+=current.vx;vz+=current.vz;if(r.i===2){if(player.mag){const a=aquaAnchors.filter(a=>Math.hypot(a.x-p.x,a.z-p.z)<9).sort((a,b)=>(Math.hypot(a.x-p.x,a.z-p.z)-2.8*(dir.x*(a.x-p.x)+dir.z*(a.z-p.z))/Math.max(.5,Math.hypot(a.x-p.x,a.z-p.z)))-(Math.hypot(b.x-p.x,b.z-p.z)-2.8*(dir.x*(b.x-p.x)+dir.z*(b.z-p.z))/Math.max(.5,Math.hypot(b.x-p.x,b.z-p.z))))[0];if(a){const dx=a.x-p.x,dz=a.z-p.z,d=Math.max(.4,Math.hypot(dx,dz)),s=player.pol===a.pol?-1:1;vx+=s*dx/d*6.8;vz+=s*dz/d*6.8;}}}player.vel.x+=(vx-player.vel.x)*Math.min(1,dt*6);player.vel.z+=(vz-player.vel.z)*Math.min(1,dt*6);player.vel.y=0;return true;}
 function aqWaterContact(){const p=player.pos,r=aqRoomAt(p.z),inside=aqBasin(r,p.x,p.z),top=aqSupport(p.x,p.z,p.y+.75);if(aqSwim&&top>-Infinity&&top>=p.y-.12&&top-p.y<=.75&&(!inside||top>=r.level-.35)){p.y=top;player.vel.y=0;player.ground=true;aqSwim=false;return;}if(inside&&p.y<=r.level-.45&&player.vel.y<=0){p.y=r.level-.45;player.vel.y=0;player.ground=false;aqSwim=true;}else if(!inside){aqSwim=false;}else if(player.ground||p.y>r.level-.30)aqSwim=false;}
 
-function aqStep(dt){const p=player.pos,t=difficultyTier();if(aqSwim&&Math.hypot(p.x-6.6,p.z-58.7)<.6){loseCore(0,0,true);if(downTime<=0)respawn();return;}for(let j=0;j<aquaFish.length;j++){const f=aquaFish[j];if(f.dead)continue;f.g.visible=j<[2,3,4][t];if(!f.g.visible)continue;const dx=p.x-f.x,dz=p.z-f.z,d=Math.hypot(dx,dz);if(player.mag&&d<3.6&&Math.abs(p.y)<2&&player.pol===f.pol){f.dead=true;f.g.visible=false;burst(f.x,.65,f.z,colorByPol(f.pol));mmAudio.fx('bridge');continue;}let vx=Math.sin(aqClock+f.phase)*.8,vz=Math.cos(aqClock*.8+f.phase)*.7;if(d<8&&p.z>72&&p.z<94){f.attack=(f.attack+dt)%2.7;const speed=f.attack>1.8?[4.5,5.8,7.2][t]:1.1;vx=dx/Math.max(.1,d)*speed;vz=dz/Math.max(.1,d)*speed;}f.x=clamp(f.x+vx*dt,-7.5,7.5);f.z=clamp(f.z+vz*dt,77,92);f.g.position.set(f.x,.12+Math.sin(aqClock*3+f.phase)*.23,f.z);f.g.rotation.y=Math.atan2(vx,vz);if(d<1.05&&Math.abs(p.y)<1.6)loseCore(dx/Math.max(.1,d),dz/Math.max(.1,d));}if(aquaFish.slice(0,[2,3,4][t]).every(f=>f.dead))aquaRooms[3].open=true;
+function aqStep(dt){const p=player.pos,t=difficultyTier();if(aqSwim&&Math.hypot(p.x-6.6,p.z-58.7)<.6){loseCore(0,0,true);if(downTime<=0)respawn();return;}for(let j=0;j<aquaFish.length;j++){const f=aquaFish[j];if(f.dead)continue;f.g.visible=j<[2,3,4][t];if(!f.g.visible)continue;const dx=p.x-f.x,dz=p.z-f.z,d=Math.hypot(dx,dz);if(player.mag&&d<3.6&&Math.abs(p.y)<2&&player.pol===f.pol){f.dead=true;f.g.visible=false;burst(f.x,.65,f.z,colorByPol(f.pol));mmAudio.fx('bridge');continue;}let vx=Math.sin(aqClock+f.phase)*.8,vz=Math.cos(aqClock*.8+f.phase)*.7;if(d<8&&p.z>72&&p.z<94){f.attack=(f.attack+dt)%2.7;const speed=f.attack>1.8?[4.5,5.8,7.2][t]:1.1;vx=dx/Math.max(.1,d)*speed;vz=dz/Math.max(.1,d)*speed;}f.x+=vx*dt;f.z+=vz*dt;aqFishBounds(f);f.g.position.set(f.x,aquaRooms[3].level-.13+Math.sin(aqClock*3+f.phase)*.10,f.z);f.g.rotation.y=Math.atan2(vx,vz);const hitX=p.x-f.x,hitZ=p.z-f.z,hitD=Math.hypot(hitX,hitZ);if(aqBasin(aquaRooms[3],p.x,p.z)&&!player.ground&&hitD<1.05&&Math.abs(p.y-f.g.position.y)<1.2)loseCore(hitX/Math.max(.1,hitD),hitZ/Math.max(.1,hitD));}if(aquaFish.slice(0,[2,3,4][t]).every(f=>f.dead))aquaRooms[3].open=true;
  const next=player.checkpoint+1;if(next<6&&p.z>=next*24+.25&&player.ground){player.checkpoint=player.stage=next;mmAudio.fx('check');}
  if(aquaRooms[5].open&&player.ground&&Math.abs(p.y-3.5)<.15&&Math.hypot(p.x,p.z-142)<2.1)finish();}
 function aqRespawn(){aqSwim=false;const r=aquaRooms[player.checkpoint];if(r.i===1){const p=aqRaftMain;p.x=p.homeX;p.z=p.homeZ;p.g.position.set(p.x,p.y,p.z);}}
