@@ -129,7 +129,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 
 .audio-row{display:grid;grid-template-columns:66px minmax(80px,1fr) 44px;gap:9px;align-items:center;text-align:left;margin:14px 0;font-size:13px;font-weight:700}.audio-row input[type=range]{width:100%;accent-color:#478b72;touch-action:pan-x}.audio-row output{text-align:right;font-variant-numeric:tabular-nums}
 
-/* v0.45: full-width stage selection, independently scrollable list */
+/* v0.46: full-width stage selection, independently scrollable list */
 #overlay.stage-screen{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(135deg,#182f2cde,#243c46da);touch-action:pan-y}
 #overlay.stage-screen .panel{width:100%;height:100%;max-width:none;max-height:none;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:10px 14px;border-radius:18px;background:#f7f5eaf5;text-align:left;touch-action:pan-y}
 html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not([hidden])),#app:has(#overlay.stage-screen:not([hidden])){touch-action:pan-y}
@@ -137,7 +137,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){#overlay.menu-screen.stage-screen .panel{padding:8px 12px;gap:6px}.stage-screen .stage-card{min-height:80px;padding:6px 9px;gap:8px}.stage-card-art{width:65px;height:62px;flex-basis:65px}.stage-card-copy{gap:1px}.stage-card-no{line-height:1.1}.stage-card-name{font-size:clamp(15px,2.15vw,19px);line-height:1.15}.stage-card-desc{line-height:1.15}.stage-card-state{padding:2px 6px;line-height:1.15}.stage-card-bottom{margin-top:1px}.stage-screen .stage-mode-tabs button{padding:7px 14px}.stage-screen .stage-footer button{padding:7px 11px}}
 @media(max-width:570px){.stage-grid{grid-template-columns:1fr}.stage-header{gap:5px}.stage-screen .stage-mode-tabs button{padding:7px 10px}.stage-footer-note{display:none}}
 
-/* v0.45: dominant stage numbers; retain the existing two-column layout */
+/* v0.46: dominant stage numbers; retain the existing two-column layout */
 .stage-index{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;flex:0 0 64px;min-width:0;gap:2px;padding:4px 3px;border-radius:9px;background:#142b304d;color:#fff;text-shadow:0 2px 3px #10231e55;}
 .stage-index-label{font-size:9px;letter-spacing:.14em;font-weight:900;line-height:1.1;color:#fffdf1;}
 .stage-index-number{font-size:44px;font-weight:950;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;}
@@ -151,6 +151,13 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){.stage-index{flex-basis:58px;}.stage-index-number{font-size:40px;}.stage-card-art{width:52px;flex-basis:52px;height:54px;}.stage-progress-count b{font-size:19px;}}
 @media(min-width:571px) and (max-width:740px){.stage-screen .stage-card{gap:6px;}.stage-card-art{width:40px;flex-basis:40px;height:46px;}.stage-index{flex-basis:52px;}.stage-index-number{font-size:36px;}.stage-index.training .stage-index-number{font-size:20px;}.stage-card-no{font-size:8px;}}
 
+/* v0.46 difficulty selection and independent time trial records */
+.stage-best{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff1bd;white-space:nowrap}
+.difficulty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0;align-items:stretch}
+.difficulty-screen .difficulty-option{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:7px;padding:12px;text-align:left;margin:0;border-radius:12px;background:var(--diff-bg);color:#fff;min-width:0;min-height:145px;box-shadow:none;border:1px solid #ffffff55;touch-action:manipulation}
+.difficulty-option[disabled]{opacity:.65;filter:saturate(.5);cursor:default}.difficulty-name{font-size:clamp(18px,3vw,28px);font-weight:950;letter-spacing:.02em;line-height:1.1}.difficulty-desc{font-size:12px;line-height:1.4;font-weight:700}.difficulty-best{display:flex;flex-direction:column;gap:2px;font-size:10px;color:#fff9dc}.difficulty-best b{font-size:clamp(18px,3vw,27px);font-variant-numeric:tabular-nums;color:white}.difficulty-state{font-size:12px;font-weight:900;background:#152b3055;border-radius:6px;padding:6px;text-align:center}.difficulty-note{font-size:11px;color:#536c60;line-height:1.4}.difficulty-screen .stage-scroll{display:flex;flex-direction:column;gap:8px}.difficulty-screen .stage-footer{justify-content:space-between}.difficulty-stage-title{display:flex;align-items:center;gap:10px}.difficulty-stage-title strong{font-size:32px;line-height:1;color:#315d41;font-variant-numeric:tabular-nums}.difficulty-stage-title .stage-card-art{background:#758a7d;width:56px;height:48px;flex-basis:56px}.run-clock{align-self:flex-start;padding:5px 12px;background:#182f2ce8;color:#fff;border:1px solid #ffffff88;border-radius:11px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 6px #14271e33}.run-clock[hidden]{display:none}.run-clock small{display:block;font-size:9px;letter-spacing:.12em;color:#bde5d4;font-weight:900}.run-clock b{display:block;font-size:21px;line-height:1.1}.run-result{background:#e4eee4;border-radius:12px;padding:8px;color:#294a3b;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}.run-result strong{color:#28734e}
+@media(max-height:430px) and (orientation:landscape){.difficulty-screen .difficulty-option{padding:9px;gap:5px;min-height:132px}.difficulty-desc{font-size:11px}.difficulty-stage-title strong{font-size:28px}.run-clock{padding:4px 9px}.run-clock b{font-size:19px}}
+@media(max-width:570px){.difficulty-grid{grid-template-columns:1fr}.difficulty-screen .difficulty-option{min-height:120px}.difficulty-screen .stage-header h2{font-size:18px}}
 </style>
 </head>
 <body>
@@ -158,8 +165,9 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.45</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.46</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
+      <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
     </div>
     <div id="pol"><b>S</b><span>自分の極性</span></div>
@@ -210,7 +218,7 @@ function syncOrientation(){
   const portrait=portraitMedia.matches;
   $('#rotateNotice').setAttribute('aria-hidden',String(!portrait));
   $('#hud').inert=portrait;$('#overlay').inert=portrait;
-  clearInput();
+  clearInput();syncRunClock();
   // In a live room only local input is disabled; networking and physics continue.
   if(portrait&&coopLevel()&&player.mag){player.mag=false;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';magnetRing.visible=false;}
 }
@@ -255,6 +263,36 @@ let progress={practice:false,factory:false,sky:false,engine:false,toy:false,temp
 try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");progress.practice=saved?.practice===true;progress.factory=progress.practice&&saved?.factory===true;progress.coop=progress.practice&&saved?.coop===true;progress.sky=progress.factory&&saved?.sky===true;progress.engine=progress.sky&&saved?.engine===true;progress.toy=progress.engine&&saved?.toy===true;progress.temple5=progress.toy&&saved?.temple5===true;}catch(e){}
 function recordClear(id){progress[id]=true;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));return true;}catch(e){return false;}}
 let level="practice";
+const SOLO_STAGES=['factory','sky','engine','toy','temple5'];
+const DIFFICULTIES=['NORMAL','HARD','EXPERT'];
+const BASE_DIFFICULTY={factory:'NORMAL',sky:'NORMAL',engine:'NORMAL',toy:'NORMAL',temple5:'HARD'};
+// Only released layouts count toward records; enable additional entries after their geometry is tuned.
+const RELEASED_DIFFICULTIES={factory:['NORMAL'],sky:['NORMAL'],engine:['NORMAL'],toy:['NORMAL'],temple5:['HARD']};
+let runDifficulty=null;
+const BEST_TIME_KEY='magnet-mates-best-times-v1';
+const bestTimes={};
+try{const raw=JSON.parse(localStorage.getItem(BEST_TIME_KEY)||'{}');for(const id of SOLO_STAGES){bestTimes[id]={};for(const d of DIFFICULTIES){const n=raw?.[id]?.[d];if(typeof n==='number'&&Number.isFinite(n)&&n>0)bestTimes[id][d]=Math.floor(n);}}}catch(e){}
+function getBestTime(id,d){return bestTimes[id]?.[d]??null;}
+function saveBestTime(id,d,ms){
+ if(!RELEASED_DIFFICULTIES[id]?.includes(d)||!Number.isFinite(ms)||ms<=0)return {best:null,improved:false,saved:false};
+ const prev=getBestTime(id,d),improved=prev===null||ms<prev;
+ if(!improved)return {best:prev,improved:false,saved:true};
+ (bestTimes[id]??={})[d]=ms;
+ let saved=true;try{localStorage.setItem(BEST_TIME_KEY,JSON.stringify(bestTimes));}catch(e){saved=false;}
+ return {best:ms,improved,saved};
+}
+function formatRunTime(ms,precise=false){if(ms==null)return '--:--';const t=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+(precise?'.'+String(Math.floor(ms%1000/10)).padStart(2,'0'):'');}
+let runTimeMs=0,runClockStart=null;
+function runClockEligible(){return SOLO_STAGES.includes(level)&&!!runDifficulty;}
+function stopRunClock(now=performance.now()){if(runClockStart!==null){runTimeMs+=Math.max(0,now-runClockStart);runClockStart=null;}}
+function syncRunClock(now=performance.now()){
+ if(runClockEligible()&&running&&!portraitMedia.matches&&!document.hidden){if(runClockStart===null)runClockStart=now;}
+ else stopRunClock(now);
+}
+function currentRunTime(now=performance.now()){return Math.floor(runTimeMs+(runClockStart===null?0:Math.max(0,now-runClockStart)));}
+function renderRunClock(){const clock=$('#runClock');clock.hidden=!runClockEligible();if(!clock.hidden){const d=$('#runDifficultyLabel'),t=$('#runTimeLabel'),value=formatRunTime(currentRunTime());if(d.textContent!==runDifficulty)d.textContent=runDifficulty;if(t.textContent!==value)t.textContent=value;}}
+function resetRunClock(){runTimeMs=0;runClockStart=null;renderRunClock();}
+
 const factory=()=>level==="factory";
 const coopLevel=()=>level==="coop";
 const skyLevel=()=>level==="sky";
@@ -1205,7 +1243,7 @@ const titleMates=[{pol:1,root:buildPlayerMesh(1,titleScene),x:2.4,z:3.2},{pol:-1
 for(const m of titleMates){m.root.scale.setScalar(1.38);const shadow=new THREE.Mesh(new THREE.CircleGeometry(.68,24),new THREE.MeshBasicMaterial({color:0x203e32,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(m.x,.07,m.z);titleScene.add(shadow);}
 function refreshTitleSkins(){for(const m of titleMates){applySkin(m.root,m.pol);m.root.position.set(m.x,.06,m.z);m.root.rotation.set(0,m.pol===1?.13:-.15,0);}}
 let titleClock=0;
-function isTitleMenu(){return !running&&['title','profile','skins','modes','stages','stageHelp','coop','room','audio'].includes(screen);}
+function isTitleMenu(){return !running&&['title','profile','skins','modes','stages','difficulty','stageHelp','coop','room','audio'].includes(screen);}
 function animateTitle(dt){titleClock+=dt;const t=titleClock,portrait=innerWidth<innerHeight;
  titleCamera.position.set(Math.sin(t*.16)*.65+(portrait?3.6:0),portrait?5.0:4.65,portrait?16.7:13.8);titleCamera.lookAt(portrait?3.6:0,portrait?1.0:2.65,-1.5);
  const a=titleDustGeo.attributes.position;for(let i=0;i<85;i++)a.setXYZ(i,titleDustBase[i*3]+Math.sin(t*.4+i)*.6,titleDustBase[i*3+1]+Math.sin(t*.7+i*1.5)*.35,titleDustBase[i*3+2]+Math.cos(t*.35+i)*.5);a.needsUpdate=true;
@@ -1215,11 +1253,12 @@ function animateTitle(dt){titleClock+=dt;const t=titleClock,portrait=innerWidth<
 }
 
 function showPanel(name, html, menuStyle=true){
-  running=false; screen=name; clearInput();
+  stopRunClock();running=false; screen=name; clearInput();
   $('#hud').hidden=true;
   $('#overlay').classList.toggle('menu-screen',menuStyle);
   $('#overlay').classList.toggle('title-screen',name==='title');
-  $('#overlay').classList.toggle('stage-screen',name==='stages');
+  $('#overlay').classList.toggle('stage-screen',name==='stages'||name==='difficulty');
+  $('#overlay').classList.toggle('difficulty-screen',name==='difficulty');
   $('#overlay').classList.toggle('skin-screen',name==='skins');
   $('#overlay').classList.toggle('profile-screen',name==='profile');
   $('#overlay').classList.toggle('core-loss-screen',name==='coreloss');
@@ -1227,8 +1266,8 @@ function showPanel(name, html, menuStyle=true){
   $('#panel').innerHTML=html; $('#overlay').hidden=false;
 }
 function showTitle(){
-  coopLeave();level="practice";resetGame();refreshTitleSkins();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.45</div>');
+  coopLeave();level="practice";runDifficulty=null;resetGame();refreshTitleSkins();
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.46</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;$('#audioSettings').onclick=()=>showAudioSettings(showTitle);
 }
@@ -1311,16 +1350,24 @@ function showStages(mode='solo'){
    if(!solo&&i===0)return '';
    const open=solo?unlocked(i):i===1,done=solo?!!progress[a[0]]:i===1&&!!progress.coop;
    const status=!open?(solo?stages[i-1][1]+' クリアで解放':'開発中'):done?'✓ CLEAR':solo?'START →':'部屋へ →';
-   return `<button type="button" class="stage-card" id="wideStage${i}" aria-label="${a[1]} ${a[2]} ${status}" style="--stage-dark:${a[5]};--stage-light:${a[6]}" ${open?'':'disabled'}><span class="stage-index ${i===0?'training':''}" aria-hidden="true"><span class="stage-index-label">${i===0?'TRAINING':'STAGE'}</span><span class="stage-index-number">${i===0?'練習':a[1].split(' ')[1]}</span></span><span class="stage-card-art">${stageCardArt(i)}</span><span class="stage-card-copy"><span class="stage-card-no">${i===0?'練習モード':solo?'ソロステージ':'CO-OP / 協力'}</span><span class="stage-card-name">${a[2]}</span><span class="stage-card-desc">${!solo?(i===1?'2〜4人・協力専用ステージ':'協力専用ステージは未実装'):a[3]}</span><span class="stage-card-bottom"><span class="stage-difficulty" aria-label="${solo?'難易度 '+a[4]+' / 5':'協力モード'}">${solo?'★'.repeat(a[4])+'☆'.repeat(5-a[4]):'2〜4人'}</span><span class="stage-card-state ${done?'cleared':''}">${status}</span></span></span></button>`;
+   return `<button type="button" class="stage-card" id="wideStage${i}" aria-label="${a[1]} ${a[2]} ${status}" style="--stage-dark:${a[5]};--stage-light:${a[6]}" ${open?'':'disabled'}><span class="stage-index ${i===0?'training':''}" aria-hidden="true"><span class="stage-index-label">${i===0?'TRAINING':'STAGE'}</span><span class="stage-index-number">${i===0?'練習':a[1].split(' ')[1]}</span></span><span class="stage-card-art">${stageCardArt(i)}</span><span class="stage-card-copy"><span class="stage-card-no">${i===0?'練習モード':solo?'ソロステージ':'CO-OP / 協力'}</span><span class="stage-card-name">${a[2]}</span><span class="stage-card-desc">${!solo?(i===1?'2〜4人・協力専用ステージ':'協力専用ステージは未実装'):a[3]}</span><span class="stage-card-bottom"><span class="stage-best">${!solo?'2〜4人':i===0?'練習':BASE_DIFFICULTY[a[0]]+' / BEST '+formatRunTime(getBestTime(a[0],BASE_DIFFICULTY[a[0]]))}</span><span class="stage-card-state ${done?'cleared':''}">${status}</span></span></span></button>`;
  }).join('');
  showPanel('stages',`<header class="stage-header"><div><div class="stage-eyebrow">MAGNET MATES / ADVENTURE</div><h2>ステージ選択</h2></div><div class="stage-mode-tabs" aria-label="モード切り替え"><button id="wideSolo" aria-pressed="${solo}">ソロ</button><button id="wideCoop" aria-pressed="${!solo}">協力</button></div></header><div class="stage-progress"><span class="stage-progress-count">解放 <b>${available}<small> / ${stages.length-1}</small></b></span><span class="stage-progress-count">クリア <b>${cleared}<small> / ${stages.length-1}</small></b></span><span class="stage-progress-track" aria-hidden="true"><i style="width:${cleared/(stages.length-1)*100}%"></i></span><span>${solo?'1人':'2〜4人'}</span></div><div class="stage-scroll"><div class="stage-grid">${cards}</div></div><footer class="stage-footer"><button class="secondary" id="backModes">‹ 戻る</button><button class="secondary" id="wideAudio">音量設定</button><button class="secondary" id="wideHelp">ヘルプ</button><span class="stage-footer-spacer"></span><span class="stage-footer-note">${solo?'練習は集計に含みません':'STAGE 02〜05は開発中'}</span></footer>`);
- stages.forEach((a,i)=>{const b=$('#wideStage'+i);if(b&&!b.disabled)b.onclick=()=>solo?startLevel(a[0]):showCoop();});
+ stages.forEach((a,i)=>{const b=$('#wideStage'+i);if(b&&!b.disabled)b.onclick=()=>solo?(i===0?startLevel('practice'):showDifficulty(a,i)):showCoop();});
  $('#wideSolo').onclick=()=>showStages('solo');$('#wideCoop').onclick=()=>showStages('coop');$('#backModes').onclick=showModes;
  $('#wideAudio').onclick=()=>showAudioSettings(()=>showStages(mode));
- $('#wideHelp').onclick=()=>{showPanel('stageHelp','<div class="menu-kicker">MAGNET MATES</div><h2>ステージ選択 ヘルプ</h2><p>ソロは前のステージをクリアすると次が解放されます。クリア済みのステージにも何度でも挑戦できます。</p><p>協力は現在 STAGE 01 のみプレイできます。2〜4人で部屋を作成・参加してください。</p><button id="wideHelpBack">戻る</button>');$('#wideHelpBack').onclick=()=>showStages(mode);};
+ $('#wideHelp').onclick=()=>{showPanel('stageHelp','<div class="menu-kicker">MAGNET MATES</div><h2>ステージ選択 ヘルプ</h2><p>ソロは前のステージをクリアすると次が解放されます。クリア済みのステージにも何度でも挑戦できます。ステージごと・難易度ごとに自己ベストを記録します。調整中の難易度はまだ選べません。</p><p>協力は現在 STAGE 01 のみプレイできます。2〜4人で部屋を作成・参加してください。</p><button id="wideHelpBack">戻る</button>');$('#wideHelpBack').onclick=()=>showStages(mode);};
+}
+function showDifficulty(stage,i){
+ const id=stage[0];if(!SOLO_STAGES.includes(id))return;
+ const specs=[['NORMAL','通常の冒険と謎解き','#37644e'],['HARD','操作技術と判断力が必要','#86602e'],['EXPERT','熟練者向けの高難度','#85474b']];
+ const choices=specs.map(([d,desc,color])=>{const ready=RELEASED_DIFFICULTIES[id]?.includes(d),best=getBestTime(id,d);return `<button type="button" id="choose${d}" class="difficulty-option" style="--diff-bg:${color}" ${ready?'':'disabled'}><span class="difficulty-name">${d}</span><span class="difficulty-desc">${desc}</span><span class="difficulty-best">BEST TIME<b>${formatRunTime(best,true)}</b></span><span class="difficulty-state">${ready?'スタート →':'調整中'}</span></button>`;}).join('');
+ showPanel('difficulty',`<header class="stage-header"><div class="difficulty-stage-title"><strong>${stage[1].split(' ')[1]}</strong><span class="stage-card-art">${stageCardArt(i)}</span><div><div class="stage-eyebrow">SELECT DIFFICULTY</div><h2>${stage[2]}</h2></div></div></header><div class="stage-scroll"><div class="difficulty-grid">${choices}</div><div class="difficulty-note">現在のコースは ${BASE_DIFFICULTY[id]} です。他の難易度とタイム限定スキンは準備中です。</div></div><footer class="stage-footer"><button class="secondary" id="backDifficulty">‹ ステージ選択</button><span class="stage-footer-note">タイムは難易度別に端末へ保存</span></footer>`);
+ for(const d of DIFFICULTIES){const b=$('#choose'+d);if(b&&!b.disabled)b.onclick=()=>startLevel(id,d);}
+ $('#backDifficulty').onclick=()=>showStages('solo');
 }
 function resumePractice(){
-  screen='practice';clearInput();running=true;$('#hud').hidden=false;$('#overlay').hidden=true;
+  screen='practice';clearInput();running=true;$('#hud').hidden=false;$('#overlay').hidden=true;syncRunClock();renderRunClock();
 }
 const adventureSeen=new Set();
 try{for(const k of JSON.parse(localStorage.getItem('magnet-mates-tutorials-v1')||'[]'))adventureSeen.add(k);}catch(e){}
@@ -1329,8 +1376,10 @@ function adventureTutorial(key,title,copy){
  showPanel('adventureIntro','<div class="menu-kicker">TUTORIAL</div><h2>'+title+'</h2><p style="line-height:1.65;text-align:left">'+copy+'</p><button id="adventureContinue">進む</button>',false);
  $('#adventureContinue').onclick=()=>{if(portraitMedia.matches)return;adventureSeen.add(key);try{localStorage.setItem('magnet-mates-tutorials-v1',JSON.stringify([...adventureSeen]));}catch(e){}resumePractice();};return true;
 }
-function startLevel(id){
+function startLevel(id,difficulty=id===level?runDifficulty:BASE_DIFFICULTY[id]){
   if(!['practice','factory','sky','engine','toy','temple5'].includes(id)||id==='factory'&&!progress.practice||id==='sky'&&!progress.factory||id==='engine'&&!progress.sky||id==='toy'&&!progress.engine||id==='temple5'&&!progress.toy){showModes();return;}
+  if(SOLO_STAGES.includes(id)){difficulty=difficulty||BASE_DIFFICULTY[id];if(!RELEASED_DIFFICULTIES[id]?.includes(difficulty)){showStages();return;}}
+  runDifficulty=SOLO_STAGES.includes(id)?difficulty:null;
   level=id;resetGame();resumePractice();if(engineLevel())adventureTutorial('magball26','マグボール出現！','巨大な鉄球が天井から降りて、通路を転がってきます。<br>同じ極性で磁力ONにすると砕け散ります。異なる極性では引き寄せるので注意。<br>鉄球にぶつかるとマグコアが1個壊れます。破片は安全です。');if(level==='practice')notify('まず黄色い台を踏んでみよう！',3);if(skyLevel())adventureTutorial('ferry','動く浮遊島','小さな浮遊島が島と島の間を往復しています。<br>岸に近づくタイミングでジャンプして乗り、反対側の岸に近づいたらジャンプして降りましょう。<br>黄色い加圧台がある場所では、箱を載せたままにすると浮遊島が動きます。台から箱を外すと止まります。');
 }
 function startPractice(){if(portraitMedia.matches||screen==='practice'&&(downTime>0||magCores===0))return;if(coopLevel()){coopRespawn();return;}startLevel(level);}
@@ -1501,7 +1550,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.45';
+  $('#levelLabel').textContent=levelName()+' / v0.46';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSky();configureEngine();configureToy();configureTemple5();
   $('#reset').hidden=coopLevel();
@@ -1510,7 +1559,7 @@ function resetFactoryBox(i){const a=factoryCrateSpecs[i],b=factoryBoxes[i];b.pos
 
 function resetGame(){
   mmAudio.reset();resetTrampoline();
-  configureLevel();
+  resetRunClock();configureLevel();
   resetTemple();templeCamScale=1;resetCombat();coopVX=coopVZ=coopBoost=0;if(coopLevel()){coopDoor.position.y=room?.gate?8.6:2.75;coopBridge.visible=!!room?.bridge;}
   const cp = activeCheckpoints()[0];
   player.pos.set(cp.x,cp.y??0,cp.z); player.vel.set(0,0,0); player.pol = cp.pol; player.ground = true; player.canLaunch = true; player.checkpoint = 0; player.mag = false; player.stage = 0; player.falling = false;
@@ -1567,11 +1616,14 @@ function updateHUD(){
 }
 
 function finish(){
+  if(cleared)return;stopRunClock();
+  const timed=runClockEligible(),elapsed=timed?Math.max(1,Math.floor(runTimeMs)):Math.floor(timer*1000);
+  const result=timed?saveBestTime(level,runDifficulty,elapsed):null;
   mmAudio.fx('clear');
   const newlyUnlocked=level==='practice'&&!progress.practice;
   const saved=recordClear(level);
   cleared=true;player.mag=false;magnetRing.visible=false;
-  showPanel('clear',`<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>${levelName()} クリア！</h2><p>クリアタイム　${Math.floor(timer/60)}分 ${String(Math.floor(timer%60)).padStart(2,'0')}秒</p>${newlyUnlocked?'<p><strong>🔓 ソロモード・協力モード 解放！</strong></p>':''}${!saved?'<p>端末に保存できなかったため、解放は今回の起動中のみ有効です。</p>':''}${level==='practice'||factory()||skyLevel()||engineLevel()||toyLevel()?'<button id="nextStage">次のステージへ</button>':''}<button class="secondary" id="again">もう一度遊ぶ</button><button class="secondary" id="modeReturn">ステージ選択へ</button>`);
+  showPanel('clear',`<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>${levelName()} クリア！</h2><p>クリアタイム　${formatRunTime(elapsed,true)}</p>${timed?`<div class="run-result">${runDifficulty}　/　BEST ${formatRunTime(result.best,true)}${result.improved?'　<strong>NEW BEST!</strong>':''}${!result.saved?'<br>端末にタイムを保存できませんでした。':''}</div>`:''}${newlyUnlocked?'<p><strong>🔓 ソロモード・協力モード 解放！</strong></p>':''}${!saved?'<p>端末に保存できなかったため、解放は今回の起動中のみ有効です。</p>':''}${level==='practice'||factory()||skyLevel()||engineLevel()||toyLevel()?'<button id="nextStage">次のステージへ</button>':''}<button class="secondary" id="again">もう一度遊ぶ</button><button class="secondary" id="modeReturn">ステージ選択へ</button>`);
   if($('#nextStage'))$('#nextStage').onclick=showStages;
   $('#again').onclick=startPractice;$('#modeReturn').onclick=(factory()||skyLevel()||engineLevel()||toyLevel()||temple5Level())?showStages:showModes;
 }
@@ -1820,6 +1872,7 @@ function updateCamera(dt){
 function animate(t){
   const dt = last ? Math.min(0.04, (t-last)/1000) : 0;
   last = t;
+  syncRunClock();if(running)renderRunClock();
   mmAudio.tick(dt);
   if(isTitleMenu()){
     animateTitle(dt||.016);renderer.render(titleScene,titleCamera);requestAnimationFrame(animate);return;
@@ -1971,7 +2024,7 @@ function coopCleanState(s){if(!s||![s.x,s.y,s.z,s.yaw,s.walk].every(Number.isFin
 function coopSpawn(slot){return {x:(slot-1.5)*2.1,y:0,z:2,yaw:0,pol:slot%2===0?1:-1,mag:false,walk:0,ground:true,hp:3,inv:0};}
 function coopMember(name,slot){return {name:String(name||'プレイヤー').slice(0,24),slot,seen:Date.now(),state:{...coopSpawn(slot),name,skin:'mag'}};}
 function coopStatus(msg){const n=$('#roomStatus');if(n)n.textContent=msg;}
-function showCoop(){coopLeave();level="practice";resetGame();showPanel('coop','<div class="menu-kicker">CO-OP ADVENTURE</div><h2>協力モード</h2><p>STAGE 01 緑に眠る遺跡（協力専用）<br>2〜4人 / オンライン試作</p><button id="createRoom">部屋を作成</button><form id="joinRoomForm"><input id="roomCodeInput" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" placeholder="6桁の部屋番号" required style="width:100%;padding:10px;border:1px solid #9daea2;border-radius:10px;text-align:center;font-size:18px;letter-spacing:4px;margin-top:10px;user-select:text;touch-action:auto"><button class="secondary" type="submit">部屋に参加</button></form><div id="roomStatus" class="sub" aria-live="polite"></div><button class="secondary" id="backModes">戻る</button>');$('#createRoom').onclick=()=>openCoopRoom(true);$('#joinRoomForm').onsubmit=e=>{e.preventDefault();const code=$('#roomCodeInput').value.trim();if(/^\d{6}$/.test(code))openCoopRoom(false,code);};$('#backModes').onclick=showModes;}
+function showCoop(){coopLeave();level="practice";runDifficulty=null;resetGame();showPanel('coop','<div class="menu-kicker">CO-OP ADVENTURE</div><h2>協力モード</h2><p>STAGE 01 緑に眠る遺跡（協力専用）<br>2〜4人 / オンライン試作</p><button id="createRoom">部屋を作成</button><form id="joinRoomForm"><input id="roomCodeInput" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" placeholder="6桁の部屋番号" required style="width:100%;padding:10px;border:1px solid #9daea2;border-radius:10px;text-align:center;font-size:18px;letter-spacing:4px;margin-top:10px;user-select:text;touch-action:auto"><button class="secondary" type="submit">部屋に参加</button></form><div id="roomStatus" class="sub" aria-live="polite"></div><button class="secondary" id="backModes">戻る</button>');$('#createRoom').onclick=()=>openCoopRoom(true);$('#joinRoomForm').onsubmit=e=>{e.preventDefault();const code=$('#roomCodeInput').value.trim();if(/^\d{6}$/.test(code))openCoopRoom(false,code);};$('#backModes').onclick=showModes;}
 function roomLobby(){if(!room)return;showPanel('room','<div class="menu-kicker">CO-OP / STAGE 01</div><h2>待機ルーム</h2><div class="sub">部屋番号</div><div id="roomNumber" style="font-size:30px;font-weight:900;letter-spacing:5px"></div><button class="secondary" id="copyRoom">番号をコピー</button><div id="roomRoster" style="margin:8px 0;text-align:left"></div><div id="roomStatus" class="sub" aria-live="polite"></div><button id="roomStart" hidden>ゲーム開始</button><button class="secondary" id="roomLeave">部屋を退出</button>');$('#roomNumber').textContent=room.code;$('#copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);coopStatus('コピーしました');}catch(e){coopStatus('上の6桁の番号を友達に伝えてね');}};$('#roomLeave').onclick=showCoop;$('#roomStart').onclick=()=>{if(room?.host&&room.ready&&room.members.size>=2&&!room.started){room.started=true;room.gate=false;room.bridge=false;room.done=false;for(const m of room.members.values())m.state={...m.state,...coopSpawn(m.slot)};coopSnapshot();startCoop();}};renderRoom();}
 function renderRoom(){if(screen!=='room'||!room)return;const list=$('#roomRoster');list.replaceChildren();const members=[...room.members.entries()].sort((a,b)=>a[1].slot-b[1].slot);for(let i=0;i<4;i++){const line=document.createElement('div');line.style.cssText='padding:5px 8px;border-bottom:1px solid #d8dfd3;font-size:13px';const pair=members[i];line.textContent=pair?`${i+1}. ${pair[1].name}${pair[0]===room.hostId?'（ホスト）':''}${pair[0]===coopId?'・自分':''}`:`${i+1}. 参加待ち`;list.append(line);}const b=$('#roomStart');b.hidden=!room.host;b.disabled=!room.ready||members.length<2;coopStatus(!room.ready?'接続中…':!room.hostId?'部屋を探しています…':`${members.length} / 4人　${room.host?(members.length>=2?'開始できます':'友達の参加を待っています'):'ホストの開始を待っています'}`);}
 function coopFail(msg){coopLeave(false);level='practice';resetGame();showCoop();coopStatus(msg);}
@@ -2005,7 +2058,7 @@ function coopTick(){const r=room;if(!r)return;const now=Date.now();if(!r.ready){
  }else if(!r.hostId){if(now-r.created>14000){coopFail('部屋が見つかりません。番号を確認してね');return;}if(now-(r.lastJoin||0)>1000){r.lastJoin=now;coopSend('join',{name:nickname});}}
  else{if(now-r.lastHost>12000){coopFail('ホストとの接続が切れました');return;}coopSend('state',{state:r.started&&coopLevel()?coopState():null});}
 }
-function startCoop(){if(!room?.started)return;level='coop';resetGame();const own=room.members.get(coopId);if(own){const p=coopSpawn(own.slot);player.pos.set(p.x,0,p.z);player.pol=p.pol;setPlayerColors();playerMesh.position.copy(player.pos);}resumePractice();}
+function startCoop(){if(!room?.started)return;level='coop';runDifficulty=null;resetGame();const own=room.members.get(coopId);if(own){const p=coopSpawn(own.slot);player.pos.set(p.x,0,p.z);player.pol=p.pol;setPlayerColors();playerMesh.position.copy(player.pos);}resumePractice();}
 function coopFinish(){if(screen==='coopclear')return;mmAudio.fx('clear');recordClear('coop');showPanel('coopclear','<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>協力ステージ クリア！</h2><p>みんなで緑に眠る遺跡を攻略した！</p><button id="coopEnd">部屋を退出</button>',false);$('#coopEnd').onclick=showCoop;}
 function coopRespawn(){mmAudio.reset();const own=room?.members.get(coopId),p=coopSpawn(own?.slot??0);player.pos.set(p.x,0,room?.bridge?52:room?.gate?29:p.z);player.vel.set(0,0,0);player.ground=true;player.falling=false;player.mag=false;player.canLaunch=true;coopVX=coopVZ=coopBoost=knockX=knockZ=0;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';if(magCores===0){magCores=3;player.pos.set(p.x,0,2);downTime=0;invulnerable=1.5;cameraReady=false;$('#downMessage').hidden=true;updateCoreHUD();}playerMesh.position.copy(player.pos);}
 function coopVisual(dt){if(!coopLevel()||!room)return;const r=room;coopDoor.position.y+=( (r.gate?8.6:2.75)-coopDoor.position.y)*Math.min(1,dt*4);coopBridge.visible=r.bridge;goalGem.rotation.y+=dt*.65;
@@ -2838,6 +2891,7 @@ function showAudioSettings(back=showTitle){
 
 showTitle();
 // Media query follows actual viewport orientation, not a device lock API.
+document.addEventListener('visibilitychange',()=>syncRunClock());
 if(portraitMedia.addEventListener)portraitMedia.addEventListener('change',syncOrientation);else portraitMedia.addListener(syncOrientation);
 syncOrientation();
 playerMesh.position.copy(player.pos);
