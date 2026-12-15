@@ -129,7 +129,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 
 .audio-row{display:grid;grid-template-columns:66px minmax(80px,1fr) 44px;gap:9px;align-items:center;text-align:left;margin:14px 0;font-size:13px;font-weight:700}.audio-row input[type=range]{width:100%;accent-color:#478b72;touch-action:pan-x}.audio-row output{text-align:right;font-variant-numeric:tabular-nums}
 
-/* v0.51: full-width stage selection, independently scrollable list */
+/* v0.52: full-width stage selection, independently scrollable list */
 #overlay.stage-screen{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(135deg,#182f2cde,#243c46da);touch-action:pan-y}
 #overlay.stage-screen .panel{width:100%;height:100%;max-width:none;max-height:none;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:10px 14px;border-radius:18px;background:#f7f5eaf5;text-align:left;touch-action:pan-y}
 html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not([hidden])),#app:has(#overlay.stage-screen:not([hidden])){touch-action:pan-y}
@@ -137,7 +137,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){#overlay.menu-screen.stage-screen .panel{padding:8px 12px;gap:6px}.stage-screen .stage-card{min-height:80px;padding:6px 9px;gap:8px}.stage-card-art{width:65px;height:62px;flex-basis:65px}.stage-card-copy{gap:1px}.stage-card-no{line-height:1.1}.stage-card-name{font-size:clamp(15px,2.15vw,19px);line-height:1.15}.stage-card-desc{line-height:1.15}.stage-card-state{padding:2px 6px;line-height:1.15}.stage-card-bottom{margin-top:1px}.stage-screen .stage-mode-tabs button{padding:7px 14px}.stage-screen .stage-footer button{padding:7px 11px}}
 @media(max-width:570px){.stage-grid{grid-template-columns:1fr}.stage-header{gap:5px}.stage-screen .stage-mode-tabs button{padding:7px 10px}.stage-footer-note{display:none}}
 
-/* v0.51: dominant stage numbers; retain the existing two-column layout */
+/* v0.52: dominant stage numbers; retain the existing two-column layout */
 .stage-index{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;flex:0 0 64px;min-width:0;gap:2px;padding:4px 3px;border-radius:9px;background:#142b304d;color:#fff;text-shadow:0 2px 3px #10231e55;}
 .stage-index-label{font-size:9px;letter-spacing:.14em;font-weight:900;line-height:1.1;color:#fffdf1;}
 .stage-index-number{font-size:44px;font-weight:950;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;}
@@ -151,7 +151,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){.stage-index{flex-basis:58px;}.stage-index-number{font-size:40px;}.stage-card-art{width:52px;flex-basis:52px;height:54px;}.stage-progress-count b{font-size:19px;}}
 @media(min-width:571px) and (max-width:740px){.stage-screen .stage-card{gap:6px;}.stage-card-art{width:40px;flex-basis:40px;height:46px;}.stage-index{flex-basis:52px;}.stage-index-number{font-size:36px;}.stage-index.training .stage-index-number{font-size:20px;}.stage-card-no{font-size:8px;}}
 
-/* v0.51 difficulty selection and independent time trial records */
+/* v0.52 difficulty selection and independent time trial records */
 .stage-best{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff1bd;white-space:nowrap}
 .difficulty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0;align-items:stretch}
 .difficulty-screen .difficulty-option{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:7px;padding:12px;text-align:left;margin:0;border-radius:12px;background:var(--diff-bg);color:#fff;min-width:0;min-height:145px;box-shadow:none;border:1px solid #ffffff55;touch-action:manipulation}
@@ -165,7 +165,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.51</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.52</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -1625,7 +1625,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.51';
+  $('#levelLabel').textContent=levelName()+' / v0.52';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -2960,6 +2960,8 @@ const mmAudio=(()=>{
  case 'magOff':tone(780,300,.18,.12,'triangle');tone(300,85,.30,.105,'sine',.035);grit(1800,.12,.045,.035,'sfx',360);break;
  case 'pol':tone(440,660,.16,.055);tone(660,880,.19,.05,'sine',.085);break;
  case 'pad':tone(440,440,.16,.06,'triangle');tone(660,660,.24,.045,'sine',.09);break;
+ case 'aquaOn':tone(330,440,.16,.11,'triangle');tone(523,659,.20,.10,'sine',.10);tone(784,784,.42,.085,'triangle',.22);break;
+ case 'waterLevelOn':tone(330,440,.16,.11,'triangle');tone(523,659,.20,.10,'sine',.10);tone(784,784,.42,.085,'triangle',.22);grit(420,.65,.085,.16,'sfx',1150);tone(85,150,.50,.055,'sine',.18);break;
  case 'bridge':grit(170,.7,.14,0,'sfx',90);tone(65,38,.65,.09);break;
  case 'launch':grit(550,.32,.10,0,'sfx',2400);tone(140,720,.32,.09,'sine');break;
  case 'ballRepel':tone(130,520,.25,.12,'triangle');grit(950,.24,.11,0,'sfx',250);tone(95,42,.32,.10);break;
@@ -3009,7 +3011,10 @@ function aqFloor(x,y,z,w,d,h=.6){const g=aqBox(x,y-.07-h/2,z,w,h,d);aqBox(x,y-.0
 function aqWall(x,y,z,w,h,d){const g=aqBox(x,y+h/2,z,w,h,d);const p={x,z,w,d,y,h,g};aquaWalls.push(p);return p;}
 function aqCore(parent,x,y,z,pol,r=.55){const m=new THREE.Mesh(new THREE.OctahedronGeometry(r),new THREE.MeshStandardMaterial({color:colorByPol(pol),emissive:colorByPol(pol),emissiveIntensity:.55,roughness:.33}));m.position.set(x,y,z);parent.add(m);const badge=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture(labelByPol(pol),colorByPol(pol)),depthWrite:false}));badge.position.set(x,y+r+.4,z);badge.scale.set(.65,.65,1);parent.add(badge);return m;}
 function aqStation(x,y,z){const s={x,z,id:'aq'+aquaStations.length};makeStation(s);aquaRoot.add(s.mesh);s.mesh.position.y=y;s.mesh.userData.sign.visible=false;aquaStations.push(s);}
-function aqSwitch(r,x,z,pol){const g=new THREE.Group();g.position.set(x,r.base,z);aquaRoot.add(g);aqBox(0,.45,0,1.25,.9,1.25,aquaGold,g);aqCore(g,0,1.35,0,pol,.57);const lamp=aqBox(0,.57,.64,.64,.19,.08,new THREE.MeshStandardMaterial({color:0x6c746b,emissive:0x71e6ab,emissiveIntensity:0}),g);const s={x,z,pol,g,lamp,charge:0};r.switches.push(s);return s;}
+function aqSwitch(r,x,z,pol){const g=new THREE.Group();g.position.set(x,r.base,z);aquaRoot.add(g);aqBox(0,.45,0,1.25,.9,1.25,aquaGold,g);const core=aqCore(g,0,1.35,0,pol,.57);const lamp=aqBox(0,.57,.64,.64,.19,.08,new THREE.MeshStandardMaterial({color:0x6c746b,emissive:0x71e6ab,emissiveIntensity:0}),g);const ring=new THREE.Mesh(new THREE.TorusGeometry(.68,.055,8,40),new THREE.MeshBasicMaterial({color:0x8dffc0,transparent:true,opacity:0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=1.12;g.add(ring);ring.visible=false;
+ const s={x,z,pol,g,core,lamp,ring,charge:0,activated:false};r.switches.push(s);return s;}
+function aqSwitchVisual(s){const q=s.charge,on=s.activated;s.core.material.emissiveIntensity=on?2.65:.36+q*1.6;s.core.material.color.setHex(colorByPol(s.pol));s.core.scale.setScalar(on?1.13:1+q*.08);s.lamp.material.color.setHex(on?0x80f5a4:0x6c746b);s.lamp.material.emissiveIntensity=on?2.5:q*1.7;s.ring.visible=on||q>.02;s.ring.material.opacity=on?.92:q*.56;s.ring.scale.setScalar(on?1.12:1);}
+function aqSwitchStep(r,s,dt,t,p){if(!s.activated){if(player.mag&&player.pol!==s.pol&&Math.hypot(p.x-s.x,p.z-s.z)<3.4&&Math.abs(p.y-r.base)<1.7)s.charge=Math.min(1,s.charge+dt*[1.1,.85,.65][t]);else s.charge=Math.max(0,s.charge-dt*.3);if(s.charge>=1){s.activated=true;r.open=true;if(r.i===0)r.target=-.05;if(r.i===5)r.target=r.base-1.30;mmAudio.fx(r.i===0||r.i===5?'waterLevelOn':'aquaOn');}}aqSwitchVisual(s);}
 function aqAnchor(x,y,z,pol){const g=new THREE.Group();g.position.set(x,y,z);aquaRoot.add(g);aqCore(g,0,0,0,pol,.66);aquaAnchors.push({x,y,z,pol,g});}
 for(let i=0;i<6;i++){
  const z=i*24,base=i===5?3.5:0,exit=i>=4?3.5:0;
@@ -3095,9 +3100,9 @@ function aqMoveAxis(axis,delta){const p=player.pos;let d=delta;for(const w of aq
  p[axis]=next;if(Math.abs(d-delta)>.001)player.vel[axis]=0;}
 function aqPlace(p,x,y,z){const aboard=player.ground&&Math.abs(player.pos.y-p.y)<.18&&withinBox(player.pos.x,player.pos.z,p);if(aboard){player.pos.x+=x-p.x;player.pos.y+=y-p.y;player.pos.z+=z-p.z;}p.x=x;p.y=y;p.z=z;p.g.position.set(x,y,z);}
 function aqSetGondolas(carry=true){for(let j=0;j<6;j++){const a=aqWheelAngle+j*Math.PI/3,p=aqGondolas[j],y=1.25+Math.cos(a)*4.65,z=109.7+Math.sin(a)*4.65;if(carry)aqPlace(p,0,y,z);else{p.x=0;p.y=y;p.z=z;p.g.position.set(0,y,z);}}aqWheel.rotation.x=aqWheelAngle;}
-function resetAqua(){aqClock=aqWheelAngle=0;aqSwim=false;for(const r of aquaRooms){r.open=[1,2].includes(r.i);r.level=r.target=r.i===0?-1.85:r.base-.05;r.gate.position.y=r.exit+(r.open?5:0);r.water.position.y=r.level;aqUpdateFlow(r,0,true);for(const s of r.switches){s.charge=0;s.lamp.material.emissiveIntensity=0;}}for(const p of aqRafts){p.x=p.homeX;p.z=p.homeZ;p.y=p===aqLiftDeck?0:aquaRooms[p.i].level+.25;p.g.position.set(p.x,p.y,p.z);}for(const f of aquaFish){f.x=f.homeX;f.z=f.homeZ;f.dead=false;f.attack=0;f.g.visible=true;aqFishBounds(f);f.g.position.set(f.x,aquaRooms[3].level-.13,f.z);}aqLiftDeck.destination=null;aqLiftDeck.boardLatch=false;aqSetGondolas(false);}
+function resetAqua(){aqClock=aqWheelAngle=0;aqSwim=false;for(const r of aquaRooms){r.open=[1,2].includes(r.i);r.level=r.target=r.i===0?-1.85:r.base-.05;r.gate.position.y=r.exit+(r.open?5:0);r.water.position.y=r.level;aqUpdateFlow(r,0,true);for(const s of r.switches){s.charge=0;s.activated=false;aqSwitchVisual(s);}}for(const p of aqRafts){p.x=p.homeX;p.z=p.homeZ;p.y=p===aqLiftDeck?0:aquaRooms[p.i].level+.25;p.g.position.set(p.x,p.y,p.z);}for(const f of aquaFish){f.x=f.homeX;f.z=f.homeZ;f.dead=false;f.attack=0;f.g.visible=true;aqFishBounds(f);f.g.position.set(f.x,aquaRooms[3].level-.13,f.z);}aqLiftDeck.destination=null;aqLiftDeck.boardLatch=false;aqSetGondolas(false);}
 function configureAqua(){aquaRoot.visible=aquaLevel();if(!aquaLevel())return;groundPlane.visible=false;temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(s=>s.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');scene.background.setHex(0x729a9f);sky.material.color.setHex(0x729a9f);scene.fog.color.setHex(0x729a9f);scene.fog.near=19;scene.fog.far=60;hemi.groundColor.setHex(0x416c69);sun.color.setHex(0xd7f5f3);}
-function aqAdvance(dt){aqClock+=dt;aqVortex.rotation.y-=dt*2.6;const t=difficultyTier(),p=player.pos;for(const r of aquaRooms){for(const s of r.switches){if(player.mag&&player.pol!==s.pol&&Math.hypot(p.x-s.x,p.z-s.z)<3.4&&Math.abs(p.y-r.base)<1.7)s.charge=Math.min(1,s.charge+dt*[1.1,.85,.65][t]);else if(s.charge<1)s.charge=Math.max(0,s.charge-dt*.3);s.lamp.material.emissiveIntensity=s.charge*1.7;if(s.charge>=1){r.open=true;if(r.i===0)r.target=-.05;if(r.i===5)r.target=r.base-1.30;}}
+function aqAdvance(dt){aqClock+=dt;aqVortex.rotation.y-=dt*2.6;const t=difficultyTier(),p=player.pos;for(const r of aquaRooms){for(const s of r.switches)aqSwitchStep(r,s,dt,t,p);
  r.level+=(r.target-r.level)*Math.min(1,dt*2);r.water.position.y=r.level;for(const [j,m] of r.ripples.entries()){m.position.y=r.level+.018;m.scale.setScalar(1+.20*Math.sin(aqClock*2+j));m.material.opacity=.18+.12*Math.sin(aqClock*1.8+j);}aqUpdateFlow(r,dt);
  if(r.open)r.gate.position.y=Math.min(r.exit+5,r.gate.position.y+dt*5);}
  aqPlace(aqBuoy,0,aquaRooms[0].level+.25,12.5);
@@ -3131,7 +3136,7 @@ function showAudioSettings(back=showTitle){
  $('#soundTest').onclick=()=>{mmAudio.unlock();mmAudio.fx('magOn');setTimeout(()=>{if(screen==='audio')mmAudio.fx('magOff');},420);};$('#soundBack').onclick=back;
 }
 
-// V0.51: optional solo ranged sentinels. Separate from the existing kill-to-open enemy arrays.
+// V0.52: optional solo ranged sentinels. Separate from the existing kill-to-open enemy arrays.
 const cannonRoot=new THREE.Group();world.add(cannonRoot);
 const cannonUnits=[],cannonShots=[];
 const cannonIron=new THREE.MeshStandardMaterial({color:0x566267,metalness:.52,roughness:.45}),cannonBrass=new THREE.MeshStandardMaterial({color:0xb39b68,metalness:.48,roughness:.51});
