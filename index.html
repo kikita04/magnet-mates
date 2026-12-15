@@ -129,7 +129,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 
 .audio-row{display:grid;grid-template-columns:66px minmax(80px,1fr) 44px;gap:9px;align-items:center;text-align:left;margin:14px 0;font-size:13px;font-weight:700}.audio-row input[type=range]{width:100%;accent-color:#478b72;touch-action:pan-x}.audio-row output{text-align:right;font-variant-numeric:tabular-nums}
 
-/* v0.55: full-width stage selection, independently scrollable list */
+/* v0.58: full-width stage selection, independently scrollable list */
 #overlay.stage-screen{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(135deg,#182f2cde,#243c46da);touch-action:pan-y}
 #overlay.stage-screen .panel{width:100%;height:100%;max-width:none;max-height:none;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:10px 14px;border-radius:18px;background:#f7f5eaf5;text-align:left;touch-action:pan-y}
 html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not([hidden])),#app:has(#overlay.stage-screen:not([hidden])){touch-action:pan-y}
@@ -137,7 +137,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){#overlay.menu-screen.stage-screen .panel{padding:8px 12px;gap:6px}.stage-screen .stage-card{min-height:80px;padding:6px 9px;gap:8px}.stage-card-art{width:65px;height:62px;flex-basis:65px}.stage-card-copy{gap:1px}.stage-card-no{line-height:1.1}.stage-card-name{font-size:clamp(15px,2.15vw,19px);line-height:1.15}.stage-card-desc{line-height:1.15}.stage-card-state{padding:2px 6px;line-height:1.15}.stage-card-bottom{margin-top:1px}.stage-screen .stage-mode-tabs button{padding:7px 14px}.stage-screen .stage-footer button{padding:7px 11px}}
 @media(max-width:570px){.stage-grid{grid-template-columns:1fr}.stage-header{gap:5px}.stage-screen .stage-mode-tabs button{padding:7px 10px}.stage-footer-note{display:none}}
 
-/* v0.55: dominant stage numbers; retain the existing two-column layout */
+/* v0.58: dominant stage numbers; retain the existing two-column layout */
 .stage-index{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;flex:0 0 64px;min-width:0;gap:2px;padding:4px 3px;border-radius:9px;background:#142b304d;color:#fff;text-shadow:0 2px 3px #10231e55;}
 .stage-index-label{font-size:9px;letter-spacing:.14em;font-weight:900;line-height:1.1;color:#fffdf1;}
 .stage-index-number{font-size:44px;font-weight:950;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;}
@@ -151,13 +151,18 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){.stage-index{flex-basis:58px;}.stage-index-number{font-size:40px;}.stage-card-art{width:52px;flex-basis:52px;height:54px;}.stage-progress-count b{font-size:19px;}}
 @media(min-width:571px) and (max-width:740px){.stage-screen .stage-card{gap:6px;}.stage-card-art{width:40px;flex-basis:40px;height:46px;}.stage-index{flex-basis:52px;}.stage-index-number{font-size:36px;}.stage-index.training .stage-index-number{font-size:20px;}.stage-card-no{font-size:8px;}}
 
-/* v0.55 difficulty selection and independent time trial records */
+/* v0.58 difficulty selection and independent time trial records */
 .stage-best{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff1bd;white-space:nowrap}
 .difficulty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0;align-items:stretch}
 .difficulty-screen .difficulty-option{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:7px;padding:12px;text-align:left;margin:0;border-radius:12px;background:var(--diff-bg);color:#fff;min-width:0;min-height:145px;box-shadow:none;border:1px solid #ffffff55;touch-action:manipulation}
 .difficulty-option[disabled]{opacity:.65;filter:saturate(.5);cursor:default}.difficulty-name{font-size:clamp(18px,3vw,28px);font-weight:950;letter-spacing:.02em;line-height:1.1}.difficulty-desc{font-size:12px;line-height:1.4;font-weight:700}.difficulty-best{display:flex;flex-direction:column;gap:2px;font-size:10px;color:#fff9dc}.difficulty-best b{font-size:clamp(18px,3vw,27px);font-variant-numeric:tabular-nums;color:white}.difficulty-state{font-size:12px;font-weight:900;background:#152b3055;border-radius:6px;padding:6px;text-align:center}.difficulty-note{font-size:11px;color:#536c60;line-height:1.4}.difficulty-screen .stage-scroll{display:flex;flex-direction:column;gap:8px}.difficulty-screen .stage-footer{justify-content:space-between}.difficulty-stage-title{display:flex;align-items:center;gap:10px}.difficulty-stage-title strong{font-size:32px;line-height:1;color:#315d41;font-variant-numeric:tabular-nums}.difficulty-stage-title .stage-card-art{background:#758a7d;width:56px;height:48px;flex-basis:56px}.run-clock{align-self:flex-start;padding:5px 12px;background:#182f2ce8;color:#fff;border:1px solid #ffffff88;border-radius:11px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 6px #14271e33}.run-clock[hidden]{display:none}.run-clock small{display:block;font-size:9px;letter-spacing:.12em;color:#bde5d4;font-weight:900}.run-clock b{display:block;font-size:21px;line-height:1.1}.run-result{background:#e4eee4;border-radius:12px;padding:8px;color:#294a3b;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}.run-result strong{color:#28734e}
 @media(max-height:430px) and (orientation:landscape){.difficulty-screen .difficulty-option{padding:9px;gap:5px;min-height:132px}.difficulty-desc{font-size:11px}.difficulty-stage-title strong{font-size:28px}.run-clock{padding:4px 9px}.run-clock b{font-size:19px}}
 @media(max-width:570px){.difficulty-grid{grid-template-columns:1fr}.difficulty-screen .difficulty-option{min-height:120px}.difficulty-screen .stage-header h2{font-size:18px}}
+/* Lightweight 2D loading screen, no WebGL or external assets. */
+#mmLoading{position:absolute;inset:0;z-index:900;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#34584b,#172c28 72%);color:#f3f1df;text-align:center;padding:16px;touch-action:none}
+#mmLoading[hidden]{display:none}.mm-load-inner{width:min(360px,85vw);display:grid;justify-items:center;gap:10px}.mm-load-icon{width:clamp(65px,22vh,104px);height:auto;animation:mm-load-spin 2.8s linear infinite}.mm-load-brand{font-size:clamp(21px,4.7vh,32px);font-weight:950;letter-spacing:.075em}.mm-load-label{font-size:11px;letter-spacing:.18em;color:#b5dbc8;font-weight:850}.mm-load-track{height:5px;width:85%;border-radius:10px;background:#476257;overflow:hidden}.mm-load-track i{display:block;width:35%;height:100%;background:#a1e7c0;border-radius:10px;animation:mm-load-bar 1.35s ease-in-out infinite}.mm-load-note{font-size:12px;color:#d2e8db;font-weight:700}#mmLoadRetry{padding:10px 20px;background:#e8efdc;color:#254d42;border-radius:10px;font-weight:800}#mmLoadRetry[hidden]{display:none}#mmLoading.error .mm-load-icon,#mmLoading.error .mm-load-track i{animation:none}#mmLoading.error .mm-load-track{display:none}@keyframes mm-load-spin{to{transform:rotate(360deg)}}@keyframes mm-load-bar{from{transform:translateX(-110%)}to{transform:translateX(300%)}}@media(prefers-reduced-motion:reduce){.mm-load-icon,.mm-load-track i{animation:none}}
+/* Previews share the main renderer: never present its tiny temporary buffer behind the skin list. */
+#overlay.skin-screen{background:radial-gradient(ellipse at 50% 25%,#779781,#25443b 85%)}
 </style>
 </head>
 <body>
@@ -165,7 +170,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.55</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.58</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -189,6 +194,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
       <p>読み込み中…</p>
     </div>
   </div>
+  <div id="mmLoading" role="status" aria-live="polite" aria-busy="true"><div class="mm-load-inner"><svg class="mm-load-icon" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#94c9b4" stroke-opacity=".45" stroke-dasharray="6 8" stroke-width="2"/><g transform="rotate(-25 50 50)"><path d="M30 25V57A20 20 0 0 0 50 77" fill="none" stroke="#dd6569" stroke-width="18"/><path d="M70 25V57A20 20 0 0 1 50 77" fill="none" stroke="#5e9ee0" stroke-width="18"/><path d="M30 22V33M70 22V33" stroke="#e5e7dd" stroke-width="18"/></g></svg><div class="mm-load-brand">MAGNET MATES</div><div class="mm-load-label" id="mmLoadLabel">NOW LOADING...</div><div class="mm-load-track" aria-hidden="true"><i></i></div><div class="mm-load-note" id="mmLoadNote">ゲームを準備しています</div><button id="mmLoadRetry" hidden>再読み込み</button></div></div>
   <div id="rotateNotice" role="status" aria-live="polite" aria-hidden="true">
     <div class="rotate-inner">
       <svg viewBox="0 0 240 145" aria-hidden="true" fill="none">
@@ -203,7 +209,15 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
   </div>
 </div>
 <script type="module">
-import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
+// Paint the loader before beginning synchronous model creation.
+let loadingBusy=true;
+const mmLoader=document.getElementById('mmLoading');
+const mmPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+function mmLoadError(error){console.error('MAGNET MATES loading failed',error);mmLoader.hidden=false;mmLoader.classList.add('error');mmLoader.setAttribute('aria-busy','false');document.getElementById('mmLoadLabel').textContent='LOAD ERROR';document.getElementById('mmLoadNote').textContent='読み込みに失敗しました。再読み込みしてください。';document.getElementById('mmLoadRetry').hidden=false;}
+document.getElementById('mmLoadRetry').onclick=()=>location.reload();
+window.addEventListener('error',e=>{if(loadingBusy&&!mmLoader.hidden&&e.error)mmLoadError(e.error);});
+let THREE;
+try{await mmPaint();THREE=await import('https://unpkg.com/three@0.165.0/build/three.module.js');}catch(error){mmLoadError(error);throw error;}
 
 const RED = 0xdd5b60;
 const BLUE = 0x438bdb;
@@ -293,7 +307,7 @@ let runTimeMs=0,runClockStart=null;
 function runClockEligible(){return SOLO_STAGES.includes(level)&&!!runDifficulty;}
 function stopRunClock(now=performance.now()){if(runClockStart!==null){runTimeMs+=Math.max(0,now-runClockStart);runClockStart=null;}}
 function syncRunClock(now=performance.now()){
- if(runClockEligible()&&running&&!portraitMedia.matches&&!document.hidden){if(runClockStart===null)runClockStart=now;}
+ if(runClockEligible()&&running&&!loadingBusy&&!portraitMedia.matches&&!document.hidden){if(runClockStart===null)runClockStart=now;}
  else stopRunClock(now);
 }
 function currentRunTime(now=performance.now()){return Math.floor(runTimeMs+(runClockStart===null?0:Math.max(0,now-runClockStart)));}
@@ -683,7 +697,7 @@ function buildSkinDetails(root){
   const miko=group('miko');robe(miko,0xfffcf1,0xe3bf76);sphere(miko,0xf9f4e8,0,1.62,0,.53,.5,.53);face(miko);const halo=ring(miko,0xffdc89,.46,.047,0,2.38,0);halo.rotation.x=Math.PI/2;miko.userData.halo=halo;wings(miko,true);for(const sign of [-1,1])sphere(miko,0xf1f6ff,sign*.43,1.04,0,.20,.22,.21);
   const galaxy=group('galaxy');robe(galaxy,0x293759,0xb9cce9);sphere(galaxy,0x344467,0,1.62,0,.54,.50,.54);visor(galaxy,0x192945,0xe0eeff);const moonOrbit=new THREE.Group();moonOrbit.position.set(0,1.68,0);galaxy.add(moonOrbit);const cres=new THREE.Shape();cres.absarc(0,0,.78,Math.PI*.27,Math.PI*1.73,false);cres.absarc(.35,0,.66,-Math.PI*.73,Math.PI*.73,true);cres.closePath();const cresMesh=new THREE.Mesh(new THREE.ExtrudeGeometry(cres,{depth:.09,bevelEnabled:false}),mat(0xd9e6fa));cresMesh.position.set(0,0,-.55);moonOrbit.add(cresMesh);for(let i=0;i<7;i++){const a=i*2.4;crystal(galaxy,0xc1d8ff,Math.sin(a)*.32,.55+(i%4)*.15,Math.cos(a)*.46,.045,1.3);}galaxy.userData.orbit=moonOrbit;
 
-  // v0.55: lazily build real, theme-specific reward models; all physics stay on the original player root.
+  // v0.58: lazily build real, theme-specific reward models; all physics stay on the original player root.
   function ensureReward(id){
     if(!id.startsWith('reward_')||variants[id])return;
     buildingReward=true;
@@ -857,7 +871,7 @@ function applySkin(mesh,pol,skinOverride){
   mesh.userData.bodyMat.color.setHex(col);
   mesh.userData.headMat.color.setHex(pol===1 ? 0xf18688 : 0x77b4ef);
   const d=mesh.userData;
-  for(const badge of [d.badge,d.backBadge]){badge.material.map?.dispose();badge.material.map=labelTexture(labelByPol(pol),col);badge.material.needsUpdate=true;}
+  if(d.appliedPol!==pol){for(const badge of [d.badge,d.backBadge]){badge.material.map?.dispose();badge.material.map=labelTexture(labelByPol(pol),col);badge.material.needsUpdate=true;}}
   let selected=skinOverride||selectedSkin(pol);
   try{d.details.ensureReward(selected);}catch(e){console.warn('Skin model creation failed:',selected,e);selected='basic';}
   if(!d.details[selected])selected='basic';
@@ -1258,9 +1272,13 @@ for(const sign of [-1,1]){
  crack(crackGroups[1],[[-.28,1.99,.43*sign],[-.19,1.86,.58*sign],[-.32,1.75,.53*sign],[-.20,1.63,.61*sign],[-.32,1.46,.47*sign]]);
  crack(crackGroups[1],[[.24,1.34,.48*sign],[.10,1.20,.63*sign],[.26,1.08,.61*sign],[.13,.91,.59*sign],[.26,.79,.46*sign]]);
 }
+// EXPERT is a one-core challenge across all six solo stages.
+const coresForDifficulty=d=>d==='EXPERT'?1:d==='HARD'?2:3;
+const maxMagCores=()=>SOLO_STAGES.includes(level)?coresForDifficulty(runDifficulty):3;
+const coreAngles=max=>max===2?[0,180]:max===1?[0]:[0,120,240];
 let magCores=3,invulnerable=0,downTime=0,knockX=0,knockZ=0;
-function updateCoreHUD(){const el=$('#coreHUD');el.hidden=!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel());el.setAttribute('aria-label','マグコア '+magCores+' / 3');el.querySelectorAll('.core-segment').forEach((c,i)=>c.classList.toggle('lost',i>=magCores));el.classList.toggle('critical',magCores===1);el.classList.toggle('empty',magCores===0);crackGroups[0].visible=magCores<=2;crackGroups[1].visible=magCores<=1;}
-function resetCombat(){magCores=3;invulnerable=downTime=knockX=knockZ=0;playerMesh.visible=true;$('#damageFlash').classList.remove('on');$('#downMessage').hidden=true;guardRoot.visible=factory();for(const g of guards){g.mode='idle';g.phase=g.flight=0;g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.body.position.y=0;g.eyes.emissiveIntensity=.28;g.glow.emissiveIntensity=.65;for(const part of [...g.arms,...g.legs])part.rotation.set(0,0,0);}updateCoreHUD();}
+function updateCoreHUD(){const el=$('#coreHUD'),max=maxMagCores(),damage=max-magCores;el.hidden=!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel());el.setAttribute('aria-label','マグコア '+magCores+' / '+max);el.querySelectorAll('.core-segment').forEach((c,i)=>{c.style.display=i>=max?'none':'';if(i<max)c.setAttribute('transform',`rotate(${coreAngles(max)[i]} 90 90)`);c.classList.toggle('lost',i<max&&i>=magCores);});el.classList.toggle('critical',magCores===1&&max>1);el.classList.toggle('empty',magCores===0);crackGroups[0].visible=damage>=1;crackGroups[1].visible=damage>=2||magCores===0;}
+function resetCombat(){magCores=maxMagCores();invulnerable=downTime=knockX=knockZ=0;playerMesh.visible=true;$('#damageFlash').classList.remove('on');$('#downMessage').hidden=true;guardRoot.visible=factory();for(const g of guards){g.mode='idle';g.phase=g.flight=0;g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.body.position.y=0;g.eyes.emissiveIntensity=.28;g.glow.emissiveIntensity=.65;for(const part of [...g.arms,...g.legs])part.rotation.set(0,0,0);}updateCoreHUD();}
 function loseCore(dx=0,dz=0,fall=false){
  if(!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel())||downTime>0||(!fall&&invulnerable>0))return false;
  if(temple5Level())temple5ResetMotion();
@@ -1415,9 +1433,27 @@ function showPanel(name, html, menuStyle=true){
   $('#playerNameTag').hidden=true;
   $('#panel').innerHTML=html; $('#overlay').hidden=false;
 }
-function showTitle(){
+// Run expensive transitions only after the overlay has actually been painted.
+function mmEndLoading(){loadingBusy=false;mmLoader.hidden=true;mmLoader.setAttribute('aria-busy','false');last=0;syncRunClock();}
+async function mmTransition(message,action){
+ if(loadingBusy)return false;
+ loadingBusy=true;stopRunClock();clearInput();mmLoader.classList.remove('error');mmLoader.hidden=false;mmLoader.setAttribute('aria-busy','true');$('#mmLoadLabel').textContent='NOW LOADING...';$('#mmLoadNote').textContent=message;$('#mmLoadRetry').hidden=true;
+ try{
+  await mmPaint();
+  action();
+  // Clear stale renderer render-list references, not shared stage meshes/materials.
+  renderer.renderLists.dispose();
+  if(screen!=='skins'){
+   if(isTitleMenu()){animateTitle(.016);renderer.render(titleScene,titleCamera);}
+   else{updateCamera(.016);renderer.render(scene,camera);}
+  }
+  await mmPaint();clearInput();mmEndLoading();return true;
+ }catch(error){running=false;stopRunClock();mmLoadError(error);return false;}
+}
+function showTitle(){return mmTransition('タイトルを準備しています',showTitleNow);}
+function showTitleNow(){
   coopLeave();level="practice";runDifficulty=null;resetGame();refreshTitleSkins();
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.55</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.58</div>');
   $('#titleNickname').textContent=nickname;
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;$('#audioSettings').onclick=()=>showAudioSettings(showTitle);
 }
@@ -1456,7 +1492,7 @@ function stopSkinThumbs(){thumbGeneration++;thumbObserver?.disconnect();thumbObs
 function loadSkinThumbs(buttons){
  stopSkinThumbs();const generation=thumbGeneration;
  function schedule(){if(!thumbFrame&&thumbQueue.length)thumbFrame=requestAnimationFrame(draw);}
- function draw(){thumbFrame=0;if(screen!=='skins'||generation!==thumbGeneration)return;const b=thumbQueue.shift();if(b?.isConnected){const id=b.dataset.skin,pole=b.dataset.pole,locked=!skinUnlocked(id),url=realSkinThumb(id,pole,locked);if(url){const img=document.createElement('img');img.className='skin-thumb';img.alt=locked?'未解放スキンのシルエット':'';img.src=url;const old=b.querySelector('svg,.skin-thumb');if(old)old.replaceWith(img);}}schedule();}
+ function draw(){thumbFrame=0;if(screen!=='skins'||generation!==thumbGeneration)return;if(loadingBusy||document.hidden){schedule();return;}const b=thumbQueue.shift();if(b?.isConnected){const id=b.dataset.skin,pole=b.dataset.pole,locked=!skinUnlocked(id),url=realSkinThumb(id,pole,locked);if(url){const img=document.createElement('img');img.className='skin-thumb';img.alt=locked?'未解放スキンのシルエット':'';img.src=url;const old=b.querySelector('svg,.skin-thumb');if(old)old.replaceWith(img);}}schedule();}
  function enqueue(b){thumbQueue.push(b);schedule();}
  if('IntersectionObserver' in window){thumbObserver=new IntersectionObserver(entries=>{if(generation!==thumbGeneration)return;for(const e of entries)if(e.isIntersecting){thumbObserver?.unobserve(e.target);enqueue(e.target);}});buttons.forEach(b=>thumbObserver.observe(b));}else buttons.forEach(enqueue);
 }
@@ -1477,12 +1513,13 @@ function skinPreview(id,pole){
   const helm=id==='knight'?`<rect x="13" y="18" width="64" height="43" rx="18" fill="#aebbc4"/><path d="M39 18V9Q58 0 64 15L49 18" fill="${c}"/><rect x="20" y="31" width="50" height="13" rx="5" fill="#344f60"/><path d="M26 50H64" stroke="#667d89" stroke-width="3" stroke-dasharray="3 4"/>`:id==='space'?`<rect x="12" y="17" width="66" height="45" rx="22" fill="#e2e9ed"/><rect x="19" y="24" width="52" height="30" rx="14" fill="#344f60"/><path d="M45 17V6" stroke="#859aa6" stroke-width="3"/><circle cx="45" cy="6" r="4" fill="${c}"/><path d="M32 35V41M58 35V41" stroke="#94d7ff" stroke-width="5" stroke-linecap="round"/>`:normal;
   return `<svg viewBox="0 0 90 94" aria-hidden="true"><ellipse cx="45" cy="88" rx="24" ry="4" fill="#888" opacity=".2"/>${id==='cat'?`<path d="M63 70Q87 78 81 53" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`:''}<g fill="${c}"><rect x="29" y="68" width="13" height="19" rx="6"/><rect x="48" y="68" width="13" height="19" rx="6"/><rect x="15" y="48" width="12" height="26" rx="6"/><rect x="63" y="48" width="12" height="26" rx="6"/><rect x="24" y="43" width="42" height="34" rx="14"/></g>${ear}${helm}<circle cx="45" cy="65" r="9" fill="#fff"/><text x="45" y="69" font-size="12" font-weight="bold" text-anchor="middle" fill="${c}">${pole}</text></svg>`;
 }
-function showSkins(){
+function showSkins(){return mmTransition('スキン一覧を準備しています',showSkinsNow);}
+function showSkinsNow(){
   const side=k=>`<section class="skin-side" style="--pole:${k==='N'?'#dd5b60':'#438bdb'}"><h3 style="color:var(--pole)">${k}極スキン</h3><div class="skin-options">${skinCatalog[k].map(a=>`<button class="skin-option" data-pole="${k}" data-skin="${a.id}" aria-pressed="${skins[k]===a.id}" ${skinUnlocked(a.id)?'':'disabled'}>${skinPreview(a.id,k)}<span>${a.reward&&!skinUnlocked(a.id)?'？？？':a.name}</span>${a.reward?`<small class="reward-condition">${skinUnlocked(a.id)?'獲得済み':'🔒 STAGE '+String(SOLO_STAGES.indexOf(a.stage)+1).padStart(2,'0')+' '+a.d+'<br>'+formatRunTime(rewardTarget(a.stage,a.d))+'以内にクリア'}</small>`:''}${a.reward?'<small class="fx-label">限定・特殊演出</small>':a.fx?`<small class="fx-label">${a.fx}・特殊演出</small>`:'<small class="fx-label basic-label">通常</small>'}</button>`).join('')}</div></section>`;
   showPanel('skins',`<h2>スキン設定</h2><p>N極・S極を別々に選択。通常スキン16種＋タイムアタック報酬。性能差なし。</p><div class="skin-columns">${side('N')}${side('S')}</div><div class="skin-summary" id="skinSummary"></div><button class="secondary" id="skinBack">決定・タイトルへ</button>`);
   const summary=()=>{$('#skinSummary').textContent='N：'+skinCatalog.N.find(a=>a.id===skins.N).name+' ／ S：'+skinCatalog.S.find(a=>a.id===skins.S).name;};
   const buttons=[...document.querySelectorAll('.skin-option')];
-  buttons.forEach(b=>b.onclick=()=>{const k=b.dataset.pole;if(!skinUnlocked(b.dataset.skin))return;skins[k]=b.dataset.skin;saveSkins();setPlayerColors();refreshTitleSkins();buttons.forEach(el=>el.setAttribute('aria-pressed',String(skins[el.dataset.pole]===el.dataset.skin)));summary();});
+  buttons.forEach(b=>b.onclick=()=>{const k=b.dataset.pole;if(!skinUnlocked(b.dataset.skin))return;skins[k]=b.dataset.skin;saveSkins();buttons.forEach(el=>el.setAttribute('aria-pressed',String(skins[el.dataset.pole]===el.dataset.skin)));summary();});
   summary();$('#skinBack').onclick=showTitle;loadSkinThumbs(buttons);
 }
 
@@ -1529,8 +1566,8 @@ function showStages(mode='solo'){
 }
 function showDifficulty(stage,i){
  const id=stage[0];if(!SOLO_STAGES.includes(id))return;
- const specs=[['NORMAL','通常の冒険と謎解き','#37644e'],['HARD','操作技術と判断力が必要','#86602e'],['EXPERT','熟練者向けの高難度','#85474b']];
- const choices=specs.map(([d,desc,color])=>{const ready=RELEASED_DIFFICULTIES[id]?.includes(d),best=getBestTime(id,d);return `<button type="button" id="choose${d}" class="difficulty-option" style="--diff-bg:${color}" ${ready?'':'disabled'}><span class="difficulty-name">${d}</span><span class="difficulty-desc">${desc}</span><span class="difficulty-best">BEST TIME<b>${formatRunTime(best,true)}</b></span><span class="difficulty-desc">${rewardTarget(id,d)?`${formatRunTime(rewardTarget(id,d))}以内 / ${rewardName(id,d)} ${rewardUnlocked(id,d)?'✓獲得済':'🔒'}`:'通常クリア'}</span><span class="difficulty-state">${ready?'スタート →':'調整中'}</span></button>`;}).join('');
+ const specs=[['NORMAL','通常の冒険と謎解き','#37644e'],['HARD','操作技術と判断力が必要','#86602e'],['EXPERT','マグコア1個・被弾や落下で即全損','#85474b']];
+ const choices=specs.map(([d,desc,color])=>{const ready=RELEASED_DIFFICULTIES[id]?.includes(d),best=getBestTime(id,d);return `<button type="button" id="choose${d}" class="difficulty-option" style="--diff-bg:${color}" ${ready?'':'disabled'}><span class="difficulty-name">${d}</span><span class="difficulty-desc">${desc}${d==='EXPERT'?'':` / マグコア${coresForDifficulty(d)}個`}</span><span class="difficulty-best">BEST TIME<b>${formatRunTime(best,true)}</b></span><span class="difficulty-desc">${rewardTarget(id,d)?`${formatRunTime(rewardTarget(id,d))}以内 / ${rewardName(id,d)} ${rewardUnlocked(id,d)?'✓獲得済':'🔒'}`:'通常クリア'}</span><span class="difficulty-state">${ready?'スタート →':'調整中'}</span></button>`;}).join('');
  showPanel('difficulty',`<header class="stage-header"><div class="difficulty-stage-title"><strong>${stage[1].split(' ')[1]}</strong><span class="stage-card-art">${stageCardArt(i)}</span><div><div class="stage-eyebrow">SELECT DIFFICULTY</div><h2>${stage[2]}</h2></div></div></header><div class="stage-scroll"><div class="difficulty-grid">${choices}</div><div class="difficulty-note">${({factory:'箱・壁・橋・敵の構成が変化。',sky:'浮遊足場の大きさ・速度・崩れる橋が変化。',engine:'鉄球・チェンジガード・回転橋が変化。',toy:'トイガード・昇降足場・電池の時間が変化。',temple5:'HARDは従来のコース。NORMALは補助足場、EXPERTは狭い足場と速い崩落。',aqua:'水流・充電速度・水車・敵の数と速度が変化。'})[id]} HARD・EXPERTの目標タイム以内で限定スキンを解放。</div></div><footer class="stage-footer"><button class="secondary" id="backDifficulty">‹ ステージ選択</button><span class="stage-footer-note">タイムは難易度別に端末へ保存</span></footer>`);
  for(const d of DIFFICULTIES){const b=$('#choose'+d);if(b&&!b.disabled)b.onclick=()=>startLevel(id,d);}
  $('#backDifficulty').onclick=()=>showStages('solo');
@@ -1548,8 +1585,10 @@ function adventureTutorial(key,title,copy){
 function startLevel(id,difficulty=id===level?runDifficulty:BASE_DIFFICULTY[id]){
   if(!['practice','factory','sky','engine','toy','temple5','aqua'].includes(id)||id==='factory'&&!progress.practice||id==='sky'&&!progress.factory||id==='engine'&&!progress.sky||id==='toy'&&!progress.engine||id==='temple5'&&!progress.toy||id==='aqua'&&!progress.temple5){showModes();return;}
   if(SOLO_STAGES.includes(id)){difficulty=difficulty||BASE_DIFFICULTY[id];if(!RELEASED_DIFFICULTIES[id]?.includes(difficulty)){showStages();return;}}
+  return mmTransition('ステージを準備しています',()=>{
   runDifficulty=SOLO_STAGES.includes(id)?difficulty:null;
   level=id;resetGame();resumePractice();if(engineLevel())adventureTutorial('magball26','マグボール出現！','巨大な鉄球が天井から降りて、通路を転がってきます。<br>同じ極性で磁力ONにすると砕け散ります。異なる極性では引き寄せるので注意。<br>鉄球にぶつかるとマグコアが1個壊れます。破片は安全です。');if(level==='practice')notify('まず黄色い台を踏んでみよう！',3);if(skyLevel())adventureTutorial('ferry','動く浮遊島','小さな浮遊島が島と島の間を往復しています。<br>岸に近づくタイミングでジャンプして乗り、反対側の岸に近づいたらジャンプして降りましょう。<br>黄色い加圧台がある場所では、箱を載せたままにすると浮遊島が動きます。台から箱を外すと止まります。');
+  });
 }
 function startPractice(){if(portraitMedia.matches||screen==='practice'&&(downTime>0||magCores===0))return;if(coopLevel()){coopRespawn();return;}startLevel(level);}
 function showCoreLoss(){
@@ -1557,7 +1596,7 @@ function showCoreLoss(){
   downTime=0;invulnerable=0;player.mag=false;player.vel.set(0,0,0);knockX=knockZ=0;magnetRing.visible=false;
   $('#mag').classList.remove('active');$('#mag small').textContent='OFF';$('#downMessage').hidden=true;$('#damageFlash').classList.remove('on');
   const shared=coopLevel();
-  const mark='<svg class="core-loss-icon" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="32" fill="#1d3029" stroke="#7e9588"/>'+[0,120,240].map(a=>`<g transform="rotate(${a} 80 80)"><path d="M47 39A53 53 0 0 1 113 39" stroke="#46564e" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M75 22L82 30L75 36" stroke="#263b32" stroke-width="3" fill="none"/></g>`).join('')+'<g transform="translate(80 80) rotate(-25)" opacity=".48"><path d="M-13 -16V7A13 13 0 0 0 13 7V-16" stroke="#e2e9df" stroke-width="12" fill="none"/><path d="M-13 -16V-5" stroke="#e87377" stroke-width="12"/><path d="M13 -16V-5" stroke="#76b9e9" stroke-width="12"/></g></svg>';
+  const mark='<svg class="core-loss-icon" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="32" fill="#1d3029" stroke="#7e9588"/>'+coreAngles(maxMagCores()).map(a=>`<g transform="rotate(${a} 80 80)"><path d="M47 39A53 53 0 0 1 113 39" stroke="#46564e" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M75 22L82 30L75 36" stroke="#263b32" stroke-width="3" fill="none"/></g>`).join('')+'<g transform="translate(80 80) rotate(-25)" opacity=".48"><path d="M-13 -16V7A13 13 0 0 0 13 7V-16" stroke="#e2e9df" stroke-width="12" fill="none"/><path d="M-13 -16V-5" stroke="#e87377" stroke-width="12"/><path d="M13 -16V-5" stroke="#76b9e9" stroke-width="12"/></g></svg>';
   showPanel('coreloss',mark+'<h2>マグコア全損</h2><p>磁力エネルギーが失われました。<br>'+(shared?'再挑戦すると自分だけスタート地点から復帰します。':'再挑戦するとステージ最初から再開します。')+'</p><button id="coreRetry">もう一度挑戦する</button><button class="secondary" id="coreExit">'+(shared?'部屋を退出':'ステージ選択に戻る')+'</button>',false);
   $('#coreRetry').onclick=()=>{if(portraitMedia.matches||screen!=='coreloss')return;if(shared){if(!room?.started)return;coopRespawn();resumePractice();}else startLevel(level);};
   $('#coreExit').onclick=()=>{if(portraitMedia.matches)return;if(shared)showCoop();else showStages();};
@@ -1724,7 +1763,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.55';
+  $('#levelLabel').textContent=levelName()+' / v0.58';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -1795,7 +1834,7 @@ function updateHUD(){
 }
 
 function finish(){
-  if(cleared)return;stopRunClock();
+  if(cleared||magCores<=0||downTime>0)return;stopRunClock();
   const timed=runClockEligible(),elapsed=timed?Math.max(1,Math.floor(runTimeMs)):Math.floor(timer*1000);
   const hadReward=timed&&rewardUnlocked(level,runDifficulty);const result=timed?saveBestTime(level,runDifficulty,elapsed):null;const newReward=timed&&!hadReward&&rewardUnlocked(level,runDifficulty);
   mmAudio.fx('clear');
@@ -2051,6 +2090,8 @@ function updateCamera(dt){
 }
 
 function animate(t){
+  // Skip both simulation and full-scene draws during load; skin previews own the renderer while the list is open.
+  if(loadingBusy||screen==='skins'||(document.hidden&&!coopLevel())){last=0;requestAnimationFrame(animate);return;}
   const dt = last ? Math.min(0.04, (t-last)/1000) : 0;
   last = t;
   syncRunClock();if(running)renderRunClock();
@@ -2242,7 +2283,7 @@ function coopTick(){const r=room;if(!r)return;const now=Date.now();if(!r.ready){
 }
 function startCoop(){if(!room?.started)return;level='coop';runDifficulty=null;resetGame();const own=room.members.get(coopId);if(own){const p=coopSpawn(own.slot);player.pos.set(p.x,0,p.z);player.pol=p.pol;setPlayerColors();playerMesh.position.copy(player.pos);}resumePractice();}
 function coopFinish(){if(screen==='coopclear')return;mmAudio.fx('clear');recordClear('coop');showPanel('coopclear','<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>協力ステージ クリア！</h2><p>みんなで緑に眠る遺跡を攻略した！</p><button id="coopEnd">部屋を退出</button>',false);$('#coopEnd').onclick=showCoop;}
-function coopRespawn(){mmAudio.reset();const own=room?.members.get(coopId),p=coopSpawn(own?.slot??0);player.pos.set(p.x,0,room?.bridge?52:room?.gate?29:p.z);player.vel.set(0,0,0);player.ground=true;player.falling=false;player.mag=false;player.canLaunch=true;coopVX=coopVZ=coopBoost=knockX=knockZ=0;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';if(magCores===0){magCores=3;player.pos.set(p.x,0,2);downTime=0;invulnerable=1.5;cameraReady=false;$('#downMessage').hidden=true;updateCoreHUD();}playerMesh.position.copy(player.pos);}
+function coopRespawn(){mmAudio.reset();const own=room?.members.get(coopId),p=coopSpawn(own?.slot??0);player.pos.set(p.x,0,room?.bridge?52:room?.gate?29:p.z);player.vel.set(0,0,0);player.ground=true;player.falling=false;player.mag=false;player.canLaunch=true;coopVX=coopVZ=coopBoost=knockX=knockZ=0;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';if(magCores===0){magCores=maxMagCores();player.pos.set(p.x,0,2);downTime=0;invulnerable=1.5;cameraReady=false;$('#downMessage').hidden=true;updateCoreHUD();}playerMesh.position.copy(player.pos);}
 function coopVisual(dt){if(!coopLevel()||!room)return;const r=room;coopDoor.position.y+=( (r.gate?8.6:2.75)-coopDoor.position.y)*Math.min(1,dt*4);coopBridge.visible=r.bridge;goalGem.rotation.y+=dt*.65;
  const states=[coopState(),...[...r.members].filter(([id])=>id!==coopId).map(([,m])=>m.state)];coopPads.forEach((p,i)=>setPadActive(p,(i<2?r.gate:r.bridge)||states.some(s=>s.hp>0&&s.ground&&Math.abs(s.y)<.2&&Math.hypot(s.x-p.x,s.z-p.z)<1.35)));
  for(const [id,m] of r.members){if(id===coopId)continue;const s=m.state;if(!s)continue;let p=coopPeers.get(id);if(!p){const root=buildPlayerMesh(s.pol,coopRoot);const ring=makeRing(colorByPol(s.pol),1.05);root.add(ring);ring.position.y=.07;const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(s.name),transparent:true,depthWrite:false}));tag.position.y=2.8;tag.scale.set(2.7,.76,1);root.add(tag);root.position.set(s.x,s.y,s.z);p={root,ring,tag,skin:null,pol:null,name:s.name};coopPeers.set(id,p);}if(p.pol!==s.pol||p.skin!==s.skin){applySkin(p.root,s.pol,s.skin);p.pol=s.pol;p.skin=s.skin;}if(p.name!==s.name){p.tag.material.map?.dispose();p.tag.material.map=signTexture(s.name);p.name=s.name;}
@@ -3297,7 +3338,7 @@ function cannonStep(dt){if(!cannonUnits.length)return;const p=player.pos.clone()
  }
 }
 
-showTitle();
+showTitleNow();
 // Media query follows actual viewport orientation, not a device lock API.
 document.addEventListener('visibilitychange',()=>syncRunClock());
 if(portraitMedia.addEventListener)portraitMedia.addEventListener('change',syncOrientation);else portraitMedia.addListener(syncOrientation);
@@ -3305,6 +3346,7 @@ syncOrientation();
 playerMesh.position.copy(player.pos);
 animateTitle(.016);
 renderer.render(titleScene,titleCamera);
+await mmPaint();mmEndLoading();
 </script>
 </body>
 </html>
