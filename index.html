@@ -129,7 +129,7 @@ html:has(#overlay.menu-screen:not([hidden])),body:has(#overlay.menu-screen:not([
 
 .audio-row{display:grid;grid-template-columns:66px minmax(80px,1fr) 44px;gap:9px;align-items:center;text-align:left;margin:14px 0;font-size:13px;font-weight:700}.audio-row input[type=range]{width:100%;accent-color:#478b72;touch-action:pan-x}.audio-row output{text-align:right;font-variant-numeric:tabular-nums}
 
-/* v0.63: full-width stage selection, independently scrollable list */
+/* v0.64: full-width stage selection, independently scrollable list */
 #overlay.stage-screen{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(135deg,#182f2cde,#243c46da);touch-action:pan-y}
 #overlay.stage-screen .panel{width:100%;height:100%;max-width:none;max-height:none;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:10px 14px;border-radius:18px;background:#f7f5eaf5;text-align:left;touch-action:pan-y}
 html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not([hidden])),#app:has(#overlay.stage-screen:not([hidden])){touch-action:pan-y}
@@ -137,7 +137,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){#overlay.menu-screen.stage-screen .panel{padding:8px 12px;gap:6px}.stage-screen .stage-card{min-height:80px;padding:6px 9px;gap:8px}.stage-card-art{width:65px;height:62px;flex-basis:65px}.stage-card-copy{gap:1px}.stage-card-no{line-height:1.1}.stage-card-name{font-size:clamp(15px,2.15vw,19px);line-height:1.15}.stage-card-desc{line-height:1.15}.stage-card-state{padding:2px 6px;line-height:1.15}.stage-card-bottom{margin-top:1px}.stage-screen .stage-mode-tabs button{padding:7px 14px}.stage-screen .stage-footer button{padding:7px 11px}}
 @media(max-width:570px){.stage-grid{grid-template-columns:1fr}.stage-header{gap:5px}.stage-screen .stage-mode-tabs button{padding:7px 10px}.stage-footer-note{display:none}}
 
-/* v0.63: dominant stage numbers; retain the existing two-column layout */
+/* v0.64: dominant stage numbers; retain the existing two-column layout */
 .stage-index{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;flex:0 0 64px;min-width:0;gap:2px;padding:4px 3px;border-radius:9px;background:#142b304d;color:#fff;text-shadow:0 2px 3px #10231e55;}
 .stage-index-label{font-size:9px;letter-spacing:.14em;font-weight:900;line-height:1.1;color:#fffdf1;}
 .stage-index-number{font-size:44px;font-weight:950;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;}
@@ -151,7 +151,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 @media(max-height:430px) and (orientation:landscape){.stage-index{flex-basis:58px;}.stage-index-number{font-size:40px;}.stage-card-art{width:52px;flex-basis:52px;height:54px;}.stage-progress-count b{font-size:19px;}}
 @media(min-width:571px) and (max-width:740px){.stage-screen .stage-card{gap:6px;}.stage-card-art{width:40px;flex-basis:40px;height:46px;}.stage-index{flex-basis:52px;}.stage-index-number{font-size:36px;}.stage-index.training .stage-index-number{font-size:20px;}.stage-card-no{font-size:8px;}}
 
-/* v0.63 difficulty selection and independent time trial records */
+/* v0.64 difficulty selection and independent time trial records */
 .stage-best{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff1bd;white-space:nowrap}
 .difficulty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0;align-items:stretch}
 .difficulty-screen .difficulty-option{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:7px;padding:12px;text-align:left;margin:0;border-radius:12px;background:var(--diff-bg);color:#fff;min-width:0;min-height:145px;box-shadow:none;border:1px solid #ffffff55;touch-action:manipulation}
@@ -177,7 +177,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.63</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.64</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -215,16 +215,46 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
     </div>
   </div>
 </div>
+<script>
+(function(){
+  var finished=false, timer;
+  var status=document.querySelector('#panel p');
+  var panel=document.getElementById('panel');
+  window.mmBootStage=function(message){if(!finished&&status)status.textContent=message;};
+  window.mmBootReady=function(){finished=true;clearTimeout(timer);};
+  window.mmBootFail=function(error){
+    if(finished)return;
+    finished=true;clearTimeout(timer);
+    console.error('MAGNET MATES startup failed',error);
+    var overlay=document.getElementById('overlay');overlay.hidden=false;
+    overlay.className='';
+    document.getElementById('mmLoading').hidden=true;
+    document.getElementById('hud').hidden=true;
+    panel.innerHTML='<div class="logo"><span>MAGNET</span> <span>MATES</span></div><h2>起動できませんでした</h2><p>通信またはゲームの初期化に失敗しました。<br>セーブデータは削除されません。</p><button id="bootRetry">もう一度読み込む</button><p id="bootDetail" class="sub"></p><div class="sub">Ver. 0.64</div>';
+    document.getElementById('bootDetail').textContent=String(error&&error.message||error||'不明なエラー').slice(0,220);
+    document.getElementById('bootRetry').onclick=function(){location.reload();};
+  };
+  window.addEventListener('error',function(e){if(!finished&&e.message)window.mmBootFail(e.error||e.message);});
+  window.addEventListener('unhandledrejection',function(e){if(!finished)window.mmBootFail(e.reason);});
+  timer=setTimeout(function(){window.mmBootFail(new Error('起動処理がタイムアウトしました'));},35000);
+})();
+</script>
 <script type="module">
+async function mmBoot(){
 // Paint the loader before beginning synchronous model creation.
 let loadingBusy=true;
 const mmLoader=document.getElementById('mmLoading');
-const mmPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const mmPaint=()=>Promise.race([new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),new Promise(resolve=>setTimeout(resolve,100))]);
 function mmLoadError(error){console.error('MAGNET MATES loading failed',error);mmLoader.hidden=false;mmLoader.classList.add('error');mmLoader.setAttribute('aria-busy','false');document.getElementById('mmLoadLabel').textContent='LOAD ERROR';document.getElementById('mmLoadNote').textContent='読み込みに失敗しました。再読み込みしてください。';document.getElementById('mmLoadRetry').hidden=false;}
 document.getElementById('mmLoadRetry').onclick=()=>location.reload();
-window.addEventListener('error',e=>{if(loadingBusy&&!mmLoader.hidden&&e.error)mmLoadError(e.error);});
+// Same pinned Three.js version, with an independent CDN fallback and bounded wait.
+function importThree(url){let timer;return Promise.race([import(url),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('3Dエンジンの通信タイムアウト')),9000);})]).finally(()=>clearTimeout(timer));}
+await mmPaint();
+window.mmBootStage('3Dエンジンを読み込み中…');
 let THREE;
-try{await mmPaint();THREE=await import('https://unpkg.com/three@0.165.0/build/three.module.js');}catch(error){mmLoadError(error);throw error;}
+try{THREE=await importThree('https://unpkg.com/three@0.165.0/build/three.module.js');}
+catch(first){console.warn('Primary 3D CDN failed',first);window.mmBootStage('別の配信先から再読み込み中…');try{THREE=await importThree('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js');}catch(second){throw new Error('3Dエンジンの読み込み失敗: '+(second.message||second));}}
+window.mmBootStage('ゲームを準備中…');
 
 const RED = 0xdd5b60;
 const BLUE = 0x438bdb;
@@ -715,7 +745,7 @@ function buildSkinDetails(root){
   const miko=group('miko');robe(miko,0xfffcf1,0xe3bf76);sphere(miko,0xf9f4e8,0,1.62,0,.53,.5,.53);face(miko);const halo=ring(miko,0xffdc89,.46,.047,0,2.38,0);halo.rotation.x=Math.PI/2;miko.userData.halo=halo;wings(miko,true);for(const sign of [-1,1])sphere(miko,0xf1f6ff,sign*.43,1.04,0,.20,.22,.21);
   const galaxy=group('galaxy');robe(galaxy,0x293759,0xb9cce9);sphere(galaxy,0x344467,0,1.62,0,.54,.50,.54);visor(galaxy,0x192945,0xe0eeff);const moonOrbit=new THREE.Group();moonOrbit.position.set(0,1.68,0);galaxy.add(moonOrbit);const cres=new THREE.Shape();cres.absarc(0,0,.78,Math.PI*.27,Math.PI*1.73,false);cres.absarc(.35,0,.66,-Math.PI*.73,Math.PI*.73,true);cres.closePath();const cresMesh=new THREE.Mesh(new THREE.ExtrudeGeometry(cres,{depth:.09,bevelEnabled:false}),mat(0xd9e6fa));cresMesh.position.set(0,0,-.55);moonOrbit.add(cresMesh);for(let i=0;i<7;i++){const a=i*2.4;crystal(galaxy,0xc1d8ff,Math.sin(a)*.32,.55+(i%4)*.15,Math.cos(a)*.46,.045,1.3);}galaxy.userData.orbit=moonOrbit;
 
-  // v0.63: lazily build real, theme-specific reward models; all physics stay on the original player root.
+  // v0.64: lazily build real, theme-specific reward models; all physics stay on the original player root.
   function ensureReward(id){
     if(!id.startsWith('reward_')||variants[id])return;
     buildingReward=true;
@@ -1035,7 +1065,7 @@ function templeBarrier(x,y,z,w,h,d,solid=false,mat=templeStone){
  if(solid)factoryWalls.push({x,z,w,d,h:y+h/2});return m;
 }
 // Outer walls, separate interior halls and roof sections with open skylights.
-// v0.63: Celtic-inspired spiral engravings. Decorative only; no collision bodies.
+// v0.64: Celtic-inspired spiral engravings. Decorative only; no collision bodies.
 const celticGeo=new THREE.PlaneGeometry(1,1),celticMaterials=new Map(),celticBatches=new Map();
 const celticPalettes={forest:['#666d56','#c0c2a2'],engine:['#4f5147','#b7ad91'],sky:['#8d8471','#f1e4c0'],aqua:['#3c6765','#a2c3af']};
 function celticMaterial(theme,kind){
@@ -1387,7 +1417,7 @@ function updateGuards(dt){
 function combatVisual(){playerMesh.visible=!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel())||downTime>0||invulnerable<=0||Math.floor(invulnerable*12)%2===0;$('#damageFlash').classList.toggle('on',(factory()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel())&&invulnerable>1.30&&downTime<=0);}
 const move = {x:0,y:0};
 const keys = {};
-let lookPointer = null;
+let lookPointer = null,prevLook=null;
 let stickPointer = null,stickTouchId=null;
 let cameraYaw = 0;
 let cameraPitch = 0.48;
@@ -1508,14 +1538,14 @@ function showTitleNow(){
   showTitlePanel();
 }
 function showTitlePanel(){
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.63</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.64</div>');
   $('#titleNickname').textContent=nickname;
   const count=unusedSkinCount();if(count){const badge=document.createElement('span');badge.className='skin-notice';badge.textContent=count;badge.setAttribute('aria-label','未使用の解放スキン '+count+'個');$('#customize').append(badge);}
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;$('#audioSettings').onclick=()=>showAudioSettings(showTitle);
 }
 // First launch only. The real click synchronously unlocks Web Audio and media playback.
 function showSplash(){
-  showPanel('splash',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><button id="tapToStart" aria-label="タップしてスタート">TAP TO START</button><div class="sub mm-start-note">タップして冒険を始める</div><div class="sub mm-start-note">Ver. 0.63</div>');
+  showPanel('splash',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><button id="tapToStart" aria-label="タップしてスタート">TAP TO START</button><div class="sub mm-start-note">タップして冒険を始める</div><div class="sub mm-start-note">Ver. 0.64</div>');
   const button=$('#tapToStart');
   button.onclick=()=>{if(screen!=='splash'||portraitMedia.matches)return;button.disabled=true;showTitlePanel();mmAudio.unlock();};
 }
@@ -1825,7 +1855,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.63';
+  $('#levelLabel').textContent=levelName()+' / v0.64';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -2173,7 +2203,6 @@ function animate(t){
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
 }
-requestAnimationFrame(animate);
 
 function resize(){
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -2232,7 +2261,6 @@ function releaseStickTouch(e){if(stickPointer===null){stickTouchId=null;return;}
 window.addEventListener('touchend',releaseStickTouch,{capture:true,passive:true});window.addEventListener('touchcancel',releaseStickTouch,{capture:true,passive:true});
 
 const lookZone = $('#lookZone');
-let prevLook = null;
 lookZone.addEventListener('pointerdown', e=>{ if(portraitMedia.matches||!running||downTime>0||magCores===0||lookPointer !== null) return; e.preventDefault();e.stopPropagation();lookPointer = e.pointerId; prevLook = {x:e.clientX,y:e.clientY}; lookZone.setPointerCapture(e.pointerId); });
 lookZone.addEventListener('pointermove', e=>{
   if(e.pointerId !== lookPointer || !prevLook) return;
@@ -2257,7 +2285,7 @@ addEventListener('keydown', e=>{
   if(e.code === 'Escape'){if(screen==='practice')pausePractice();else if(screen==='pause'||screen==='help')resumePractice();}
 });
 addEventListener('keyup', e=>{ keys[e.code] = false; });
-addEventListener('blur',clearInput);addEventListener('pagehide',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput();});
+addEventListener('blur',()=>{if(!loadingBusy)clearInput();});addEventListener('pagehide',()=>{if(!loadingBusy)clearInput();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!loadingBusy)clearInput();});
 document.addEventListener('contextmenu', e=>e.preventDefault());
 
 // v0.29: separate cooperative adventure; room state is owned by the host.
@@ -3471,4 +3499,34 @@ function cannonStep(dt){if(!cannonUnits.length)return;const colliders=cannonColl
  for(const c of cannonUnits){if(c.dead)continue;const origin=c.root.position.clone().add(new THREE.Vector3(0,1.05,0)),delta=p.clone().sub(origin),d=delta.length();
   if(d<3.4&&player.mag&&player.pol===c.pol&&!cannonBlocked(origin,p,colliders)){cannonKill(c);continue;}
   if(d>18||cannonBlocked(origin,p,colliders)){c.wind=0;c.lamp.material.emissiveIntensity=.15;continue;}
-  if(c.wind<=0){c.aim.copy(delta).normalize();c.root.rotation.y=Math.atan2(delta.x,delta.z);c.pivot.rotation.x=-Math.atan2(delta.y,Math.hypot(delta.x,delta.z));c.wait-=dt;if(c.wait<=0)
+  if(c.wind<=0){c.aim.copy(delta).normalize();c.root.rotation.y=Math.atan2(delta.x,delta.z);c.pivot.rotation.x=-Math.atan2(delta.y,Math.hypot(delta.x,delta.z));c.wait-=dt;if(c.wait<=0){c.wind=.65;c.lamp.material.color.setHex(colorByPol(c.nextPol));c.lamp.material.emissive.setHex(colorByPol(c.nextPol));}}
+  if(c.wind>0){c.wind-=dt;c.lamp.material.emissiveIntensity=1.4+Math.sin(c.wind*35)*.7;if(c.wind<=0){c.wind=0;c.wait=difficultyTier()===2?3.1:4.0;c.lamp.material.emissiveIntensity=.15;if(cannonShots.length<24)cannonFire(c,colliders);}}
+ }
+ for(let i=cannonShots.length-1;i>=0;i--){const b=cannonShots[i],a=b.g.position.clone(),d=a.distanceTo(p);let remove=(b.life-=dt)<=0;
+  if(!remove&&player.mag&&d<4.4&&d>.03){const away=a.clone().sub(p).normalize();if(b.pol===player.pol){if(!b.reflected){b.reflected=true;b.v.copy(away).multiplyScalar(6.4);mmAudio.fx('magOn');}else b.v.addScaledVector(away,dt*9);}else b.v.addScaledVector(away,-dt*12);if(b.v.length()>8)b.v.setLength(8);}
+  const next=a.clone().addScaledVector(b.v,dt);if(cannonBlocked(a,next,colliders,.37))remove=true;
+  if(!remove&&b.reflected){for(const c of cannonUnits){if(!c.dead&&cannonSweep(a,next,c.root.position.clone().add(new THREE.Vector3(0,1.05,0)),1.05)){cannonKill(c);remove=true;break;}}}
+  if(!remove&&cannonSweep(a,next,p,.70)){const dx=p.x-next.x,dz=p.z-next.z,h=Math.max(.1,Math.hypot(dx,dz));loseCore(dx/h,dz/h);remove=true;}
+  if(remove){cannonRoot.remove(b.g);cannonShots.splice(i,1);}else{b.g.position.copy(next);if(b.v.lengthSq()>.0001)b.g.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),b.v.clone().normalize());}
+ }
+}
+
+celticFinish();
+document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&b.closest('#overlay')&&isTitleMenu()&&screen!=='splash')mmAudio.fx('uiTap');},true);
+showTitleNow();
+showSplash();
+// Media query follows actual viewport orientation, not a device lock API.
+document.addEventListener('visibilitychange',()=>syncRunClock());
+if(portraitMedia.addEventListener)portraitMedia.addEventListener('change',syncOrientation);else portraitMedia.addListener(syncOrientation);
+syncOrientation();
+playerMesh.position.copy(player.pos);
+animateTitle(.016);
+renderer.render(titleScene,titleCamera);
+mmEndLoading();
+window.mmBootReady();
+requestAnimationFrame(animate);
+}
+mmBoot().catch(window.mmBootFail);
+</script>
+</body>
+</html>
