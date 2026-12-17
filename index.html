@@ -177,7 +177,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.66</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.67</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -230,7 +230,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
     overlay.className='';
     document.getElementById('mmLoading').hidden=true;
     document.getElementById('hud').hidden=true;
-    panel.innerHTML='<div class="logo"><span>MAGNET</span> <span>MATES</span></div><h2>起動できませんでした</h2><p>通信またはゲームの初期化に失敗しました。<br>セーブデータは削除されません。</p><button id="bootRetry">もう一度読み込む</button><p id="bootDetail" class="sub"></p><div class="sub">Ver. 0.66</div>';
+    panel.innerHTML='<div class="logo"><span>MAGNET</span> <span>MATES</span></div><h2>起動できませんでした</h2><p>通信またはゲームの初期化に失敗しました。<br>セーブデータは削除されません。</p><button id="bootRetry">もう一度読み込む</button><p id="bootDetail" class="sub"></p><div class="sub">Ver. 0.67</div>';
     document.getElementById('bootDetail').textContent=String(error&&error.message||error||'不明なエラー').slice(0,220);
     document.getElementById('bootRetry').onclick=function(){location.reload();};
   };
@@ -341,7 +341,7 @@ const rewardEntitlementKey='magnet-mates-reward-entitlements-v1';
 const rewardEntitlements=new Set();
 function saveRewardEntitlements(){try{localStorage.setItem(rewardEntitlementKey,JSON.stringify([...rewardEntitlements]));}catch(e){}}
 try{const old=localStorage.getItem(rewardEntitlementKey);if(old!==null){const data=JSON.parse(old);if(Array.isArray(data))for(const k of data)if(typeof k==='string')rewardEntitlements.add(k);}else{const limits={factory:[300,240],sky:[360,300],engine:[480,360],toy:[420,360],temple5:[300,240],aqua:[420,360]};for(const id of SOLO_STAGES)for(const [i,d] of ['HARD','EXPERT'].entries()){const best=getBestTime(id,d);if(best!=null&&best<=(limits[id]?.[i]??0)*1000)rewardEntitlements.add(rewardId(id,d));}saveRewardEntitlements();}}catch(e){}
-// v0.66 migration: preserve eligible records from v0.64 only once.
+// v0.67 migration: preserve eligible records from v0.64 only once.
 try{const key='magnet-mates-reward-limits-v065';if(!localStorage.getItem(key)){for(const [id,limits] of Object.entries({temple5:[300,240],aqua:[420,360]}))for(const [i,d] of ['HARD','EXPERT'].entries()){const best=getBestTime(id,d);if(best!=null&&best<=limits[i]*1000)rewardEntitlements.add(rewardId(id,d));}localStorage.setItem(rewardEntitlementKey,JSON.stringify([...rewardEntitlements]));localStorage.setItem(key,'1');}}catch(e){}
 function rewardUnlocked(id,d){const best=getBestTime(id,d),target=rewardTarget(id,d);return target!=null&&(rewardEntitlements.has(rewardId(id,d))||(best!=null&&best<=target));}
 function rewardName(id,d){return REWARD_SPECS[id][0]+(d==='EXPERT'?'・神装':'');}
@@ -748,7 +748,7 @@ function buildSkinDetails(root){
   const miko=group('miko');robe(miko,0xfffcf1,0xe3bf76);sphere(miko,0xf9f4e8,0,1.62,0,.53,.5,.53);face(miko);const halo=ring(miko,0xffdc89,.46,.047,0,2.38,0);halo.rotation.x=Math.PI/2;miko.userData.halo=halo;wings(miko,true);for(const sign of [-1,1])sphere(miko,0xf1f6ff,sign*.43,1.04,0,.20,.22,.21);
   const galaxy=group('galaxy');robe(galaxy,0x293759,0xb9cce9);sphere(galaxy,0x344467,0,1.62,0,.54,.50,.54);visor(galaxy,0x192945,0xe0eeff);const moonOrbit=new THREE.Group();moonOrbit.position.set(0,1.68,0);galaxy.add(moonOrbit);const cres=new THREE.Shape();cres.absarc(0,0,.78,Math.PI*.27,Math.PI*1.73,false);cres.absarc(.35,0,.66,-Math.PI*.73,Math.PI*.73,true);cres.closePath();const cresMesh=new THREE.Mesh(new THREE.ExtrudeGeometry(cres,{depth:.09,bevelEnabled:false}),mat(0xd9e6fa));cresMesh.position.set(0,0,-.55);moonOrbit.add(cresMesh);for(let i=0;i<7;i++){const a=i*2.4;crystal(galaxy,0xc1d8ff,Math.sin(a)*.32,.55+(i%4)*.15,Math.cos(a)*.46,.045,1.3);}galaxy.userData.orbit=moonOrbit;
 
-  // v0.66: lazily build real, theme-specific reward models; all physics stay on the original player root.
+  // v0.67: lazily build real, theme-specific reward models; all physics stay on the original player root.
   function ensureReward(id){
     if(!id.startsWith('reward_')||variants[id])return;
     buildingReward=true;
@@ -1085,7 +1085,7 @@ function templeBarrier(x,y,z,w,h,d,solid=false,mat=templeStone){
  if(solid)factoryWalls.push({x,z,w,d,h:y+h/2});return m;
 }
 // Outer walls, separate interior halls and roof sections with open skylights.
-// v0.66: Celtic-inspired spiral engravings. Decorative only; no collision bodies.
+// v0.67: Celtic-inspired spiral engravings. Decorative only; no collision bodies.
 const celticGeo=new THREE.PlaneGeometry(1,1),celticMaterials=new Map(),celticBatches=new Map();
 const celticPalettes={forest:['#666d56','#c0c2a2'],engine:['#4f5147','#b7ad91'],sky:['#8d8471','#f1e4c0'],aqua:['#3c6765','#a2c3af']};
 function celticMaterial(theme,kind){
@@ -1558,14 +1558,14 @@ function showTitleNow(){
   showTitlePanel();
 }
 function showTitlePanel(){
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.66</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.67</div>');
   $('#titleNickname').textContent=nickname;
   const count=unusedSkinCount();if(count){const badge=document.createElement('span');badge.className='skin-notice';badge.textContent=count;badge.setAttribute('aria-label','未使用の解放スキン '+count+'個');$('#customize').append(badge);}
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;$('#audioSettings').onclick=()=>showAudioSettings(showTitle);
 }
 // First launch only. The real click synchronously unlocks Web Audio and media playback.
 function showSplash(){
-  showPanel('splash',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><button id="tapToStart" aria-label="タップしてスタート">TAP TO START</button><div class="sub mm-start-note">タップして冒険を始める</div><div class="sub mm-start-note">Ver. 0.66</div>');
+  showPanel('splash',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><button id="tapToStart" aria-label="タップしてスタート">TAP TO START</button><div class="sub mm-start-note">タップして冒険を始める</div><div class="sub mm-start-note">Ver. 0.67</div>');
   const button=$('#tapToStart');
   button.onclick=()=>{if(screen!=='splash'||portraitMedia.matches)return;button.disabled=true;showTitlePanel();mmAudio.unlock();};
 }
@@ -1877,7 +1877,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.66';
+  $('#levelLabel').textContent=levelName()+' / v0.67';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -3538,7 +3538,12 @@ function cannonStep(dt){if(!cannonUnits.length)return;const colliders=cannonColl
 // STAGE 07: frozen mountain, continuous downhill ice, thin ice and ski guardians.
 const iceRoot=new THREE.Group();world.add(iceRoot);iceRoot.visible=false;
 const iceFloors=[],iceStations=[],icePosts=[],iceSolids=[],iceThin=[],iceGuards=[];
-const iceCP=[{x:0,y:15,z:3,pol:1},{x:0,y:15,z:20,pol:1},{x:0,y:15,z:43,pol:1},{x:0,y:0,z:251,pol:1},{x:0,y:0,z:289,pol:1},{x:0,y:0,z:322,pol:1}];
+// v0.67: extend the arena toward the rear without changing the approach.
+const ICE_ARENA_START=284,ICE_ARENA_END=348,ICE_ARENA_CENTER=(ICE_ARENA_START+ICE_ARENA_END)/2,ICE_ARENA_DEPTH=ICE_ARENA_END-ICE_ARENA_START;
+const ICE_GOAL_Z=ICE_ARENA_END+21;
+const iceCP=[{x:0,y:15,z:3,pol:1},{x:0,y:15,z:20,pol:1},{x:0,y:15,z:43,pol:1},{x:0,y:0,z:251,pol:1},{x:0,y:0,z:289,pol:1},{x:0,y:0,z:ICE_ARENA_END+4,pol:1}];
+// Each successive difficulty adds balanced N/S pairs spread along the whole arena.
+const ICE_GUARD_PAIRS=[[8.8,300],[8.8,320],[8.8,340],[4.5,310],[4.5,330],[4.5,294],[4.5,344]];
 const iceMat=new THREE.MeshStandardMaterial({color:0x8ccddd,roughness:.24,metalness:.08});
 const iceSide=new THREE.MeshStandardMaterial({color:0x528ca9,roughness:.70});
 const iceStone=new THREE.MeshStandardMaterial({color:0x9bafbd,roughness:.85});
@@ -3574,35 +3579,38 @@ function iceGuard(x,z,pol,arena){
   gBox(body,iceDark,s*.27,.075,.12,.23,.10,1.85);gBox(body,iceShine,s*.27,.14,.12,.19,.035,1.7);gBox(body,iceTrim,s*.27,.14,.99,.23,.10,.33,-.42);}
  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.23),glow);gem.position.set(0,1.08,.41);body.add(gem);const badge=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture(labelByPol(pol),col),transparent:true,depthWrite:false}));badge.position.y=2.45;badge.scale.set(.65,.65,1);g.add(badge);
  body.traverse(m=>{if(m.isMesh)m.castShadow=false;});body.children[0].castShadow=body.children[1].castShadow=true;
- const a={root,body,x,z,pol,arena,dead:false,vx:0,vz:0,flight:0,active:false};iceGuards.push(a);return a;
+ const a={root,body,x,z,pol,arena,dead:false,vx:0,vz:0,flight:0,active:false,engaged:false};iceGuards.push(a);return a;
 }
 function buildIce(){if(iceBuilt)return;iceBuilt=true;
  iceFloor(0,9,18,22,15,'snow');iceFloor(0,25,12,10,15);iceFloor(0,36,5.8,12,15);iceFloor(0,43,12,2,15,'snow');
  const slope=15/204;iceFloor(0,146,14,204,7.5,'slide',slope);
  iceFloor(0,253,16,10,0,'snow');
  for(let r=0;r<4;r++)for(let c=0;c<3;c++){const f=iceFloor((c-1)*4.8,261+r*6,4.8,6,0,'thin');iceThin.push(f);const pts=[[-1.65,.012,-1.8],[-.25,.012,-.55],[-.80,.012,.28],[.95,.012,1.75],[1.75,.012,2.4]].map(p=>new THREE.Vector3(...p));const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x518ca8}));f.g.add(line);f.crack=line;line.visible=false;}
- iceFloor(0,283,18,2,0,'snow');iceFloor(0,301,28,34,0);iceFloor(0,326,14,16,0,'snow');iceFloor(0,339,10,10,0,'snow');
- // Frosted mountain silhouette and rocky ice cliffs, shared instanced geometry.
- const mt=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,5),iceStone,60),sn=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,5),iceSnow,60),o=new THREE.Object3D();
- for(let i=0;i<60;i++){const z=5+i*6,x=(i%2?-1:1)*(19+5*Math.sin(i*2.3)),y=iceSlope(z),r=8+4*(.5+.5*Math.sin(i*4)),h=12+9*(.5+.5*Math.cos(i*2));o.position.set(x,y-8+h*.5,z);o.rotation.y=i*1.3;o.scale.set(r,h,r);o.updateMatrix();mt.setMatrixAt(i,o.matrix);o.position.y+=h*.30;o.scale.set(r*.40,h*.40,r*.40);o.updateMatrix();sn.setMatrixAt(i,o.matrix);}iceRoot.add(mt,sn);
+ iceFloor(0,283,18,2,0,'snow');iceFloor(0,ICE_ARENA_CENTER,28,ICE_ARENA_DEPTH,0);iceFloor(0,ICE_ARENA_END+8,14,16,0,'snow');iceFloor(0,ICE_GOAL_Z,10,10,0,'snow');
+ // Split each mountain at the snow line. The former two full cones had
+ // exactly coincident upper faces (z-fighting). These surfaces only meet at a rim.
+ const mountainCount=66,rockGeo=new THREE.CylinderGeometry(.4,1,.6,5,1,false),snowGeo=new THREE.ConeGeometry(.4,.4,5,1,true);
+ rockGeo.translate(0,-.2,0);snowGeo.translate(0,.3,0);
+ const mt=new THREE.InstancedMesh(rockGeo,iceStone,mountainCount),sn=new THREE.InstancedMesh(snowGeo,iceSnow,mountainCount),o=new THREE.Object3D();
+ for(let i=0;i<mountainCount;i++){const z=5+i*6,x=(i%2?-1:1)*((z>=270?36:19)+5*Math.sin(i*2.3)),y=iceSlope(z),r=8+4*(.5+.5*Math.sin(i*4)),h=12+9*(.5+.5*Math.cos(i*2));o.position.set(x,y-8+h*.5,z);o.rotation.y=i*1.3;o.scale.set(r,h,r);o.updateMatrix();mt.setMatrixAt(i,o.matrix);sn.setMatrixAt(i,o.matrix);}mt.instanceMatrix.needsUpdate=sn.instanceMatrix.needsUpdate=true;mt.computeBoundingSphere();sn.computeBoundingSphere();iceRoot.add(mt,sn);
  for(let i=0;i<20;i++){const z=48+i*9.8,y=iceSlope(z);for(const s of [-1,1]){iceBox(s*6.82,y+.015,z,.34,.05,9.5,iceSnow,Math.atan(slope));if(i%3===0)iceCrystal(s*8.2,y-.3,z,1.1);}}
  for(let i=0;i<10;i++){const z=61+i*18,x=(i%3-1)*3.8;const y=iceSlope(z);iceSolid(x,y,z,1.75,1.55,1.8,iceShine);iceCrystal(x,y+.45,z,.70);}
- iceStation(-3,15,5);iceStation(3,15,21);iceStation(0,15,43);iceStation(-4,0,252);iceStation(0,0,289);iceStation(-10,0,295);iceStation(10,0,307);
- icePost(-3.9,15,25,-1);icePost(2.0,15,36,1);icePost(-4.8,iceSlope(105),105,1);icePost(4.8,iceSlope(166),166,-1);icePost(0,0,254,-1);icePost(-6,0,300,1);icePost(6,0,300,-1);
+ iceStation(-3,15,5);iceStation(3,15,21);iceStation(0,15,43);iceStation(-4,0,252);iceStation(0,0,289);iceStation(-10,0,295);iceStation(10,0,307);iceStation(-10,0,325);iceStation(10,0,337);
+ icePost(-3.9,15,25,-1);icePost(2.0,15,36,1);icePost(-4.8,iceSlope(105),105,1);icePost(4.8,iceSlope(166),166,-1);icePost(0,0,254,-1);icePost(-5.5,0,305,1);icePost(5.5,0,305,-1);icePost(-5.5,0,334,-1);icePost(5.5,0,334,1);
  // arena walls with frosted stone, pillars, spiral relief and full-width gates
- for(const s of [-1,1]){iceSolid(s*14.35,0,301,1.2,5.5,34);for(let z=287;z<=315;z+=7){iceSolid(s*13.5,0,z,1.6,5.9,1.6,iceTrim);iceBox(s*13.5,5.8,z,2.1,.45,2.1,iceSnow);celticMark(iceRoot,'sky','triple',s*13.5-s*.82,3.1,z,1.2,s===1?-Math.PI/2:Math.PI/2,0,true);}}
- for(const z of [284,318])for(const s of [-1,1])iceSolid(s*11,0,z,6.1,5.6,1.1);
- iceEntry=iceSolid(0,0,284,16,4.8,.75,iceDark);iceEntry.open=true;iceEntry.m.visible=false;
- iceDoor=iceSolid(0,0,318,16,5.6,.95,iceDark);for(const s of [-1,1]){celticMark(iceDoor.m,'sky','double',s*4,0,-.49,3,Math.PI,0,true);}
- for(let i=0;i<14;i++){const a=i*Math.PI*2/14;iceGuard(Math.cos(a)*10.5,301+Math.sin(a)*11.5,i%2?1:-1,true);}
+ for(const s of [-1,1]){iceSolid(s*14.35,0,ICE_ARENA_CENTER,1.2,5.5,ICE_ARENA_DEPTH);for(let z=ICE_ARENA_START+3;z<=ICE_ARENA_END-3;z+=7){iceSolid(s*13.5,0,z,1.6,5.9,1.6,iceTrim);iceBox(s*13.5,5.8,z,2.1,.45,2.1,iceSnow);celticMark(iceRoot,'sky','triple',s*13.5-s*.82,3.1,z,1.2,s===1?-Math.PI/2:Math.PI/2,0,true);}}
+ for(const z of [ICE_ARENA_START,ICE_ARENA_END])for(const s of [-1,1])iceSolid(s*11,0,z,6.1,5.6,1.1);
+ iceEntry=iceSolid(0,0,ICE_ARENA_START,16,4.8,.75,iceDark);iceEntry.open=true;iceEntry.m.visible=false;
+ iceDoor=iceSolid(0,0,ICE_ARENA_END,16,5.6,.95,iceDark);for(const s of [-1,1]){celticMark(iceDoor.m,'sky','double',s*4,0,-.49,3,Math.PI,0,true);}
+ for(const [x,z] of ICE_GUARD_PAIRS){iceGuard(-x,z,-1,true);iceGuard(x,z,1,true);}
  for(let i=0;i<6;i++)iceGuard((i%3-1)*3,73+i*29,i%2?1:-1,false);
- for(const z of [8,20,325,337])for(const s of [-1,1]){const y=z<30?15:0,x=s*(z<30?7:5.8);iceBox(x,y+2,z,1.3,4,1.3,iceStone);iceBox(x,y+4.1,z,1.8,.4,1.8,iceSnow);celticMark(iceRoot,'sky','triple',x,y+2,z-.66,1.1,Math.PI,0,true);iceCrystal(x+s*1.4,y,z,1.1);}
- iceGoal=makeAdventureGoal(iceRoot,0,0,339);
+ for(const z of [8,20,ICE_ARENA_END+7,ICE_GOAL_Z-2])for(const s of [-1,1]){const y=z<30?15:0,x=s*(z<30?7:5.8);iceBox(x,y+2,z,1.3,4,1.3,iceStone);iceBox(x,y+4.1,z,1.8,.4,1.8,iceSnow);celticMark(iceRoot,'sky','triple',x,y+2,z-.66,1.1,Math.PI,0,true);iceCrystal(x+s*1.4,y,z,1.1);}
+ iceGoal=makeAdventureGoal(iceRoot,0,0,ICE_GOAL_Z);
  iceDustPos=new Float32Array(72*3);iceDustPos.fill(-999);iceDustAge=new Float32Array(72);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(iceDustPos,3));iceDust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xeefaff,size:.16,transparent:true,opacity:.72,depthWrite:false}));iceDust.frustumCulled=false;iceRoot.add(iceDust);
 }
 function configureIce(){iceRoot.visible=iceLevel();if(!iceLevel())return;buildIce();groundPlane.visible=false;temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(s=>s.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');scene.background.setHex(0xd3e7f1);sky.material.color.setHex(0xd3e7f1);scene.fog.color.setHex(0xd3e7f1);scene.fog.near=27;scene.fog.far=95;hemi.groundColor.setHex(0x9bbccd);sun.color.setHex(0xf4fbff);$('.steps').innerHTML=Array.from({length:6},()=>'<i></i>').join('');}
 function resetIce(){iceDustPos.fill(-999);iceDustAge.fill(0);iceDust.geometry.attributes.position.needsUpdate=true;iceDustCursor=iceDustTimer=0;iceArena=iceWon=false;iceEntry.open=true;iceEntry.m.visible=false;iceDoor.open=false;iceDoor.m.visible=true;const t=difficultyTier();for(const f of iceFloors){f.down=false;f.age=f.wait=0;f.g.visible=true;if(f.z===36){f.w=f.baseW*[1,.76,.58][t];f.g.scale.x=f.w/f.baseW;}if(f.crack)f.crack.visible=false;}
- let a=0,b=0;for(const g of iceGuards){g.active=g.arena?a++<[6,10,14][t]:b++<[3,4,6][t];g.dead=false;g.flight=0;g.vx=g.vz=0;g.root.visible=g.active;g.root.position.set(g.x,iceSlope(g.z),g.z);g.root.rotation.set(0,0,0);g.body.rotation.set(0,0,0);g.root.scale.setScalar(1);} }
+ let a=0,b=0;for(const g of iceGuards){g.active=g.arena?a++<[6,10,14][t]:b++<[3,4,6][t];g.dead=false;g.flight=0;g.engaged=false;g.vx=g.vz=0;g.root.visible=g.active;g.root.position.set(g.x,iceSlope(g.z),g.z);g.root.rotation.set(0,0,0);g.body.rotation.set(0,0,0);g.root.scale.setScalar(1);} }
 function iceRespawn(){for(const f of iceThin){f.down=false;f.age=f.wait=0;f.g.visible=true;f.crack.visible=false;}if(!iceWon){iceArena=player.checkpoint>=4;iceEntry.open=!iceArena;iceEntry.m.visible=iceArena;} }
 function iceCameraFraction(origin,offset){let hit=1;for(const b of iceSolids)if(!b.open&&b.h>=4)hit=Math.min(hit,templeRayFraction(origin,offset,{...b,y:b.y+b.h/2}));return hit<1?Math.max(.05,hit-.035):1;}
 function iceMoveAxis(axis,delta){let step=delta;for(const b of iceSolids)if(!b.open&&player.pos.y+1.9>b.y&&player.pos.y<b.y+b.h)step=clipAxis(player.pos,axis,step,b,b.w/2+.40,b.d/2+.40);player.pos[axis]+=step;if(Math.abs(step-delta)>1e-6)player.vel[axis]*=-.12;}
@@ -3617,22 +3625,22 @@ function iceVelocity(dt,dir){const p=player.pos,v=player.vel,f=iceAt(p.x,p.z),t=
 function iceGuardStep(dt){const p=player.pos,t=difficultyTier();for(const g of iceGuards){if(!g.active||g.dead)continue;const a=g.root.position;
  if(g.flight>0){g.flight+=dt;a.x+=g.vx*dt;a.z+=g.vz*dt;a.y+=dt*(2-g.flight*8);g.body.rotation.z+=dt*4;if(g.flight>.45){g.dead=true;g.root.visible=false;burst(a.x,a.y+.5,a.z,colorByPol(g.pol));}continue;}
  if(g.arena&&!iceArena||!g.arena&&(p.z<44||p.z>248||Math.abs(p.z-a.z)>32))continue;
- const dx=p.x-a.x,dz=p.z-a.z,d=Math.hypot(dx,dz);if(Math.abs(p.y-a.y)<2.2&&player.mag&&player.pol===g.pol&&d<3.4){g.flight=.01;g.vx=-dx/Math.max(d,.1)*10;g.vz=-dz/Math.max(d,.1)*10;mmAudio.fx('guard');continue;}
+ const dx=p.x-a.x,dz=p.z-a.z,d=Math.hypot(dx,dz);if(g.arena&&!g.engaged){if(d>[16,18,20][t])continue;g.engaged=true;}if(Math.abs(p.y-a.y)<2.2&&player.mag&&player.pol===g.pol&&d<3.4){g.flight=.01;g.vx=-dx/Math.max(d,.1)*10;g.vz=-dz/Math.max(d,.1)*10;mmAudio.fx('guard');continue;}
  const speed=g.arena?[6.5,7.5,8.6][t]:[13,14,15][t];let tx=dx/Math.max(d,.1)*speed,tz=dz/Math.max(d,.1)*speed;if(!g.arena){tx=clamp(dx*1.1,-5,5);tz=Math.max(5,tz);}
  if(player.mag&&g.pol!==player.pol&&d<5){tx+=dx/Math.max(d,.1)*2;tz+=dz/Math.max(d,.1)*2;}
  // steering and braking are substantially stronger than player ice control, but not instantaneous.
  g.vx+=(tx-g.vx)*Math.min(1,dt*4);g.vz+=(tz-g.vz)*Math.min(1,dt*4);if(g.arena){for(const other of iceGuards){if(other===g||!other.arena||!other.active||other.dead||other.flight)continue;const ox=a.x-other.root.position.x,oz=a.z-other.root.position.z,dd=Math.hypot(ox,oz);if(dd>.01&&dd<1.5){g.vx+=ox/dd*dt*12;g.vz+=oz/dd*dt*12;}}}
  for(const axis of ['x','z']){let step=(axis==='x'?g.vx:g.vz)*dt;for(const b of iceSolids)if(!b.open&&a.y+1.8>b.y&&a.y<b.y+b.h)step=clipAxis(a,axis,step,b,b.w/2+.6,b.d/2+.6);a[axis]+=step;}
- a.x=clamp(a.x,g.arena?-12.4:-6.2,g.arena?12.4:6.2);a.z=clamp(a.z,g.arena?285.5:45,g.arena?316:247);a.y=g.arena?0:iceSlope(a.z);const yaw=Math.atan2(g.vx,g.vz),delta=yaw-g.root.rotation.y;g.root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*8);g.body.rotation.z=clamp((g.vx-tx)*.075,-.35,.35);g.body.rotation.x=.12;
+ a.x=clamp(a.x,g.arena?-12.4:-6.2,g.arena?12.4:6.2);a.z=clamp(a.z,g.arena?ICE_ARENA_START+1.5:45,g.arena?ICE_ARENA_END-2:247);a.y=g.arena?0:iceSlope(a.z);const yaw=Math.atan2(g.vx,g.vz),delta=yaw-g.root.rotation.y;g.root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*8);g.body.rotation.z=clamp((g.vx-tx)*.075,-.35,.35);g.body.rotation.x=.12;
  const hx=p.x-a.x,hz=p.z-a.z,hd=Math.hypot(hx,hz);if(hd<1.03&&Math.abs(p.y-a.y)<1.15)loseCore(hx/Math.max(.1,hd),hz/Math.max(.1,hd));if(downTime>0)return;
  }}
 function iceSnowStep(dt){if(!iceDust)return;const p=player.pos,v=player.vel,h=Math.hypot(v.x,v.z);iceDustTimer-=dt;if(iceDustTimer<=0&&player.ground&&h>5&&iceAt(p.x,p.z)?.type!=='snow'){iceDustTimer=.045;for(let j=0;j<3;j++){const i=iceDustCursor++%72,k=i*3;iceDustAge[i]=.45;iceDustPos[k]=p.x-v.x*.045+(Math.random()-.5)*.75;iceDustPos[k+1]=p.y+.10+Math.random()*.12;iceDustPos[k+2]=p.z-v.z*.045+(Math.random()-.5)*.75;}}for(let i=0;i<72;i++){if(iceDustAge[i]<=0)continue;iceDustAge[i]-=dt;iceDustPos[i*3+1]+=dt*.65;if(iceDustAge[i]<=0)iceDustPos[i*3+1]=-999;}iceDust.geometry.attributes.position.needsUpdate=true;}
 function iceStep(dt){iceSnowStep(dt);const p=player.pos,t=difficultyTier();for(const f of iceThin){if(f.down){f.wait+=dt;if(f.wait>4){f.down=false;f.age=f.wait=0;f.g.visible=true;f.crack.visible=false;}continue;}if(player.ground&&withinBox(p.x,p.z,f)){f.age+=dt;f.crack.visible=true;if(f.age>[3,2,1][t]){f.down=true;f.g.visible=false;f.wait=0;mmAudio.fx('ballShatter');}}else f.age=Math.max(0,f.age-dt*.3);}
- if(player.ground){let n=p.z>=321&&iceWon?5:p.z>=287?4:p.z>=250?3:p.z>=42?2:p.z>=20?1:0;if(n>player.checkpoint){player.checkpoint=player.stage=n;mmAudio.fx('check');}}
+ if(player.ground){let n=p.z>=ICE_ARENA_END+3&&iceWon?5:p.z>=287?4:p.z>=250?3:p.z>=42?2:p.z>=20?1:0;if(n>player.checkpoint){player.checkpoint=player.stage=n;mmAudio.fx('check');}}
  if(!iceArena&&p.z>286&&player.ground){iceArena=true;iceEntry.open=false;iceEntry.m.visible=true;mmAudio.fx('bridge');}
  iceGuardStep(dt);if(downTime>0)return;
  if(iceArena&&!iceWon&&iceGuards.filter(g=>g.arena&&g.active).every(g=>g.dead)){iceWon=true;iceDoor.open=iceEntry.open=true;iceDoor.m.visible=iceEntry.m.visible=false;mmAudio.fx('bridge');}
- if(iceWon&&player.ground&&Math.hypot(p.x,p.z-339)<2.25)finish();
+ if(iceWon&&player.ground&&Math.hypot(p.x,p.z-ICE_GOAL_Z)<2.25)finish();
 }
 function iceHints(){return [['氷の上では止まりにくい。','方向を早めに変え、雪の床で止まろう。'],['磁力の柱で速度を調整。','異極で引き寄せて減速。同極なら反発で加速。'],['長い坂を滑り降りよう。','左右の入力で氷柱やスキーガードを避けよう。'],['薄氷は長く踏むと割れる。','同じ場所に留まらず、次の足場へ進もう。'],['スキーガードをすべて倒そう。','同極で磁力ON。違う極性の敵は避け、マグスポで極性を切り替えよう。'],['出口が開いた。','奥のゴールへ進もう。']][Math.min(5,player.stage)];}
 
