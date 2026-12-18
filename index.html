@@ -179,7 +179,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.71</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.77</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -232,7 +232,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
     overlay.className='';
     document.getElementById('mmLoading').hidden=true;
     document.getElementById('hud').hidden=true;
-    panel.innerHTML='<div class="logo"><span>MAGNET</span> <span>MATES</span></div><h2>起動できませんでした</h2><p>通信またはゲームの初期化に失敗しました。<br>セーブデータは削除されません。</p><button id="bootRetry">もう一度読み込む</button><p id="bootDetail" class="sub"></p><div class="sub">Ver. 0.71</div>';
+    panel.innerHTML='<div class="logo"><span>MAGNET</span> <span>MATES</span></div><h2>起動できませんでした</h2><p>通信またはゲームの初期化に失敗しました。<br>セーブデータは削除されません。</p><button id="bootRetry">もう一度読み込む</button><p id="bootDetail" class="sub"></p><div class="sub">Ver. 0.77</div>';
     document.getElementById('bootDetail').textContent=String(error&&error.message||error||'不明なエラー').slice(0,220);
     document.getElementById('bootRetry').onclick=function(){location.reload();};
   };
@@ -316,21 +316,12 @@ let progress={practice:false,factory:false,sky:false,engine:false,toy:false,temp
 try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");progress.practice=saved?.practice===true;progress.factory=progress.practice&&saved?.factory===true;progress.coop=progress.practice&&saved?.coop===true;progress.sky=progress.factory&&saved?.sky===true;progress.engine=progress.sky&&saved?.engine===true;progress.toy=progress.engine&&saved?.toy===true;progress.temple5=progress.toy&&saved?.temple5===true;progress.aqua=progress.temple5&&saved?.aqua===true;progress.ice=progress.aqua&&saved?.ice===true;progress.reverse=progress.ice&&saved?.reverse===true;progress.storm=progress.reverse&&saved?.storm===true;progress.moon=progress.storm&&saved?.moon===true;}catch(e){}
 function recordClear(id){progress[id]=true;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));return true;}catch(e){return false;}}
 let level="practice";
-const PROTO_STAGES=[
- {id:'trialA',letter:'A',name:'結晶の地下迷宮',desc:'光を導く・結晶の向き',stone:0x5c647b,dark:0x292d49,accent:0x8ee1cf,bg:0x262e43,colors:['#324c61','#71b6b1']},
- {id:'trialB',letter:'B',name:'磁力の軌道列車',desc:'磁力で発車・空中の軌道',stone:0x808c9e,dark:0x39465b,accent:0xffd68a,bg:0x8298b8,colors:['#3d547b','#98b7d5']},
- {id:'trialC',letter:'C',name:'嵐の浮遊峡谷',desc:'突風・磁力で耐える',stone:0x888e86,dark:0x414b52,accent:0xe1e6c5,bg:0x667887,colors:['#435b65','#9eb2a8']},
- {id:'trialD',letter:'D',name:'磁導工房',desc:'搬送ベルト・磁石の箱',stone:0x8a6c58,dark:0x453c3b,accent:0xffcb7f,bg:0x59464c,colors:['#65483f','#bd9571']},
- {id:'trialE',letter:'E',name:'月影の神殿',desc:'極性で現れる足場',stone:0x817d99,dark:0x37304e,accent:0xcab3f1,bg:0x302942,colors:['#4b3d6b','#a08cc9']}
-];
 const NEW_STAGES=[
  {id:'storm',name:'嵐の浮遊峡谷',stone:0xa2ac9e,dark:0x3d5057,accent:0xdbe8d5,bg:0x647982,colors:['#435b65','#9eb2a8']},
  {id:'moon',name:'月影の神殿',stone:0xaaa5bd,dark:0x3b3457,accent:0xd8c8f5,bg:0x252138,colors:['#4b3d6b','#a08cc9']}
 ];
-const trialLevel=()=>PROTO_STAGES.some(a=>a.id===level);
 const newStageLevel=()=>level==='storm'||level==='moon';
-const prototypeLevel=()=>trialLevel()||newStageLevel(); // shared Y-up course engine
-const courseConfig=id=>[...PROTO_STAGES,...NEW_STAGES].find(a=>a.id===id);
+const courseConfig=id=>NEW_STAGES.find(a=>a.id===id);
 const SOLO_STAGES=['factory','sky','engine','toy','temple5','aqua','ice','reverse','storm','moon'];
 const DIFFICULTIES=['NORMAL','HARD','EXPERT'];
 const BASE_DIFFICULTY={factory:'NORMAL',sky:'NORMAL',engine:'NORMAL',toy:'NORMAL',temple5:'HARD',aqua:'NORMAL',ice:'NORMAL',reverse:'NORMAL',storm:'NORMAL',moon:'NORMAL'};
@@ -372,7 +363,7 @@ function unlockSpecialSkins(){specialEarned=true;try{localStorage.setItem(SPECIA
 function skinUnlocked(id){if(SPECIAL_SKINS.has(id))return specialEarned;if(!id.startsWith('reward_'))return true;const [,stage,d]=id.split('_');return rewardUnlocked(stage,d.toUpperCase());}
 function formatRunTime(ms,precise=false){if(ms==null)return '--:--';const t=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+(precise?'.'+String(Math.floor(ms%1000/10)).padStart(2,'0'):'');}
 let runTimeMs=0,runClockStart=null;
-function runClockEligible(){return (SOLO_STAGES.includes(level)||prototypeLevel())&&!!runDifficulty;}
+function runClockEligible(){return SOLO_STAGES.includes(level)&&!!runDifficulty;}
 function stopRunClock(now=performance.now()){if(runClockStart!==null){runTimeMs+=Math.max(0,now-runClockStart);runClockStart=null;}}
 function syncRunClock(now=performance.now()){
  if(runClockEligible()&&running&&!loadingBusy&&!portraitMedia.matches&&!document.hidden){if(runClockStart===null)runClockStart=now;}
@@ -391,7 +382,7 @@ const temple5Level=()=>level==="temple5";
 const aquaLevel=()=>level==="aqua";
 const iceLevel=()=>level==="ice";
 const reverseLevel=()=>level==="reverse";
-const levelName=()=>level==='storm'?'STAGE 09 嵐の浮遊峡谷':level==='moon'?'STAGE 10 月影の神殿':trialLevel()?'TRIAL '+PROTO_STAGES.find(a=>a.id===level).letter+' '+PROTO_STAGES.find(a=>a.id===level).name:reverseLevel()?"STAGE 08 反転の神殿":iceLevel()?"STAGE 07 氷結の古代神殿":aquaLevel()?"STAGE 06 水没した古代神殿":temple5Level()?"STAGE 05 天空の磁力神殿":toyLevel()?"STAGE 04 マグトイ遺跡":engineLevel()?"STAGE 03 磁導機関の神殿":skyLevel()?"STAGE 02 浮遊石の島":coopLevel()?"STAGE 01 緑に眠る遺跡 / 協力":factory()?"STAGE 01 緑に眠る遺跡":"はじまりのマグ遺跡";
+const levelName=()=>level==='storm'?'STAGE 09 嵐の浮遊峡谷':level==='moon'?'STAGE 10 月影の神殿':reverseLevel()?"STAGE 08 反転の神殿":iceLevel()?"STAGE 07 氷結の古代神殿":aquaLevel()?"STAGE 06 水没した古代神殿":temple5Level()?"STAGE 05 天空の磁力神殿":toyLevel()?"STAGE 04 マグトイ遺跡":engineLevel()?"STAGE 03 磁導機関の神殿":skyLevel()?"STAGE 02 浮遊石の島":coopLevel()?"STAGE 01 緑に眠る遺跡 / 協力":factory()?"STAGE 01 緑に眠る遺跡":"はじまりのマグ遺跡";
 const platforms = [
   {x:0,z:7.5,w:11,d:15,name:'start'},
   {x:0,z:25.5,w:11,d:11,name:'mid'},
@@ -468,8 +459,8 @@ factoryPlatformMeshes.forEach(m=>{m.visible=false;m.children[0].material.color.s
 const factorySpans=[{x:-7,z:27.5,w:3.3,d:7,pads:[0]}, {x:7,z:58.5,w:2.8,d:7,pads:[1]}, {x:-6,z:91.5,w:2.6,d:7,pads:[2,3]}, {x:5,z:124.5,w:2.2,d:7,pads:[4]}];
 const factoryCheckpoints=[{x:0,z:2,pol:-1},{x:-7,z:33,pol:1},{x:7,z:64,pol:1},{x:-6,z:97,pol:1},{x:5,z:130,pol:1}];
 const factoryWalls=[{x:0,z:109,w:2,d:8,h:2.5}];
-const activeCheckpoints=()=>prototypeLevel()?protoCP:reverseLevel()?revCP:iceLevel()?iceCP:aquaLevel()?aquaCP:temple5Level()?temple5CP:toyLevel()?toyCP:engineLevel()?engineCP:skyLevel()?skyCheckpoints:coopLevel()?[{x:0,z:2,pol:1}]:factory()?factoryCheckpoints:checkpoints;
-const activePlatforms=()=>prototypeLevel()?[]:reverseLevel()?[]:iceLevel()?iceFloors:aquaLevel()?aquaFloors:temple5Level()?temple5Floors:toyLevel()?toyFloors:engineLevel()?engineFloors:skyLevel()?skyIslands:coopLevel()?coopFloors:factory()?factoryPlatforms:platforms;
+const activeCheckpoints=()=>newStageLevel()?protoCP:reverseLevel()?revCP:iceLevel()?iceCP:aquaLevel()?aquaCP:temple5Level()?temple5CP:toyLevel()?toyCP:engineLevel()?engineCP:skyLevel()?skyCheckpoints:coopLevel()?[{x:0,z:2,pol:1}]:factory()?factoryCheckpoints:checkpoints;
+const activePlatforms=()=>newStageLevel()?[]:reverseLevel()?[]:iceLevel()?iceFloors:aquaLevel()?aquaFloors:temple5Level()?temple5Floors:toyLevel()?toyFloors:engineLevel()?engineFloors:skyLevel()?skyIslands:coopLevel()?coopFloors:factory()?factoryPlatforms:platforms;
 
 
 const bridge = new THREE.Group();
@@ -618,7 +609,7 @@ function makeStation(s){
 stations.forEach(makeStation);
 const factoryStations=[{x:0,z:5},{x:-7,z:36},{x:0,z:66},{x:-8,z:99}];
 factoryStations.forEach((a,i)=>{a.id='fs'+i;makeStation(a);a.mesh.visible=false;});
-const activeStations=()=>prototypeLevel()?[]:reverseLevel()?[]:iceLevel()?iceStations:aquaLevel()?aquaStations:temple5Level()?temple5Stations:toyLevel()?toyStations:engineLevel()?engineStations:skyLevel()?skyStations:coopLevel()?coopStations:factory()?factoryStations:stations;
+const activeStations=()=>newStageLevel()?[]:reverseLevel()?[]:iceLevel()?iceStations:aquaLevel()?aquaStations:temple5Level()?temple5Stations:toyLevel()?toyStations:engineLevel()?engineStations:skyLevel()?skyStations:coopLevel()?coopStations:factory()?factoryStations:stations;
 
 // Square, grounded pressure switch. A crate pictogram distinguishes it from a round trampoline.
 let weightPadIcon;
@@ -1044,7 +1035,7 @@ function makeBox(x,z,pol){
 const boxes = [makeBox(0,10.2,-1), makeBox(0,43.1,1)];
 const factoryCrateSpecs=[{x:2,z:13,pol:-1,room:0},{x:6,z:39,pol:1,room:1},{x:-6,z:74,pol:-1,room:2},{x:6,z:71,pol:1,room:2},{x:6,z:103,pol:-1,room:3}];
 const factoryBoxes=factoryCrateSpecs.map(a=>{const b=makeBox(a.x,a.z,a.pol);b.mesh.visible=false;return b;});
-const activeBoxes=()=>prototypeLevel()?[]:reverseLevel()?[]:iceLevel()?[]:aquaLevel()?[]:temple5Level()?[]:toyLevel()?[]:engineLevel()?[]:skyLevel()?[]:coopLevel()?[]:factory()?factoryBoxes:boxes;
+const activeBoxes=()=>newStageLevel()?[]:reverseLevel()?[]:iceLevel()?[]:aquaLevel()?[]:temple5Level()?[]:toyLevel()?[]:engineLevel()?[]:skyLevel()?[]:coopLevel()?[]:factory()?factoryBoxes:boxes;
 
 const anchor = new THREE.Group();
 const anchorBody = roundedBox(2.2,1.05,1.12,0.12,BLUE); anchorBody.position.y = 0.53; anchorBody.castShadow = true; anchor.add(anchorBody);
@@ -1431,10 +1422,10 @@ const coresForDifficulty=d=>d==='EXPERT'?1:d==='HARD'?2:3;
 const maxMagCores=()=>SOLO_STAGES.includes(level)?coresForDifficulty(runDifficulty):3;
 const coreAngles=max=>max===2?[0,180]:max===1?[0]:[0,120,240];
 let magCores=3,invulnerable=0,downTime=0,knockX=0,knockZ=0;
-function updateCoreHUD(){const el=$('#coreHUD'),max=maxMagCores(),damage=max-magCores;el.hidden=!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||prototypeLevel());el.setAttribute('aria-label','マグコア '+magCores+' / '+max);el.querySelectorAll('.core-segment').forEach((c,i)=>{c.style.display=i>=max?'none':'';if(i<max)c.setAttribute('transform',`rotate(${coreAngles(max)[i]} 90 90)`);c.classList.toggle('lost',i<max&&i>=magCores);});el.classList.toggle('critical',magCores===1&&max>1);el.classList.toggle('empty',magCores===0);crackGroups[0].visible=damage>=1;crackGroups[1].visible=damage>=2||magCores===0;}
+function updateCoreHUD(){const el=$('#coreHUD'),max=maxMagCores(),damage=max-magCores;el.hidden=!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||newStageLevel());el.setAttribute('aria-label','マグコア '+magCores+' / '+max);el.querySelectorAll('.core-segment').forEach((c,i)=>{c.style.display=i>=max?'none':'';if(i<max)c.setAttribute('transform',`rotate(${coreAngles(max)[i]} 90 90)`);c.classList.toggle('lost',i<max&&i>=magCores);});el.classList.toggle('critical',magCores===1&&max>1);el.classList.toggle('empty',magCores===0);crackGroups[0].visible=damage>=1;crackGroups[1].visible=damage>=2||magCores===0;}
 function resetCombat(){magCores=maxMagCores();invulnerable=downTime=knockX=knockZ=0;playerMesh.visible=true;$('#damageFlash').classList.remove('on');$('#downMessage').hidden=true;guardRoot.visible=factory();for(const g of guards){g.mode='idle';g.phase=g.flight=0;g.root.visible=true;g.root.scale.setScalar(1);g.root.position.set(g.x,0,g.z);g.root.rotation.set(0,Math.PI,0);g.body.rotation.set(0,0,0);g.body.position.y=0;g.eyes.emissiveIntensity=.28;g.glow.emissiveIntensity=.65;for(const part of [...g.arms,...g.legs])part.rotation.set(0,0,0);}updateCoreHUD();}
 function loseCore(dx=0,dz=0,fall=false){
- if(!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||prototypeLevel())||downTime>0||(!fall&&invulnerable>0))return false;
+ if(!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||newStageLevel())||downTime>0||(!fall&&invulnerable>0))return false;
  if(temple5Level())temple5ResetMotion();
  if((skyLevel()||temple5Level())&&trampolineFlight){trampolineFlight=null;trampolineAim=null;}
  magCores=Math.max(0,magCores-1);mmAudio.fx('hurt');updateCoreHUD();invulnerable=1.5;knockX=dx*6;knockZ=dz*6;
@@ -1482,7 +1473,7 @@ function updateGuards(dt){
   if(hitD<1.24&&player.pos.y<1.1){const nx=hitD>.03?hitX/hitD:0,nz=hitD>.03?hitZ/hitD:-1;loseCore(nx,nz);}
  }
 }
-function combatVisual(){playerMesh.visible=!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||prototypeLevel())||downTime>0||invulnerable<=0||Math.floor(invulnerable*12)%2===0;$('#damageFlash').classList.toggle('on',(factory()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||prototypeLevel())&&invulnerable>1.30&&downTime<=0);}
+function combatVisual(){playerMesh.visible=!(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||newStageLevel())||downTime>0||invulnerable<=0||Math.floor(invulnerable*12)%2===0;$('#damageFlash').classList.toggle('on',(factory()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||newStageLevel())&&invulnerable>1.30&&downTime<=0);}
 const move = {x:0,y:0};
 const keys = {};
 let lookPointer = null,prevLook=null;
@@ -1563,7 +1554,7 @@ const titleMates=[{pol:1,root:buildPlayerMesh(1,titleScene),x:2.4,z:3.2},{pol:-1
 for(const m of titleMates){m.root.scale.setScalar(1.38);const shadow=new THREE.Mesh(new THREE.CircleGeometry(.68,24),new THREE.MeshBasicMaterial({color:0x203e32,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(m.x,.07,m.z);titleScene.add(shadow);}
 function refreshTitleSkins(){for(const m of titleMates){applySkin(m.root,m.pol);m.root.position.set(m.x,.06,m.z);m.root.rotation.set(0,m.pol===1?.13:-.15,0);}}
 let titleClock=0;
-function isTitleMenu(){return !running&&['splash','title','profile','skins','modes','stages','difficulty','stageHelp','prototypes','coop','room','audio'].includes(screen);}
+function isTitleMenu(){return !running&&['splash','title','profile','skins','modes','stages','difficulty','stageHelp','coop','room','audio'].includes(screen);}
 function animateTitle(dt){titleClock+=dt;const t=titleClock,portrait=innerWidth<innerHeight;
  titleCamera.position.set(Math.sin(t*.16)*.65+(portrait?3.6:0),portrait?5.0:4.65,portrait?16.7:13.8);titleCamera.lookAt(portrait?3.6:0,portrait?1.0:2.65,-1.5);
  const a=titleDustGeo.attributes.position;for(let i=0;i<85;i++)a.setXYZ(i,titleDustBase[i*3]+Math.sin(t*.4+i)*.6,titleDustBase[i*3+1]+Math.sin(t*.7+i*1.5)*.35,titleDustBase[i*3+2]+Math.cos(t*.35+i)*.5);a.needsUpdate=true;
@@ -1578,7 +1569,7 @@ function showPanel(name, html, menuStyle=true){
   $('#hud').hidden=true;
   $('#overlay').classList.toggle('menu-screen',menuStyle);
   $('#overlay').classList.toggle('title-screen',name==='title'||name==='splash');
-  $('#overlay').classList.toggle('stage-screen',name==='stages'||name==='difficulty'||name==='prototypes');
+  $('#overlay').classList.toggle('stage-screen',name==='stages'||name==='difficulty');
   $('#overlay').classList.toggle('difficulty-screen',name==='difficulty');
   $('#overlay').classList.toggle('skin-screen',name==='skins');
   $('#overlay').classList.toggle('profile-screen',name==='profile');
@@ -1606,14 +1597,14 @@ function showTitleNow(){
   showTitlePanel();
 }
 function showTitlePanel(){
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.71</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.77</div>');
   $('#titleNickname').textContent=nickname;
   const count=unusedSkinCount();if(count){const badge=document.createElement('span');badge.className='skin-notice';badge.textContent=count;badge.setAttribute('aria-label','未使用の解放スキン '+count+'個');$('#customize').append(badge);}
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;$('#audioSettings').onclick=()=>showAudioSettings(showTitle);
 }
 // First launch only. The real click synchronously unlocks Web Audio and media playback.
 function showSplash(){
-  showPanel('splash',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><button id="tapToStart" aria-label="タップしてスタート">TAP TO START</button><div class="sub mm-start-note">タップして冒険を始める</div><div class="sub mm-start-note">Ver. 0.71</div>');
+  showPanel('splash',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><button id="tapToStart" aria-label="タップしてスタート">TAP TO START</button><div class="sub mm-start-note">タップして冒険を始める</div><div class="sub mm-start-note">Ver. 0.77</div>');
   const button=$('#tapToStart');
   button.onclick=()=>{if(screen!=='splash'||portraitMedia.matches)return;button.disabled=true;showTitlePanel();mmAudio.unlock();};
 }
@@ -1685,8 +1676,8 @@ function showSkinsNow(){
 
 function showModes(){
   const unlocked=progress.practice;
-  showPanel('modes',`<div class="menu-kicker">MAGNET MATES / ADVENTURE</div><h2>モード選択</h2><button class="mode-choice" id="practice">練習モード <span class="stage-result">${unlocked?'CLEAR ✓':'START'}</span><small>はじまりのマグ遺跡</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="solo" ${unlocked?'':'disabled'}>ソロモード <span class="stage-result">${unlocked?'1人':'🔒'}</span><small>${unlocked?'ひとりで遺跡を探検':'練習クリアで解放'}</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="coop" ${unlocked?'':'disabled'}>協力モード <span class="stage-result">${unlocked?'2〜4人':'🔒'}</span><small>${unlocked?'オンライン協力・試作版':'練習クリアで解放'}</small></button><button class="mode-choice" id="trialMode">試作ステージ <span class="stage-result">A〜E</span><small>新ギミックのテストコース・5種類</small></button><button class="secondary" id="backTitle">戻る</button>`);
-  $('#trialMode').onclick=showPrototypes;$('#practice').onclick=()=>startLevel('practice');$('#solo').onclick=showStages;$('#coop').onclick=()=>{if(progress.practice)showStages('coop');};$('#backTitle').onclick=showTitle;
+  showPanel('modes',`<div class="menu-kicker">MAGNET MATES / ADVENTURE</div><h2>モード選択</h2><button class="mode-choice" id="practice">練習モード <span class="stage-result">${unlocked?'CLEAR ✓':'START'}</span><small>はじまりのマグ遺跡</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="solo" ${unlocked?'':'disabled'}>ソロモード <span class="stage-result">${unlocked?'1人':'🔒'}</span><small>${unlocked?'ひとりで遺跡を探検':'練習クリアで解放'}</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="coop" ${unlocked?'':'disabled'}>協力モード <span class="stage-result">${unlocked?'2〜4人':'🔒'}</span><small>${unlocked?'オンライン協力・試作版':'練習クリアで解放'}</small></button><button class="secondary" id="backTitle">戻る</button>`);
+  $('#practice').onclick=()=>startLevel('practice');$('#solo').onclick=showStages;$('#coop').onclick=()=>{if(progress.practice)showStages('coop');};$('#backTitle').onclick=showTitle;
 }
 function stageCardArt(i){
  const shapes=[
@@ -1724,12 +1715,6 @@ function showStages(mode='solo'){
  $('#wideAudio').onclick=()=>showAudioSettings(()=>showStages(mode));
  $('#wideHelp').onclick=()=>{showPanel('stageHelp','<div class="menu-kicker">MAGNET MATES</div><h2>ステージ選択 ヘルプ</h2><p>ソロは前のステージをクリアすると次が解放されます。クリア済みのステージにも何度でも挑戦できます。ステージごと・難易度ごとに自己ベストを記録します。調整中の難易度はまだ選べません。</p><p>協力は現在 STAGE 01 のみプレイできます。2〜4人で部屋を作成・参加してください。</p><button id="wideHelpBack">戻る</button>');$('#wideHelpBack').onclick=()=>showStages(mode);};
 }
-function showPrototypes(){
- const art=['<path d="M50 8L72 42L50 74L28 42Z" fill="#8ee1cf"/><path d="M3 42H97" stroke="#f6de9b" stroke-width="4"/>','<rect x="18" y="22" width="64" height="35" rx="8" fill="#d9b879"/><path d="M5 65H95M5 73H95" stroke="#e3edf7" stroke-width="4"/><circle cx="32" cy="59" r="7" fill="#46566b"/><circle cx="68" cy="59" r="7" fill="#46566b"/>','<path d="M8 18Q76 1 91 23T20 38M0 45Q69 25 95 52M10 64Q60 48 95 66" stroke="#dce8d1" stroke-width="5" fill="none"/>','<rect x="8" y="48" width="84" height="17" rx="6" fill="#b9a087"/><rect x="30" y="20" width="30" height="30" fill="#db5b60"/><path d="M14 57H85" stroke="#544439" stroke-width="3" stroke-dasharray="5 6"/>','<path d="M57 5A32 32 0 1 0 87 58A34 34 0 0 1 57 5Z" fill="#e6d0ff"/><path d="M8 68H39M61 68H92" stroke="#df6974" stroke-width="7"/><path d="M37 68H63" stroke="#6ca5f3" stroke-width="7"/>'];
- const cards=PROTO_STAGES.map((a,i)=>`<button class="stage-card" id="trial${i}" style="--stage-dark:${a.colors[0]};--stage-light:${a.colors[1]}"><span class="stage-index"><span class="stage-index-label">TRIAL</span><span class="stage-index-number">${a.letter}</span></span><span class="stage-card-art"><svg viewBox="0 0 100 80" aria-hidden="true">${art[i]}</svg></span><span class="stage-card-copy"><span class="stage-card-name">${a.name}</span><span class="stage-card-desc">${a.desc}</span><span class="stage-card-bottom"><span class="stage-card-state">START →</span></span></span></button>`).join('');
- showPanel('prototypes',`<header class="stage-header"><div><div class="stage-eyebrow">MAGNET MATES / LAB</div><h2>試作ステージ A〜E</h2></div></header><div class="stage-progress"><span>全5種類 / ソロ / マグコア3個</span><span>正式ステージ・記録とは別枠</span></div><div class="stage-scroll"><div class="stage-grid">${cards}</div></div><footer class="stage-footer"><button class="secondary" id="trialBackModes">‹ 戻る</button><span class="stage-footer-note">好きな順でプレイできます</span></footer>`);
- PROTO_STAGES.forEach((a,i)=>$('#trial'+i).onclick=()=>startLevel(a.id));$('#trialBackModes').onclick=showModes;
-}
 function showDifficulty(stage,i){
  const id=stage[0];if(!SOLO_STAGES.includes(id))return;
  const specs=[['NORMAL','通常の冒険と謎解き','#37644e'],['HARD','操作技術と判断力が必要','#86602e'],['EXPERT','マグコア1個・被弾や落下で即全損','#85474b']];
@@ -1746,7 +1731,6 @@ try{for(const k of JSON.parse(localStorage.getItem('magnet-mates-tutorials-v1')|
 function adventureTutorial(key,title,copy){return false;}
 
 function startLevel(id,difficulty=id===level?runDifficulty:BASE_DIFFICULTY[id]){
- if(PROTO_STAGES.some(a=>a.id===id))return mmTransition('試作ステージを準備しています',()=>{level=id;runDifficulty='NORMAL';resetGame();resumePractice();});
   if(id!=='practice'&&(!SOLO_STAGES.includes(id)||!progress[SOLO_STAGES[SOLO_STAGES.indexOf(id)-1]||'practice'])){showModes();return;}
   if(SOLO_STAGES.includes(id)){difficulty=difficulty||BASE_DIFFICULTY[id];if(!RELEASED_DIFFICULTIES[id]?.includes(difficulty)){showStages();return;}}
   return mmTransition('ステージを準備しています',()=>{
@@ -1763,13 +1747,13 @@ function showCoreLoss(){
   const mark='<svg class="core-loss-icon" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="32" fill="#1d3029" stroke="#7e9588"/>'+coreAngles(maxMagCores()).map(a=>`<g transform="rotate(${a} 80 80)"><path d="M47 39A53 53 0 0 1 113 39" stroke="#46564e" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M75 22L82 30L75 36" stroke="#263b32" stroke-width="3" fill="none"/></g>`).join('')+'<g transform="translate(80 80) rotate(-25)" opacity=".48"><path d="M-13 -16V7A13 13 0 0 0 13 7V-16" stroke="#e2e9df" stroke-width="12" fill="none"/><path d="M-13 -16V-5" stroke="#e87377" stroke-width="12"/><path d="M13 -16V-5" stroke="#76b9e9" stroke-width="12"/></g></svg>';
   showPanel('coreloss',mark+'<h2>マグコア全損</h2><p>磁力エネルギーが失われました。<br>'+(shared?'再挑戦すると自分だけスタート地点から復帰します。':'再挑戦するとステージ最初から再開します。')+'</p><button id="coreRetry">もう一度挑戦する</button><button class="secondary" id="coreExit">'+(shared?'部屋を退出':'ステージ選択に戻る')+'</button>',false);
   $('#coreRetry').onclick=()=>{if(portraitMedia.matches||screen!=='coreloss')return;if(shared){if(!room?.started)return;coopRespawn();resumePractice();}else startLevel(level);};
-  $('#coreExit').onclick=()=>{if(portraitMedia.matches)return;if(shared)showCoop();else if(trialLevel())showPrototypes();else showStages();};
+  $('#coreExit').onclick=()=>{if(portraitMedia.matches)return;if(shared)showCoop();else showStages();};
 }
 function pausePractice(){
   if(portraitMedia.matches||!running||downTime>0||magCores===0)return;
   if(coopLevel()){player.mag=false;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';showPanel('pause','<h2>協力モード</h2><p>自分の操作を停止しています。仲間はプレイを続けます。</p><button id="resume">ゲームに戻る</button><button class="secondary" id="quit">部屋を退出</button>',false);$('#resume').onclick=resumePractice;$('#quit').onclick=showCoop;return;}
   showPanel('pause','<div class="menu-kicker">MAGNET MATES</div><h2>メニュー</h2><button id="resume">ゲームに戻る</button><button class="secondary" id="soundPause">音量設定</button><button class="secondary" id="restart">最初から</button><button class="secondary" id="stageReturn">ステージ選択へ</button><button class="secondary" id="quit">タイトルへ戻る</button>');
-  $('#resume').onclick=resumePractice;$('#soundPause').onclick=()=>showAudioSettings(resumePractice);$('#restart').onclick=startPractice;$('#stageReturn').onclick=trialLevel()?showPrototypes:SOLO_STAGES.includes(level)?showStages:showModes;$('#quit').onclick=showTitle;
+  $('#resume').onclick=resumePractice;$('#soundPause').onclick=()=>showAudioSettings(resumePractice);$('#restart').onclick=startPractice;$('#stageReturn').onclick=SOLO_STAGES.includes(level)?showStages:showModes;$('#quit').onclick=showTitle;
 }
 
 // The hint provider is independent of the display, ready for a future optional reward gate.
@@ -1890,7 +1874,7 @@ function padOccupiedByBox(i){
 function factoryPadByBox(i){const p=factoryPads[i];return factoryBoxes.some((b,k)=>factoryCrateSpecs[k].room===p.room&&Math.hypot(b.pos.x-p.x,b.pos.z-p.z)<=.86);}
 function setPadActive(p,active){if(active&&!p.audioActive&&running)mmAudio.fx('pad');p.audioActive=active;p.base.material.color.setHex(active?0x86c69f:0xf2d17b);p.center.material.color.setHex(active?0xb9f2d0:0xfff7dd);p.ring.material.color.setHex(active?0x319b68:0xbc8c35);}
 function refreshBridge(announce=true){
-  if(prototypeLevel())return;
+  if(newStageLevel())return;
   if(coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel())return;
   if(factory()){
     const occupied=factoryPads.map((p,i)=>{const a=factoryPadByBox(i)||(player.ground&&Math.abs(player.pos.y)<.12&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<=1);setPadActive(p,a);return a;});
@@ -1929,7 +1913,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.76';
+  $('#levelLabel').textContent=levelName()+' / v0.77';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -1949,7 +1933,7 @@ function resetGame(){
   cameraYaw = 0; cameraPitch = 0.48; timer = 0; last = 0; running = false; cleared = false;
   bridge.visible = false; bridge2.visible=false; gate.userData.bars.visible = !factory();
   boxes[0].locked = false; boxes[1].locked = false;
-  boxes[0].mesh.visible = !factory()&&!coopLevel()&&!skyLevel()&&!engineLevel()&&!toyLevel()&&!temple5Level()&&!aquaLevel()&&!iceLevel()&&!reverseLevel()&&!prototypeLevel(); boxes[1].mesh.visible = !factory()&&!coopLevel()&&!skyLevel()&&!engineLevel()&&!toyLevel()&&!temple5Level()&&!aquaLevel()&&!iceLevel()&&!reverseLevel()&&!prototypeLevel();
+  boxes[0].mesh.visible = !factory()&&!coopLevel()&&!skyLevel()&&!engineLevel()&&!toyLevel()&&!temple5Level()&&!aquaLevel()&&!iceLevel()&&!reverseLevel()&&!newStageLevel(); boxes[1].mesh.visible = !factory()&&!coopLevel()&&!skyLevel()&&!engineLevel()&&!toyLevel()&&!temple5Level()&&!aquaLevel()&&!iceLevel()&&!reverseLevel()&&!newStageLevel();
   factoryBoxes.forEach((b,i)=>resetFactoryBox(i));
   resetBoxPositions();
   boxes.forEach(b=>{b.mesh.position.copy(b.pos);b.glow.visible=false;});
@@ -1957,7 +1941,7 @@ function resetGame(){
   setPlayerColors(); updateHUD(); $('#mag').classList.remove('active'); $('#mag small').textContent = 'OFF';
   magnetRing.visible=false;sparkGroup.visible=false;sparkClock=0;fxRoot.visible=false;fxKick=0;fxLastMag=false;playerMesh.userData.limbs.forEach(l=>l.rotation.set(0,0,0));refreshBridge(false); $('#notice').classList.remove('show');noticeTimer=0;
   stations.forEach(s=>s.flash=0);
-  if(skyLevel())resetSky();if(engineLevel())resetEngine();if(toyLevel())resetToy();if(temple5Level())resetTemple5();if(aquaLevel())resetAqua();if(iceLevel())resetIce();if(reverseLevel())revReset();if(prototypeLevel())protoReset();
+  if(skyLevel())resetSky();if(engineLevel())resetEngine();if(toyLevel())resetToy();if(temple5Level())resetTemple5();if(aquaLevel())resetAqua();if(iceLevel())resetIce();if(reverseLevel())revReset();if(newStageLevel())protoReset();
   for(const p of particles){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();}particles.length=0;
 }
 
@@ -1977,7 +1961,7 @@ function respawn(){
 }
 
 function updateHUD(){
-  if(prototypeLevel()){$('#switch').classList.toggle('ready',!!player.nearStation);$('#switch small').textContent='極性変更';return;}
+  if(newStageLevel()){$('#switch').classList.toggle('ready',!!player.nearStation);$('#switch small').textContent='極性変更';return;}
   if(coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()){$('#switch').classList.toggle('ready',!!player.nearStation);$('#switch small').textContent='極性変更';return;}
   const titles = ['① 青い箱を引き寄せる', '② 磁力で谷を飛び越える', '③ 赤い箱を押し出す'];
   const desc = [
@@ -2023,7 +2007,7 @@ function toggleMag(){
 
 function switchPol(){
   if(portraitMedia.matches || !running || player.falling || downTime>0 || magCores===0) return;
-  if(prototypeLevel()){protoSwitch();return;}if(reverseLevel()){revSwitch();return;}
+  if(newStageLevel()){protoSwitch();return;}if(reverseLevel()){revSwitch();return;}
   const spot=player.ground && activeStations().find(s=>Math.hypot(player.pos.x-s.x, player.pos.z-s.z)<1.25&&(!(temple5Level()||aquaLevel()||iceLevel()||reverseLevel())||Math.abs(player.pos.y-s.mesh.position.y)<.2));
   if(!spot){notify('極性変更はマグスポの上だけ！');return;}
   spot.flash=.65;player.pol *= -1;mmAudio.fx('pol');
@@ -2041,7 +2025,7 @@ function jump(){
 function step(dt){
   if(downTime>0){downTime-=dt;if(downTime<=0)showCoreLoss();return;}
   if(magCores===0){showCoreLoss();return;}
-  if(prototypeLevel()){protoStep(dt);return;}if(reverseLevel()){revStep(dt);return;}
+  if(newStageLevel()){protoStep(dt);return;}if(reverseLevel()){revStep(dt);return;}
   if(aquaLevel())aqAdvance(dt);if(temple5Level())temple5UpdateAnchors(dt);if(skyLevel())advanceSkyFerries(dt);if(toyLevel()){toyAdvanceTrain(dt);toyAdvanceLifts(dt);}
   timer += dt;
   invulnerable=Math.max(0,invulnerable-dt);
@@ -2259,7 +2243,7 @@ function updateCamera(dt){
   camera.lookAt(cameraFocus);
   if(engineLevel())engineUpdateOcclusion(camera.position,cameraFocus);
   sky.position.copy(camera.position);
-  if(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||prototypeLevel()){sun.position.set(player.pos.x+7,16+((skyLevel()||temple5Level()||iceLevel())?player.pos.y:0),player.pos.z+8);sun.target.position.set(player.pos.x,(skyLevel()||temple5Level()||iceLevel())?player.pos.y:0,player.pos.z);groundPlane.position.z=player.pos.z;}
+  if(factory()||coopLevel()||skyLevel()||engineLevel()||toyLevel()||temple5Level()||aquaLevel()||iceLevel()||reverseLevel()||newStageLevel()){sun.position.set(player.pos.x+7,16+((skyLevel()||temple5Level()||iceLevel())?player.pos.y:0),player.pos.z+8);sun.target.position.set(player.pos.x,(skyLevel()||temple5Level()||iceLevel())?player.pos.y:0,player.pos.z);groundPlane.position.z=player.pos.z;}
   else{sun.position.set(7,16,8);sun.target.position.set(0,0,0);groundPlane.position.z=0;}
 }
 
@@ -2276,11 +2260,11 @@ function animate(t){
   if(running&&(!portraitMedia.matches||coopLevel())) step(dt); else if(!portraitMedia.matches) updateCamera(dt || 0.016), hideNoticeIfNeeded();
   animateSpots(dt);
   if(coopLevel())coopVisual(dt);
-  if(skyLevel())animateSky(dt);else if(engineLevel())animateEngine(dt);else if(!toyLevel()&&!aquaLevel()&&!iceLevel()&&!reverseLevel()&&!prototypeLevel())animateRuins(dt);
+  if(skyLevel())animateSky(dt);else if(engineLevel())animateEngine(dt);else if(!toyLevel()&&!aquaLevel()&&!iceLevel()&&!reverseLevel()&&!newStageLevel())animateRuins(dt);
   animateTemple(dt);animateAdventureGoal(dt);
   updateSparks(dt);
   updateSkinFX(dt);
-  if(reverseLevel())revVisual();if(prototypeLevel()&&proto&&!running)protoVisual(0);
+  if(reverseLevel())revVisual();if(newStageLevel()&&proto&&!running)protoVisual(0);
   if(aquaLevel()&&aqSwim&&running)playerMesh.rotation.x=.38;
   combatVisual();
   renderer.render(scene, camera);
@@ -3277,7 +3261,7 @@ function temple5Hints(){return [ ['空中に浮かぶ磁力石を見よう。','
 // Original recorded BGM and procedural sound effects. Register new stage tracks here.
 const recordedBGM=Object.freeze({
  title:'./magnet_mates_moonlight_duet_intro.mp3',
- practice:'./magnet_mates_bgm_practice.mp3',factory:'./magnet_mates_bgm_factory.mp3',sky:'./magnet_mates_bgm_sky.mp3',engine:'./magnet_mates_bgm_engine.mp3',toy:'./magnet_mates_bgm_toy.mp3',temple5:'./magnet_mates_bgm_temple5.mp3',aqua:'./magnet_mates_bgm_aqua.mp3',ice:'./magnet_mates_bgm_ice.mp3',reverse:'./magnet_mates_bgm_reverse.mp3',trialA:'./magnet_mates_bgm_engine.mp3',trialB:'./magnet_mates_bgm_sky.mp3',trialC:'./magnet_mates_bgm_temple5.mp3',trialD:'./magnet_mates_bgm_toy.mp3',trialE:'./magnet_mates_bgm_reverse.mp3',storm:'./magnet_mates_bgm_temple5.mp3',moon:'./magnet_mates_bgm_reverse.mp3',coop:'./magnet_mates_bgm_factory.mp3'
+ practice:'./magnet_mates_bgm_practice.mp3',factory:'./magnet_mates_bgm_factory.mp3',sky:'./magnet_mates_bgm_sky.mp3',engine:'./magnet_mates_bgm_engine.mp3',toy:'./magnet_mates_bgm_toy.mp3',temple5:'./magnet_mates_bgm_temple5.mp3',aqua:'./magnet_mates_bgm_aqua.mp3',ice:'./magnet_mates_bgm_ice.mp3',reverse:'./magnet_mates_bgm_reverse.mp3',storm:'./magnet_mates_bgm_temple5.mp3',moon:'./magnet_mates_bgm_reverse.mp3',coop:'./magnet_mates_bgm_factory.mp3'
 });
 const audioDefaults={music:.36,sfx:.72};
 let audioPrefs={...audioDefaults};
@@ -3822,7 +3806,7 @@ function revStep(dt){const r=revRooms[revIndex];if(!r)return;revClock+=dt;timer+
 }
 function revVisual(){const up=new THREE.Vector3(0,1,0).applyAxisAngle(revZ,revRoll),q=new THREE.Quaternion().setFromAxisAngle(revZ,revRoll),yaw=new THREE.Quaternion().setFromAxisAngle(revY,revHeading);playerMesh.position.copy(player.pos);playerMesh.quaternion.copy(q).multiply(yaw);updatePlayerMagnetRing(magnetRing,player.pol,playerMesh.userData.appliedSkin,player.mag);magnetRing.position.copy(player.pos).addScaledVector(up,.06);magnetRing.quaternion.copy(q);sparkGroup.position.copy(player.pos);sparkGroup.quaternion.copy(q);fxRoot.position.copy(player.pos);fxRoot.quaternion.copy(q);}
 
-// v0.74 — independent experimental stages. No production progression or rewards.
+// Shared stage 09/10 course engine; formerly used for prototype courses.
 const protoRoot=new THREE.Group();world.add(protoRoot);protoRoot.visible=false;
 const protoCP=[{x:0,y:0,z:3,pol:1}];
 const protoGeo={box:new THREE.BoxGeometry(1,1,1),crystal:new THREE.OctahedronGeometry(1),ring:new THREE.TorusGeometry(1,.065,7,32),cyl:new THREE.CylinderGeometry(1,1,1,20),sphere:new THREE.SphereGeometry(1,10,8)};
@@ -3863,13 +3847,10 @@ function pVoid(){
  proto.shards=[];for(let i=0;i<(extended?64:36);i++){const x=Math.sin(i*14.29)*29,z=(i*13.73)%(extended?246:130),y=-3.8-(i%5)*.45;const m=pCrystal(protoRoot,proto.accent,x,y,z,.18+(i%3)*.13);proto.shards.push({m,y});}
 }
 function pMirror(x,z,pol,target,initial){const d=pDevice(x,z,pol);d.angle=initial;d.target=target;d.mirror=true;d.beam=pBox(protoRoot,proto.accent,x,1.1,z,.13,.13,5.4);d.beam.position.set(x,1.1,z);d.arm=pGroup(d.g,0,1.05,0);pBox(d.arm,protoGold,0,0,.5,.23,.19,1.0);pCrystal(d.arm,pPol(pol),0,0,.94,.15);const a=target*Math.PI/2;d.receiver=pGroup(protoRoot,x+Math.sin(a)*5.4,0,z+Math.cos(a)*5.4);pBox(d.receiver,protoDark,0,.32,0,.92,.64,.92);d.recv=pCrystal(d.receiver,protoGold,0,1.1,0,.36);pRing(d.receiver,protoGold,0,1.1,0,.66);return d;}
-function pBuildA(){pFloor(0,39,18,78);for(let i=0;i<3;i++){const z=10+i*24,ds=[];ds.push(pMirror(-3,z,-1,(i+1)%4,0));if(i>0)ds.push(pMirror(3,z+5,1,(i===1?0:2),1));pStation(0,z-5);pGate(z+13,()=>ds.every(d=>d.angle===d.target));if(i<2)pCheckpoint(0,z+15);for(const s of [-1,1])pDecor(s*7.5,z-3,1.2);}pGoal(75);}
 function pFerry(a,b,pol,i){const f=pFloor(0,a+2.25,5,5,{ferry:true});f.a=a+2.25;f.b=b-2.25;f.pol=pol;f.dest=null;f.wait=0;f.control=pGroup(f.g,0,0,0);if(newStageLevel()){pBox(f.control,pPol(pol),-1.75,.16,0,.84,.32,.84);pBox(f.control,protoGold,-1.75,.35,0,.88,.08,.88);}pRing(f.control,pPol(pol),0,.085,0,1.65,true);pCrystal(f.control,pPol(pol),-1.75,.73,0,.31);pRing(f.control,protoGold,-1.75,.73,0,.56);f.latch=false;proto.ferries.push(f);
  // Track rails below the carriage: decorative, not walkable.
  for(const s of [-1,1])pBox(protoRoot,protoGold,s*1.82,-.8,(a+b)/2,.11,.12,b-a+2);for(let z=a+1;z<b;z+=2.7)pBox(protoRoot,proto.dark,0,-.92,z,4.3,.13,.16);
 }
-function pBuildB(){const islands=[[0,14],[27,44],[60,77],[95,112]];for(let i=0;i<islands.length;i++){const [a,b]=islands[i];pFloor(0,(a+b)/2,17,b-a);pStation(-3,b-5);for(const s of [-1,1]){pDecor(s*6,a+3,.9);pDecor(s*6,b-2,.8);}if(i>0)pCheckpoint(0,a+3);if(i<3)pFerry(b,islands[i+1][0],i===1?1:-1,i);}pGoal(108);}
-function pBuildC(){const islands=[[0,12],[30,43],[61,74],[92,108]];for(let i=0;i<4;i++){const [a,b]=islands[i];pFloor(0,(a+b)/2,18,b-a);pStation(-3,b-4);pDecor(7,a+3,.8);pDecor(-7,a+3,.8);if(i>0)pCheckpoint(0,a+3);if(i<3){const end=islands[i+1][0],bridge=pFloor(0,(b+end)/2,5.6-i*.5,end-b);const wind={a:b,b:end,sign:i%2?-1:1,anchors:[],lines:[]};for(let z=b+3;z<end-1;z+=5){const d=pDevice(-wind.sign*1.25,z,i===1?1:-1);wind.anchors.push(d);}for(let j=0;j<15;j++){const line=pBox(protoRoot,proto.accent,0,.75+(j%4)*.48,b+1+(j*2.43)%(end-b-2),1.2,.035,.055);wind.lines.push(line);}proto.winds.push(wind);}}pGoal(104);}
 function pCrate(x,z,pol,room){const g=pGroup(protoRoot,x,0,z);
  if(newStageLevel()){
   // Fully exposed red/blue body: no enclosing stone shell hiding the pole.
@@ -3881,14 +3862,7 @@ function pCrate(x,z,pol,room){const g=pGroup(protoRoot,x,0,z);
  }else{pBox(g,proto.dark,0,.55,0,1.15,1.1,1.15);pBox(g,pPol(pol),0,.56,0,.98,.98,.98);for(const s of [-1,1]){pBox(g,protoGold,0,.57,s*.59,.78,.12,.06);pBox(g,protoGold,s*.59,.57,0,.06,.12,.78);}pRing(g,protoGold,0,1.14,0,.43,true);}
  const b={x,z,pol,g,homeX:x,homeZ:z,room,vx:0,vz:0,locked:false};proto.crates.push(b);return b;}
 function pPad(x,z,pol,b){const g=pGroup(protoRoot,x,0,z);pBox(g,protoGold,0,.05,0,2.1,.1,2.1);const m=pBox(g,pPol(pol),0,.13,0,1.5,.08,1.5);pRing(g,newStageLevel()?pPol(pol):protoGold,0,.19,0,.89,true);const p={x,z,b,m,done:false};proto.pads.push(p);return p;}
-function pBuildD(){pFloor(0,39,18,78);for(let i=0;i<3;i++){const a=i*24;const f=pFloor(0,a+10,5.2,11,{conveyor:1});f.g.position.y=.045;const d=pDevice(-5,a+7,-1);d.conveyor=f;d.core.position.y=1.15;pStation(4,a+4);const b=pCrate(0,a+8,i===1?1:-1,i),pads=[pPad(3.4,a+16,b.pol,b)];if(i===2){const c=pCrate(-3.2,a+9,1,i);pads.push(pPad(-4,a+17,1,c));}pGate(a+22,()=>pads.every(p=>p.done));if(i<2)pCheckpoint(0,a+25);pDecor(7,a+10,1);}pGoal(75);}
-function pBuildE(){
- const islands=[[0,12],[26,39],[54,67],[83,100]];
- for(let i=0;i<4;i++){const [a,b]=islands[i];pFloor(0,(a+b)/2,15,b-a);pStation(0,b-4);if(i>0)pCheckpoint(0,a+3);for(const s of [-1,1])pDecor(s*6,a+3,.9);if(i===3)break;const end=islands[i+1][0],mid=(b+end)/2,gap=end-b;
- if(i<2){pFloor(i===0?-2.2:2.2,mid,4.8,gap,{phase:i===0?1:-1});}
- else{const a1=mid-2.2,a2=mid+2.2;pFloor(-2.1,(b+a1)/2,4.6,a1-b,{phase:1});pFloor(0,mid,9,4.4);pStation(0,mid);pFloor(2.1,(a2+end)/2,4.6,end-a2,{phase:-1});}
- }pGoal(96);}
-// v0.75 — production courses. Keep the five original trials unchanged.
+// Production courses: Stage 09 and Stage 10.
 function pLand(a,b,w,checkpoint=false,pol=1){
  const f=pFloor(0,(a+b)/2,w,b-a);if(checkpoint)pCheckpoint(0,a+3,pol);
  for(const side of [-1,1]){for(const z of [a+2.5,b-2.5]){pDecor(side*(w/2-1.15),z,.95);pBox(f.g,proto.dark,side*(w/2-.45),-.63,z-f.z,.65,.8,.65);} }
@@ -3960,10 +3934,10 @@ function pBuildMoon(){const t=difficultyTier(),w=[5.2,4.5,3.9][t],aw=[22,26,30][
 function protoBuild(id){
  const oldGeos=new Set(),oldMats=new Set();protoRoot.traverse(o=>{if(o.userData.protoOwnedGeo)oldGeos.add(o.geometry);if(o.userData.protoOwnedMat)oldMats.add(o.material);});for(const g of oldGeos)g.dispose();for(const m of oldMats){if(m.map)m.map.dispose();m.dispose();}protoRoot.clear();for(const m of protoMaterials)m.dispose();protoMaterials.clear();
  const cfg=courseConfig(id);proto={id,enemies:[],shots:[],launches:[],decorSpin:[],floorMarks:[],floors:[],stations:[],devices:[],gates:[],checkpoints:[{x:0,z:3,pol:1}],ferries:[],winds:[],crates:[],pads:[],stone:protoNewMat(cfg.stone),dark:protoNewMat(cfg.dark),accent:protoNewMat(cfg.accent,cfg.accent,.34)};protoClock=0;
- pVoid();({trialA:pBuildA,trialB:pBuildB,trialC:pBuildC,trialD:pBuildD,trialE:pBuildE,storm:pBuildStorm,moon:pBuildMoon})[id]();
+ pVoid();({storm:pBuildStorm,moon:pBuildMoon})[id]();
  proto.goal.g.traverse(o=>{if(o.isMesh){o.userData.protoOwnedGeo=true;o.userData.protoOwnedMat=true;}else if(o.isSprite)o.userData.protoOwnedMat=true;});
 }
-function protoConfigure(){protoRoot.visible=prototypeLevel();if(!prototypeLevel())return;protoBuild(level);groundPlane.visible=temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(s=>s.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;bridge.visible=bridge2.visible=false;const cfg=courseConfig(level);scene.background.setHex(cfg.bg);sky.material.color.setHex(cfg.bg);scene.fog.color.setHex(cfg.bg);scene.fog.near=34;scene.fog.far=100;hemi.groundColor.setHex(cfg.stone);sun.color.setHex(0xffe9ce);$('.steps').innerHTML='<i></i>'.repeat(newStageLevel()?6:3);}
+function protoConfigure(){protoRoot.visible=newStageLevel();if(!newStageLevel())return;protoBuild(level);groundPlane.visible=temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(s=>s.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;bridge.visible=bridge2.visible=false;const cfg=courseConfig(level);scene.background.setHex(cfg.bg);sky.material.color.setHex(cfg.bg);scene.fog.color.setHex(cfg.bg);scene.fog.near=34;scene.fog.far=100;hemi.groundColor.setHex(cfg.stone);sun.color.setHex(0xffe9ce);$('.steps').innerHTML='<i></i>'.repeat(newStageLevel()?6:3);}
 function protoPhase(){for(const f of proto.floors){if(!f.phase)continue;f.active=player.mag&&player.pol===f.phase;for(const m of f.solid)m.visible=f.active;f.ghost.visible=!f.active;}}
 function protoReset(){protoClock=0;proto.launchFlight=null;protoPhase();player.pos.set(0,0,3);player.vel.set(0,0,0);player.ground=true;player.checkpoint=0;player.nearStation=null;playerMesh.position.copy(player.pos);}
 function protoSwitch(){if(!player.ground||!proto.stations.some(s=>Math.hypot(player.pos.x-s.x,player.pos.z-s.z)<1.45))return;player.pol*=-1;setPlayerColors();protoPhase();mmAudio.fx('pol');}
@@ -3994,11 +3968,10 @@ function protoStep(dt){timer+=dt;invulnerable=Math.max(0,invulnerable-dt);protoM
  if(newStageLevel())pCombat(dt);if(downTime>0)return;
  if(player.ground){for(let i=player.checkpoint+1;i<proto.checkpoints.length;i++){const cp=proto.checkpoints[i];if(Math.hypot(p.x-cp.x,p.z-cp.z)<(newStageLevel()?4.1:3.3)){player.checkpoint=i;player.stage=i;if(newStageLevel())document.querySelectorAll('.steps i').forEach((el,j)=>el.classList.toggle('done',j<=i));mmAudio.fx('check');}}}
  player.nearStation=player.ground?proto.stations.find(s=>Math.hypot(p.x-s.x,p.z-s.z)<1.45)||null:null;$('#switch').classList.toggle('ready',!!player.nearStation);$('#switch small').textContent='極性変更';
- if(player.ground&&Math.hypot(p.x,p.z-proto.goalZ)<2.2&&proto.gates.every(g=>g.open)){if(newStageLevel())finish();else protoFinish();return;}
+ if(player.ground&&Math.hypot(p.x,p.z-proto.goalZ)<2.2&&proto.gates.every(g=>g.open)){finish();return;}
  if(Math.hypot(dx,dz)>.08)player.moveYaw=Math.atan2(dx,dz);player.walk+=dt*Math.hypot(v.x,v.z)*2.2;protoVisual(dt);updateCamera(dt);
 }
 function protoVisual(dt){playerMesh.position.copy(player.pos);sparkGroup.position.copy(player.pos);fxRoot.position.copy(player.pos);const turn=player.moveYaw-playerMesh.rotation.y;playerMesh.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*10);const swing=Math.sin(player.walk)*Math.min(1,Math.hypot(player.vel.x,player.vel.z));playerMesh.userData.limbs.forEach((l,i)=>{l.rotation.z=0;l.rotation.x=swing*(i===0||i===3?.55:-.55);});updatePlayerMagnetRing(magnetRing,player.pol,playerMesh.userData.appliedSkin,player.mag);magnetRing.position.copy(player.pos);magnetRing.position.y+=.06;proto.goal.gem.rotation.y+=dt;}
-function protoFinish(){if(cleared||magCores<=0)return;stopRunClock();cleared=true;player.mag=false;magnetRing.visible=false;mmAudio.fx('clear');const elapsed=Math.max(1,Math.floor(runTimeMs||timer*1000));showPanel('clear',`<div class="logo"><span>TRIAL</span> <span>CLEAR!</span></div><h2>${levelName()}</h2><p>クリアタイム　${formatRunTime(elapsed,true)}</p><p>試作ステージ・正式な記録や報酬には反映されません。</p><button id="trialAgain">もう一度遊ぶ</button><button class="secondary" id="trialBack">試作ステージ選択へ</button>`);$('#trialAgain').onclick=()=>startLevel(level);$('#trialBack').onclick=showPrototypes;}
 
 celticFinish();
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&b.closest('#overlay')&&isTitleMenu()&&screen!=='splash')mmAudio.fx('uiTap');},true);
