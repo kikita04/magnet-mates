@@ -172,6 +172,39 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 #customize{position:relative;overflow:visible}.skin-notice{position:absolute;left:-7px;top:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:#e54f5c;color:#fff;border:2px solid #fff;font-size:12px;font-weight:950;line-height:1;box-shadow:0 2px 4px #0003;z-index:2}.skin-option{position:relative}.skin-option .skin-notice{left:2px;top:2px;min-width:21px;height:17px;font-size:8px;padding:0 3px}.reward-unlock{margin:8px 0;padding:10px 8px;background:#f6e7b8;border:1px solid #d4ae57;border-radius:12px;color:#594619;text-align:center;box-shadow:0 2px 8px #b69b4a30}.reward-unlock strong{display:block;font-size:clamp(15px,2.7vw,22px);line-height:1.25}.reward-unlock small{font-size:11px;font-weight:800}
 /* v0.70: discovery-first trial; keep controls, time, and core HUD. */
 #hud:not(.training-guide) .mission,#hud:not(.training-guide) #lookHint,#hud:not(.training-guide) #notice,#hud:not(.training-guide) #help{display:none!important}
+
+/* Mode selection: prioritize the two playable adventure modes. */
+#overlay.mode-screen{padding:max(10px,env(safe-area-inset-top)) max(14px,calc(env(safe-area-inset-right) + 8px)) max(10px,env(safe-area-inset-bottom)) max(14px,calc(env(safe-area-inset-left) + 8px))}
+#overlay.menu-screen.mode-screen .panel{width:min(740px,100%);max-width:740px;max-height:100%;padding:clamp(10px,2.7vh,20px) clamp(12px,2.5vw,24px);display:flex;flex-direction:column;gap:clamp(7px,2vh,14px);text-align:left}
+.mode-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.mode-header h2{font-size:clamp(20px,3.5vh,27px);margin:0;line-height:1.2;color:#254d42}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.7vw,15px)}
+#overlay.mode-screen .mode-main{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;min-height:clamp(108px,44vh,210px);margin:0;padding:clamp(12px,2.8vh,20px) clamp(12px,2.2vw,22px);text-align:left;color:#fffdf1;border-radius:17px;border:1px solid #ffffff65;box-shadow:0 4px 0 #1d362d33;touch-action:manipulation;overflow:hidden}
+#overlay.mode-screen #solo{background:linear-gradient(145deg,#386a50,#244c3f)}
+#overlay.mode-screen #coop{background:linear-gradient(145deg,#4b7b91,#304e65)}
+#overlay.mode-screen .mode-main:disabled{filter:saturate(.55);opacity:.7;cursor:default;box-shadow:none}
+.mode-players{display:inline-flex;align-items:center;gap:6px;font-size:clamp(12px,2.2vh,15px);line-height:1.2;font-weight:850;color:#fff;border:1px solid #ffffff50;background:#fff2;border-radius:20px;padding:5px 10px}
+.mode-main-copy{display:flex;flex-direction:column;gap:5px;width:100%;padding-right:17px}
+.mode-main-name{font-size:clamp(21px,4.2vh,34px);line-height:1.15;font-weight:950;letter-spacing:.02em}
+.mode-main-desc{font-size:clamp(11px,2.5vh,14px);font-weight:700;color:#e6f3ef;line-height:1.35}
+.mode-main-arrow{position:absolute;right:clamp(12px,2.2vw,22px);bottom:clamp(13px,3vh,23px);width:10px;height:10px;border-top:2px solid #fffff5;border-right:2px solid #fffff5;transform:rotate(45deg)}
+.mode-support{display:flex;gap:10px;align-items:stretch;justify-content:space-between}
+#overlay.mode-screen #practice{display:flex;align-items:center;gap:8px;justify-content:space-between;width:auto;flex:0 1 64%;min-height:42px;margin:0;padding:8px 12px;background:#e7eee4;color:#31584a;border:1px solid #b9cdbd;border-radius:10px;font-size:14px;line-height:1.25;text-align:left;touch-action:manipulation}
+#overlay.mode-screen #practice:not(.practice-cleared){background:#f7e7b8;color:#654c20;border-color:#c8a75a}
+.mode-practice-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mode-practice-copy small{font-size:10px;font-weight:700;line-height:1.15;color:inherit;opacity:.84}
+.mode-practice-state{font-size:11px;white-space:nowrap;font-weight:850}
+#overlay.mode-screen #backTitle{width:auto;min-width:86px;margin:0;padding:8px 16px;font-size:13px;border-radius:10px;touch-action:manipulation}
+.mode-unlock-note{font-size:12px;font-weight:700;line-height:1.3;color:#6f623f}
+.mode-screen button:focus-visible{outline:3px solid #e8b95b;outline-offset:2px}
+@media(max-height:350px) and (orientation:landscape){
+ #overlay.menu-screen.mode-screen .panel{padding:9px 13px;gap:7px}
+ #overlay.mode-screen .mode-main{min-height:clamp(100px,42vh,145px);padding:10px 13px;gap:5px;border-radius:13px}
+ .mode-main-copy{gap:3px}.mode-players{padding:4px 8px}.mode-main-name{font-size:clamp(20px,6vh,25px)}.mode-main-desc{font-size:11px}
+ #overlay.mode-screen #practice{min-height:40px;padding:6px 10px}.mode-unlock-note{font-size:11px}
+}
+@media(max-width:480px){.mode-grid{grid-template-columns:1fr}.mode-support{gap:6px}#overlay.mode-screen #practice{flex:1}}
+
 </style>
 </head>
 <body>
@@ -179,7 +212,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
   <div id="hud" hidden>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.77</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.78</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -232,7 +265,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
     overlay.className='';
     document.getElementById('mmLoading').hidden=true;
     document.getElementById('hud').hidden=true;
-    panel.innerHTML='<div class="logo"><span>MAGNET</span> <span>MATES</span></div><h2>起動できませんでした</h2><p>通信またはゲームの初期化に失敗しました。<br>セーブデータは削除されません。</p><button id="bootRetry">もう一度読み込む</button><p id="bootDetail" class="sub"></p><div class="sub">Ver. 0.77</div>';
+    panel.innerHTML='<div class="logo"><span>MAGNET</span> <span>MATES</span></div><h2>起動できませんでした</h2><p>通信またはゲームの初期化に失敗しました。<br>セーブデータは削除されません。</p><button id="bootRetry">もう一度読み込む</button><p id="bootDetail" class="sub"></p><div class="sub">Ver. 0.78</div>';
     document.getElementById('bootDetail').textContent=String(error&&error.message||error||'不明なエラー').slice(0,220);
     document.getElementById('bootRetry').onclick=function(){location.reload();};
   };
@@ -1570,6 +1603,7 @@ function showPanel(name, html, menuStyle=true){
   $('#overlay').classList.toggle('menu-screen',menuStyle);
   $('#overlay').classList.toggle('title-screen',name==='title'||name==='splash');
   $('#overlay').classList.toggle('stage-screen',name==='stages'||name==='difficulty');
+  $('#overlay').classList.toggle('mode-screen',name==='modes');
   $('#overlay').classList.toggle('difficulty-screen',name==='difficulty');
   $('#overlay').classList.toggle('skin-screen',name==='skins');
   $('#overlay').classList.toggle('profile-screen',name==='profile');
@@ -1597,14 +1631,14 @@ function showTitleNow(){
   showTitlePanel();
 }
 function showTitlePanel(){
-  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.77</div>');
+  showPanel('title',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><div class="title-profile">プレイヤー：<strong id="titleNickname"></strong></div><button id="start">ゲームスタート</button><div class="title-settings"><button class="secondary" id="customize">スキン設定</button><button class="secondary" id="editNickname">ニックネーム設定</button><button class="secondary" id="audioSettings" style="grid-column:1/-1">音量設定</button></div><div class="sub" style="margin-top:7px">Ver. 0.78</div>');
   $('#titleNickname').textContent=nickname;
   const count=unusedSkinCount();if(count){const badge=document.createElement('span');badge.className='skin-notice';badge.textContent=count;badge.setAttribute('aria-label','未使用の解放スキン '+count+'個');$('#customize').append(badge);}
   $('#start').onclick=showModes;$('#customize').onclick=showSkins;$('#editNickname').onclick=showNickname;$('#audioSettings').onclick=()=>showAudioSettings(showTitle);
 }
 // First launch only. The real click synchronously unlocks Web Audio and media playback.
 function showSplash(){
-  showPanel('splash',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><button id="tapToStart" aria-label="タップしてスタート">TAP TO START</button><div class="sub mm-start-note">タップして冒険を始める</div><div class="sub mm-start-note">Ver. 0.77</div>');
+  showPanel('splash',menuIcon+menuLogo+'<div class="menu-subtitle">マグネットメイツ　― 磁力文明をめぐる冒険 ―</div><button id="tapToStart" aria-label="タップしてスタート">TAP TO START</button><div class="sub mm-start-note">タップして冒険を始める</div><div class="sub mm-start-note">Ver. 0.78</div>');
   const button=$('#tapToStart');
   button.onclick=()=>{if(screen!=='splash'||portraitMedia.matches)return;button.disabled=true;showTitlePanel();mmAudio.unlock();};
 }
@@ -1676,7 +1710,8 @@ function showSkinsNow(){
 
 function showModes(){
   const unlocked=progress.practice;
-  showPanel('modes',`<div class="menu-kicker">MAGNET MATES / ADVENTURE</div><h2>モード選択</h2><button class="mode-choice" id="practice">練習モード <span class="stage-result">${unlocked?'CLEAR ✓':'START'}</span><small>はじまりのマグ遺跡</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="solo" ${unlocked?'':'disabled'}>ソロモード <span class="stage-result">${unlocked?'1人':'🔒'}</span><small>${unlocked?'ひとりで遺跡を探検':'練習クリアで解放'}</small></button><button class="mode-choice ${unlocked?'':'stage-locked'}" id="coop" ${unlocked?'':'disabled'}>協力モード <span class="stage-result">${unlocked?'2〜4人':'🔒'}</span><small>${unlocked?'オンライン協力・試作版':'練習クリアで解放'}</small></button><button class="secondary" id="backTitle">戻る</button>`);
+  const modeCard=(id,name,count,desc)=>`<button class="mode-main" id="${id}" ${unlocked?'':'disabled'}><span class="mode-players">${unlocked?'':'🔒 '}${count}</span><span class="mode-main-copy"><span class="mode-main-name">${name}</span><span class="mode-main-desc">${desc}</span></span>${unlocked?'<span class="mode-main-arrow" aria-hidden="true"></span>':''}</button>`;
+  showPanel('modes',`<header class="mode-header"><h2>モード選択</h2></header><div class="mode-grid">${modeCard('solo','ソロモード','1人','ひとりで遺跡を探検')}${modeCard('coop','協力モード','2〜4人','仲間とオンライン協力')}</div>${unlocked?'':'<div class="mode-unlock-note">練習モードクリアでソロ・協力モード解放</div>'}<footer class="mode-support"><button class="${unlocked?'practice-cleared':''}" id="practice"><span class="mode-practice-copy"><span>練習モード</span><small>はじまりのマグ遺跡</small></span><span class="mode-practice-state">${unlocked?'CLEAR ✓':'START ›'}</span></button><button class="secondary" id="backTitle">戻る</button></footer>`);
   $('#practice').onclick=()=>startLevel('practice');$('#solo').onclick=showStages;$('#coop').onclick=()=>{if(progress.practice)showStages('coop');};$('#backTitle').onclick=showTitle;
 }
 function stageCardArt(i){
@@ -1913,7 +1948,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.77';
+  $('#levelLabel').textContent=levelName()+' / v0.78';
   coopRoot.visible=coopLevel();if(coopLevel()){temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
