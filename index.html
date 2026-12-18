@@ -220,7 +220,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
     <div id="waterTime" hidden style="position:absolute;top:19%;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:16px;background:#153139e6;font-size:13px;font-weight:800"></div>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.80</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.81</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -1955,7 +1955,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.80';
+  $('#levelLabel').textContent=levelName()+' / v0.81';
   coopRoot.visible=coopLevel();if(coopLevel()){setupTeam();temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -3596,7 +3596,7 @@ try{const saved=JSON.parse(localStorage.getItem('magnet-mates-audio-v1')||'{}');
 const mmAudio=(()=>{
  let ctx,master,bus={},noise,hum,enabled=false,sceneKey='',nextNote=0,noteIndex=0,footDistance=0,prevPos=null,prevGround=true,lastFx=new Map();
  const smooth=(p,v,t=.09)=>{if(ctx)p.setTargetAtTime(v,ctx.currentTime,t);};
- function init(){if(ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;try{ctx=new AC();master=ctx.createGain();master.gain.value=0;const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-18;limiter.ratio.value=5;master.connect(limiter).connect(ctx.destination);for(const k of Object.keys(audioDefaults)){bus[k]=ctx.createGain();bus[k].gain.value=audioPrefs[k]*(k==='music'?.72:1);bus[k].connect(master);}noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=94;g.gain.value=0;o.connect(g).connect(bus.sfx);o.start();hum={o,g};return true;}catch(e){return false;}}
+ function init(){if(ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;try{ctx=new AC();master=ctx.createGain();master.gain.value=0;const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-18;limiter.ratio.value=5;master.connect(limiter).connect(ctx.destination);for(const k of Object.keys(audioDefaults)){bus[k]=ctx.createGain();bus[k].gain.value=audioPrefs[k]*(k==='music'?.36:1);bus[k].connect(master);}noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=94;g.gain.value=0;o.connect(g).connect(bus.sfx);o.start();hum={o,g};return true;}catch(e){return false;}}
  // Stream one recording at a time, through the existing BGM volume control.
  let recorded=null,recordedSource=null,recordedKey='',recordedPending=null,recordedBlocked=false;
  const unavailableTracks=new Set();
@@ -3629,7 +3629,7 @@ const mmAudio=(()=>{
   return !recordedBlocked&&!unavailableTracks.has(key);
  }
  function unlock(){if(loadingBusy||screen==='splash'||!init())return;enabled=true;if(ctx.state!=='running')ctx.resume().catch(()=>{});syncRecordedMusic(true);}
- function apply(){if(!ctx)return;for(const k of Object.keys(bus))smooth(bus[k].gain,audioPrefs[k]*(k==='music'?.72:1));syncRecordedMusic();}
+ function apply(){if(!ctx)return;for(const k of Object.keys(bus))smooth(bus[k].gain,audioPrefs[k]*(k==='music'?.36:1));syncRecordedMusic();}
  function ready(){return enabled&&ctx&&ctx.state==='running'&&!document.hidden;}
  function tone(f,end,d,v,type='sine',delay=0,channel='sfx'){if(!ready()||audioPrefs[channel]===0)return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+Math.min(.025,d*.22));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus[channel]);o.start(t);o.stop(t+d+.015);}
  function grit(freq,d,v,delay=0,channel='sfx',end=freq){if(!ready()||audioPrefs[channel]===0)return;const t=ctx.currentTime+delay,s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,end),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+Math.min(.016,d*.25));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(bus[channel]);s.start(t,Math.random()*1.4);s.stop(t+d+.02);}
