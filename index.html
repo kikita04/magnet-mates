@@ -212,18 +212,15 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
 #overlay.victory h2{font-size:15px;margin:5px 0}
 #overlay.victory p{font-size:12px;margin:4px 0}
 #overlay.victory,html:has(#overlay.victory),body:has(#overlay.victory),#app:has(#overlay.victory){touch-action:pan-y}
-#coopAtlas{position:absolute;right:max(14px,env(safe-area-inset-right));top:58px;width:clamp(82px,26vh,135px);background:#162f32e8;color:#ffefc3;border:2px solid #e0c384;border-radius:14px;overflow:hidden;padding:0;pointer-events:auto;z-index:5;margin:0;font-size:11px;line-height:1.65}
-#coopAtlas[hidden]{display:none}#coopAtlas canvas{display:block;width:100%;height:auto}#coopAtlas.large{right:50%;transform:translateX(50%);top:8%;width:min(74vh,58vw);font-size:12px}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="hud" hidden>
-    <button id="coopAtlas" hidden aria-label="協力マップを拡大・縮小"><canvas id="atlasCanvas" width="320" height="320"></canvas><span id="atlasRegion"></span></button>
     <div id="waterTime"  hidden style="position:absolute;top:19%;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:16px;background:#153139e6;font-size:13px;font-weight:800"></div>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.84</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.85</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -1753,7 +1750,7 @@ function showStages(mode='solo'){
  stages.forEach((a,i)=>{const b=$('#wideStage'+i);if(b&&!b.disabled)b.onclick=()=>solo?(i===0?startLevel('practice'):showDifficulty(a,i)):showCoop(i);});
  $('#wideSolo').onclick=()=>showStages('solo');$('#wideCoop').onclick=()=>showStages('coop');$('#backModes').onclick=showModes;
  $('#wideAudio').onclick=()=>showAudioSettings(()=>showStages(mode));
- $('#wideHelp').onclick=()=>{showPanel('stageHelp','<div class="menu-kicker">MAGNET MATES</div><h2>ステージ選択 ヘルプ</h2><p>ソロは前のステージをノーマル以上でクリアすると次が解放されます。クリア済みのステージにも何度でも挑戦できます。ステージごと・難易度ごとに自己ベストを記録します。調整中の難易度はまだ選べません。</p><p>協力は全5ステージ。前の協力ステージをクリアすると次が解放されます。全員が同じステージを選んでから部屋に参加してください。地図はタップで拡大。水色の川と紫の奈落を越えて★の遺跡へ。橙色の装置は磁力ONで橋を上げます。遺跡内の黄色の台は2人で同時に踏みます。<br>一人が反り上がった岩場に乗り、もう一人が赤と青の結晶の間で磁力をONにします。</p><button id="wideHelpBack">戻る</button>');$('#wideHelpBack').onclick=()=>showStages(mode);};
+ $('#wideHelp').onclick=()=>{showPanel('stageHelp','<div class="menu-kicker">MAGNET MATES</div><h2>ステージ選択 ヘルプ</h2><p>ソロは前のステージをノーマル以上でクリアすると次が解放されます。クリア済みのステージにも何度でも挑戦できます。ステージごと・難易度ごとに自己ベストを記録します。調整中の難易度はまだ選べません。</p><p>協力は全5ステージ。前の協力ステージをクリアすると次が解放されます。全員が同じステージを選んでから部屋に参加してください。山や塔に登って渡り場を探し、金色の光が浮かぶ遺跡へ。橙色の装置は磁力ONで橋を上げます。遺跡内の黄色の台は2人で同時に踏みます。<br>一人が反り上がった岩場に乗り、同じ極性の仲間がすぐ後ろで磁力をONにします。</p><button id="wideHelpBack">戻る</button>');$('#wideHelpBack').onclick=()=>showStages(mode);};
 }
 function showDifficulty(stage,i){
  const id=stage[0];if(!SOLO_STAGES.includes(id))return;
@@ -1807,7 +1804,7 @@ function getHelp(){
   if(iceLevel())return iceHints();if(aquaLevel())return aqHints();if(temple5Level())return temple5Hints();if(toyLevel())return toyHints();
   if(engineLevel())return engineHints();
   if(skyLevel())return skyHints();
-  if(coopLevel())return !room?.gate?['離れた2つの台がある。','仲間と同時に黄色い台に乗ろう。']:!room?.bridge?['仲間の磁力で向こうへ飛べそう。','一人が反り上がった岩場に乗り、もう一人が赤と青の結晶の間で磁力ON。飛んで向こうの黄色い台に乗ると橋が開くよ。']:['みんなで奥へ進もう。','全員で最深部の金色の床に集まろう。'];
+  if(coopLevel())return !room?.gate?['離れた2つの台がある。','仲間と同時に黄色い台に乗ろう。']:!room?.bridge?['仲間の磁力で向こうへ飛べそう。','一人が反り上がった岩場に乗り、同じ極性の仲間がすぐ後ろで磁力ON。飛んで向こうの黄色い台に乗ると橋が開くよ。']:['みんなで奥へ進もう。','全員で最深部の金色の床に集まろう。'];
   const i=player.stage;
   if(!factory()){
     if(i===0)return padOccupiedByBox(0)?['橋が出ているね。','磁力をOFFにし、箱を台に残したまま橋を渡ろう。']:['黄色い台は重さに反応するよ。','マグスポでN極に変えて、S極の箱を黄色い台に引き寄せよう。'];
@@ -1863,7 +1860,7 @@ function onFloorXZ(x,z){
   if(factory() && bridge2.visible && Math.abs(x-bridge2.position.x)<=1.65 && z>=31 && z<=37)return true;
   return false;
 }
-function surfaceHeight(x,z,maxY=Infinity){if(coopLevel())return teamFloor(x,z)?rampAt(x,z):-Infinity;if(iceLevel())return iceSupport(x,z,maxY);if(aquaLevel())return aqSupport(x,z,maxY); if(temple5Level())return temple5Support(x,z,maxY); if(toyLevel())return toySupport(x,z,maxY); if(skyLevel())return Math.max(-Infinity,...skySurfaces.filter(p=>!p.down&&p.y<=maxY&&withinBox(x,z,p)).map(p=>p.y),...skyFerries.filter(p=>p.y<=maxY&&withinFerry(x,z,p)).map(p=>p.y),skyTrampoline.y<=maxY&&onTrampoline(x,z,skyTrampoline)?skyTrampoline.y:-Infinity); if(practiceLevel()&&maxY>=launchPad.y&&onTrampoline(x,z))return launchPad.y; return onFloorXZ(x,z) ? 0 : -Infinity; }
+function surfaceHeight(x,z,maxY=Infinity){if(coopLevel())return teamFloor(x,z)?(rampAt(x,z)||relief(x,z)):-Infinity;if(iceLevel())return iceSupport(x,z,maxY);if(aquaLevel())return aqSupport(x,z,maxY); if(temple5Level())return temple5Support(x,z,maxY); if(toyLevel())return toySupport(x,z,maxY); if(skyLevel())return Math.max(-Infinity,...skySurfaces.filter(p=>!p.down&&p.y<=maxY&&withinBox(x,z,p)).map(p=>p.y),...skyFerries.filter(p=>p.y<=maxY&&withinFerry(x,z,p)).map(p=>p.y),skyTrampoline.y<=maxY&&onTrampoline(x,z,skyTrampoline)?skyTrampoline.y:-Infinity); if(practiceLevel()&&maxY>=launchPad.y&&onTrampoline(x,z))return launchPad.y; return onFloorXZ(x,z) ? 0 : -Infinity; }
 
 // Collision with heavy crates: the moving object stops at the obstacle's face.
 // Walking never applies a force to a crate.
@@ -1958,8 +1955,8 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.84';
-  camera.far=coopLevel()?350:100;camera.updateProjectionMatrix();sky.scale.setScalar(coopLevel()?3.7:1);atlas.hidden=!coopLevel();atlas.classList.remove('large');coopRoot.visible=coopLevel();if(coopLevel()){setupTeam();temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
+  $('#levelLabel').textContent=levelName()+' / v0.85';
+  camera.far=coopLevel()?350:100;camera.updateProjectionMatrix();sky.scale.setScalar(coopLevel()?3.7:1);coopRoot.visible=coopLevel();if(coopLevel()){setupTeam();temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
   for(const l of toyLifts){const t=toyLevel()?difficultyTier():0;l.w=4.8*[1,.82,.67][t];l.d=3.8*[1,.90,.80][t];l.g.scale.set(l.w/4.8,1,l.d/3.8);}
@@ -2111,13 +2108,14 @@ function step(dt){
   if(player.ground && inputLen < 0.08 && !(iceLevel()&&iceAt(player.pos.x,player.pos.z)?.type!=='snow')){ player.vel.x *= Math.exp(-dt * 8); player.vel.z *= Math.exp(-dt * 8); }
 
   if(coopLevel()){teamAdvance(dt);if(!running||downTime>0)return;teamKick(dt);}
-  const prevY=player.pos.y,iceWasGround=iceLevel()&&player.ground;
+  let prevY=player.pos.y,iceWasGround=iceLevel()&&player.ground;
   const prevTemple5=temple5Level()?{x:player.pos.x,y:player.pos.y,z:player.pos.z}:null;
   if(coopLevel()&&teamFlight)rideRamp(dt);else{
   player.vel.y -= 13.2 * dt;
   movePlayerAxis('x',(player.vel.x+knockX+(coopLevel()?coopVX:0)) * dt);
   movePlayerAxis('z',(player.vel.z+knockZ+(coopLevel()?coopVZ:0)) * dt);
   knockX*=Math.exp(-dt*5.0);knockZ*=Math.exp(-dt*5.0);
+  if(coopLevel()&&player.ground)prevY=player.pos.y;
   player.pos.y += player.vel.y * dt;
   if(toyLevel())toyCeiling(prevY);
   if(!factory() && !coopLevel() && !skyLevel() && !engineLevel() && !toyLevel() && !temple5Level() && !aquaLevel() && !iceLevel() && gate.userData.bars.visible && player.stage===2 && player.pos.z>48.0){player.pos.z=48.0;player.vel.z=Math.min(0,player.vel.z);}
@@ -2272,8 +2270,9 @@ function updateCamera(dt){
   if(reverseLevel()){revCamera(dt);return;}
   const focus = player.pos.clone().add(new THREE.Vector3(0,1.35,0));
   const fastIce=iceLevel()&&iceAt(player.pos.x,player.pos.z)?.type==='slide';
-  const dist = fastIce?12.4:9.3;
-  const fov=fastIce?66:60;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix();}
+  const lookout=coopLevel()?clamp((player.pos.y-4)/10,0,1):0;
+  const dist = fastIce?12.4:9.3+lookout*4.2;
+  const fov=fastIce?66:60+lookout*9;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix();}
   const offset = new THREE.Vector3(
     -Math.sin(cameraYaw) * Math.cos(cameraPitch) * dist,
     Math.sin(Math.max(0,cameraPitch)) * dist + 0.4,
@@ -2498,7 +2497,7 @@ function rampAt(x,z){
  return Math.abs(x)<=rampHalf&&t>=0&&t<=1?rampY(t):0;
 }
 function teamLauncher(c,z){
- c.launch=z;c.start=z-2.8;c.lip=c.start+rampLength;c.control={x:-3.9,z:z-2.1};
+ c.launch=z;c.start=z-2.8;c.lip=c.start+rampLength;
  const base=new THREE.Group();c.root.add(base);base.position.z=c.start;
  // A single worn outcrop. Its crown follows the exact curve used by rideRamp.
  const random=seedRandom(8407+c.i*431);
@@ -2549,21 +2548,6 @@ function teamLauncher(c,z){
   pebble(side*(1.68+random()*.12),.18*h,t*5.42,.19+random()*.16,.1+h*.38,.29+random()*.22,stone[1+j%2]);
   if(random()>.3)pebble(side*1.55,h-.045,t*rampLength,.13,.1,.12+random()*.14,stone[3]);
  }
- // A small magnetic mineral seam links the partner's standing stone to the slope.
- c.signal=new THREE.MeshStandardMaterial({color:0xffedb7,emissive:0xffbf50,emissiveIntensity:.27});
- const x=c.control.x,u=c.control.z-c.start;
- pebble(x,-.095,u,1.61,.28,1.49,stone[1]);pebble(x,.01,u,1.38,.24,1.32,stone[0]);
- for(const s of [-1,1]){
-  const pole=s<0?RED:BLUE;
-  const mineral=new THREE.MeshStandardMaterial({color:pole,emissive:pole,emissiveIntensity:.34});
-  for(let j=0;j<3;j++){
-   const gem=new THREE.Mesh(new THREE.OctahedronGeometry(1),mineral);
-   gem.position.set(x+s*(.89+j*.12),.24,u+.72-j*.24);
-   gem.scale.set(.17,.24+random()*.34,.15);gem.rotation.z=-s*.25;base.add(gem);
-  }
- }
- for(let j=0;j<9;j++)pebble(x+.13+j*.29,.2*Math.max(0,1-j/4)+.048,u+.16*Math.sin(j*.87),.09,.075,.094,c.signal);
- for(const side of [-1,1])for(const t of [.24,.61,.90])pebble(side*(1.23+random()*.19),rampY(t)+.026,t*rampLength,.07,.065,.105,c.signal);
 }
 function makeTeamCourse(i){
  if(courseCache.has(i))return courseCache.get(i);
@@ -2698,7 +2682,7 @@ function makeTeamCourse(i){
  for(const p of c.pads.slice(0,2))ring(p.x,p.z,1.65,teamGold);
  teamLauncher(c,89);c.bridge=cb(0,-.14,95.5,6,.28,7,teamGold,root);c.bridge.visible=false;
  c.gem=makeAdventureGoal(root,0,0,c.goal).gem;ring(0,c.goal,4.1,teamGold);
- spot(0,-4);spot(0,59);spot(0,124);
+ spot(-4.6,81);spot(4.6,81);spot(0,-4);spot(0,59);spot(0,124);
  for(const s of [-1,1])spot(s*36,90);
  for(const b of ravines)block(b.x,-3.4,b.z,b.w,.12,b.d,abyssVeil);
  for(const b of ravines)for(const s of [-1,1])block(b.x,.018,b.z+s*8.14,b.w,.036,.26,shade);
@@ -2754,8 +2738,108 @@ function makeTeamCourse(i){
   block(x,6.1,z,14,1,2,accent);block(x,6.7,z,10,.3,2.2,teamGold);
   celticMark(root,'sky','triple',x,.05,z,6,0,-Math.PI/2,true);
  }
+ // All relief stays on solid ground. Render and sample the same triangular height field.
+ c.hills=[];c.towers=[];c.houses=[];
+ const highRand=seedRandom(847100+i);
+ const highRock=mat([0,0x7d8271,0x829aa7,0x966f56,0xb08b6a,0x696783][i]);
+ const snow=mat(i===5?0xd4d0f4:0xe4ecda);
+ const roof=mat([0,0x4d7562,0x49798b,0x794c32,0x9c4239,0x474372][i]);
+ const highBatches=new Map();
+ function facet(a,b,d,m){
+  if(!highBatches.has(m))highBatches.set(m,[]);
+  highBatches.get(m).push(...a,...b,...d);
+ }
+ function hill(x,z,r,h){
+  const n=18,heights=[],pitch=2*r/n;
+  const phase=highRand()*6.28;
+  for(let j=0;j<=n;j++)for(let k=0;k<=n;k++){
+   const a=k*2/n-1,b=j*2/n-1,angle=Math.atan2(b,a);
+   const t=Math.hypot(a,b)*(1.09+.058*Math.cos(3*angle+phase)+.03*Math.cos(7*angle));
+   const u=clamp((1-t)/.74,0,1);
+   heights.push(h*(u+(highRand()-.5)*.10*Math.sin(Math.PI*u)));
+  }
+  const pt=(j,k)=>[x-r+k*pitch,heights[j*(n+1)+k],z-r+j*pitch];
+  function triangle(a,b,d){
+   const lo=Math.min(a[1],b[1],d[1]),hi=Math.max(a[1],b[1],d[1]);
+   if(hi>0)facet(a,b,d,lo>h*.91?(i===2||i===5?snow:field):hi-lo>pitch*.86?highRock:hi>h*.62?stone:highRand()<.23?shade:field);
+  }
+  for(let j=0;j<n;j++)for(let k=0;k<n;k++){
+   const a=pt(j,k),b=pt(j+1,k),d=pt(j,k+1),e=pt(j+1,k+1);
+   triangle(a,b,d);triangle(d,b,e);
+  }
+  c.hills.push({x,z,r,h,n,pitch,heights});
+ }
+ hill(-141,-3,14,11+i*.65);hill(-138,115,17,16+i*.65);
+ hill(25,-49,16,15+i*.72);hill(-43,-26,12,10+i*.43);
+ // Distant ridges beyond the playable banks.
+ for(let side=0;side<4;side++)for(let j=0;j<10;j++){
+  const t=22*j-101+highRand()*7,dist=132+highRand()*12;
+  const x=-55+(side<2?t:side===2?dist:-dist),z=36+(side<2?(side?-dist:dist):t);
+  const h=22+highRand()*43,r=20+highRand()*10,peak=[x+highRand()*8,h,z];
+  const rim=[],ledge=[];
+  for(let k=0;k<9;k++){
+   const a=k*Math.PI*2/9,q=r*(.78+highRand()*.21);
+   const b=[x+Math.cos(a)*q,-12,z+Math.sin(a)*q];rim.push(b);
+   const f=.2+.14*highRand();ledge.push(b.map((v,l)=>peak[l]+f*(v-peak[l])));
+  }
+  for(let k=0;k<9;k++){
+   const j=(k+1)%9,m=k%3?highRock:shade;
+   facet(rim[k],rim[j],ledge[j],m);facet(rim[k],ledge[j],ledge[k],m);facet(peak,ledge[k],ledge[j],h>40?snow:stone);
+  }
+ }
+ for(const [m,vertices] of highBatches){
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();
+  const material=m.clone();material.side=THREE.DoubleSide;material.flatShading=true;
+  const mesh=new THREE.Mesh(geo,material);mesh.receiveShadow=true;root.add(mesh);
+ }
+ function tower(x,z,h){
+  const foot=z-26,stairs=60;
+  c.towers.push({x,z,foot,h});
+  block(x,h/2,z,10,h,10,accent);
+  for(let k=0;k<5;k++){
+   const y=h*(k+.5)/5;
+   block(x,y,z,10.12,.32,10.12,stone);
+   for(const s of [-1,1]){
+    block(x+s*5.02,y+.92,z,.13,1.25,.58,lit);
+    block(x+s*3,y+.92,z+5.02,.58,1.25,.14,lit);
+   }
+  }
+  for(const a of [-1,1])for(const b of [-1,1]){
+   block(x+a*4.6,h*.5,z+b*4.6,.85,h,.85,stone);
+   block(x+a*4.6,h+.41,z+b*4.6,.72,.82,.72,teamGold);
+   block(x+a*4.6,h+.9,z+b*4.6,.52,.25,.52,lit);
+  }
+  block(x,h-.3,z,10.24,.6,10.24,stone);
+  celticMark(root,'sky','triple',x,h+.025,z,5.6,0,-Math.PI/2,true);
+  for(let k=0;k<stairs;k++){
+   const y=h*(k+1)/stairs,u=foot+(k+.5)*21/stairs;
+   block(x,y/2,u,4.6,y,21/stairs,k%5===4?surface:stone);
+   if(k%5===4)for(const s of [-1,1])block(x+s*2.32,y*.5,u,.26,y+.44,.38,teamGold);
+  }
+  for(const s of [-1,1])block(x+s*1.55,.04,foot-.58,.7,.08,1.08,lit);
+ }
+ tower(-130,-24,16);tower(-100,92,20);tower(3,-20,18);
+ function cottage(x,z,w,d,h){
+  c.houses.push({x,z,w,d});
+  wall(x,z,w,d,h,stone);
+  for(const s of [-1,1]){
+   block(x+s*(w*.5-.26),h/2,z,.56,h,d+.12,coopWood);
+   block(x+s*w*.28,h*.53,z-d/2-.04,1.13,1.42,.1,lit);
+   block(x+s*w*.28,h*.53,z-d/2-.12,.12,1.5,.08,coopWood);
+   block(x+s*w*.28,h*.53,z-d/2-.12,1.2,.12,.08,coopWood);
+  }
+  block(x,1.4,z-d/2-.09,1.94,2.8,.17,coopWood);
+  for(let k=0;k<8;k++)block(x,h+.21+k*.39,z,(w+1.4)*(8-k)/8,.42,d+1.6,roof);
+  block(x,h+3.35,z,.92,.34,d+2,teamGold);
+  block(x+w*.27,h+1.7,z+d*.22,1.15,3.4,1.15,accent);
+  c.blocks.push({x,y:h+1.45,z,w:w+1.3,h:3.25,d:d+1.5});
+ }
+ for(const [x,z] of [[-112,-51],[-103,-11],[-143,69],[-138,83],[-91,129],[-49,-56],[-12,-12],[37,-19]]){
+  cottage(x,z,7+highRand()*2,6+highRand()*2,4+highRand()*2);
+ }
  for(let k=0;k<440;k++){
   const x=rand()*204-157,z=rand()*204-66;
+  if(c.hills.some(m=>Math.hypot(x-m.x,z-m.z)<m.r+2)||c.towers.some(t=>Math.abs(x-t.x)<8&&z>t.foot-5&&z<t.z+8)||c.houses.some(v=>Math.abs(x-v.x)<7&&Math.abs(z-v.z)<7))continue;
   if((x>-48&&z>41)||Math.abs(x+72)<14||Math.abs(z-ravines[x< -72?0:1].z)<16||c.routes.some(b=>Math.hypot(x-b.x,z-b.z)<21)||c.stations.some(b=>Math.hypot(x-b.x,z-b.z)<5)||Math.hypot(x+145,z+59)<15)continue;
   const h=2+rand()*5;
   if(i===1||i===4){
@@ -2768,45 +2852,37 @@ function makeTeamCourse(i){
  }
  for(let k=0;k<52;k++)for(const s of [-1,1]){
   block(-55+s*103.7,.17,-66+4*k,.52,.34,3.9,teamGold);block(-157+4*k,.17,36+103.7*s,3.9,.34,.52,teamGold);
-  if(k%4===0){block(-55+112*s,-3,-66+4*k,10,9+rand()*24,11,shade,.6);block(-157+4*k,-3,36+112*s,11,9+rand()*24,10,shade,.6);}
  }
  for(const [m,list] of batch){const inst=new THREE.InstancedMesh(templeBoxGeo,m,list.length);list.forEach((q,k)=>inst.setMatrixAt(k,q));inst.receiveShadow=true;inst.computeBoundingSphere();root.add(inst);}
  courseCache.set(i,c);return c;
 }
-const atlas=$('#coopAtlas');
-atlas.onclick=()=>atlas.classList.toggle('large');
-atlas.onpointerdown=e=>e.stopPropagation();
+function relief(x,z){
+ for(const t of team.towers){
+  const dx=Math.abs(x-t.x);
+  if(dx<=5&&Math.abs(z-t.z)<=5)return t.h;
+  if(dx<=2.3&&z>=t.foot&&z<t.z-5)return t.h*Math.ceil((z-t.foot)*60/21)/60;
+ }
+ for(const m of team.hills){
+  if(Math.abs(x-m.x)>=m.r||Math.abs(z-m.z)>=m.r)continue;
+  const a=(x-m.x+m.r)/m.pitch,b=(z-m.z+m.r)/m.pitch;
+  const j=Math.min(m.n-1,Math.floor(b)),k=Math.min(m.n-1,Math.floor(a)),u=a-k,v=b-j;
+  const p=j*(m.n+1)+k,h=m.heights,q=p+m.n+1;
+  return u+v<=1?h[p]*(1-u-v)+h[p+1]*u+h[q]*v:h[q+1]*(u+v-1)+h[p+1]*(1-v)+h[q]*(1-u);
+ }
+ return 0;
+}
 function coopCameraFraction(origin,offset){
  let hit=1;
- for(const b of team.blocks)if(Math.abs(origin.x-b.x)<12+b.w/2&&Math.abs(origin.z-b.z)<12+b.d/2)hit=Math.min(hit,templeRayFraction(origin,offset,b));
+ for(const b of team.blocks)if(Math.abs(origin.x-b.x)<15+b.w/2&&Math.abs(origin.z-b.z)<15+b.d/2)hit=Math.min(hit,templeRayFraction(origin,offset,b));
+ for(let k=1;k<=24;k++){
+  const t=k/24;if(t>=hit)break;
+  if(origin.y+offset.y*t<relief(origin.x+offset.x*t,origin.z+offset.z*t)+.23){hit=t;break;}
+ }
  if(team.door.position.y<8)hit=Math.min(hit,templeRayFraction(origin,offset,team.doorBox));
  return hit<1?Math.max(.055,hit-.04):1;
 }
-function updateAtlas(r,states){
- const p=player.pos,inside=Math.abs(p.x)<42&&p.z>48&&p.z<132;
- const large=atlas.classList.contains('large'),zoom=inside&&!large;
- const cv=$('#atlasCanvas'),g=cv.getContext('2d'),unit=320/(zoom?94:208);
- const X=x=>160+((zoom?0:-55)-x)*unit,Z=z=>160+((zoom?90:36)-z)*unit;
- function box(x,z,w,d,col){g.fillStyle=col;g.fillRect(X(x+w/2),Z(z+d/2),w*unit,d*unit);}
- function dot(x,z,r,col){g.beginPath();g.arc(X(x),Z(z),r,0,Math.PI*2);g.fillStyle=col;g.fill();g.lineWidth=2.6;g.strokeStyle='#152c36';g.stroke();}
- g.fillStyle='#617a54';g.fillRect(0,0,320,320);
- box(-72,36,14,208,'#40bad5');
- for(const b of team.gaps)box(b.x,b.z,b.w,b.d,'#321655');
- for(const b of team.routes)box(b.x,b.z,b.alongX?b.span:5,b.alongX?5:b.span,b.type===5?'#ffae44':'#f0deae');
- box(0,90,84,84,'#8f9081');box(0,95.5,28,7,'#321655');
- for(const a of team.walls)if(a.w+a.d>3.5)box(a.x,a.z,Math.max(a.w,1.8),Math.max(a.d,1.8),'#263438');
- for(const b of team.levers)for(const a of b.ends)dot(a.x,a.z,5,r.lifts&(1<<b.j)?'#80f4b7':'#ffaf48');
- if(!r.gate)box(0,72,10,2,'#fa7457');
- if(!r.gate)for(const [j,a] of team.pads.slice(0,2).entries())dot(a.x,a.z,8,r.marks?.[j]||states.some(s=>teamNear(s,a))?'#80f4b7':'#ffdf52');
- if(r.gate&&!r.bridge){box(0,89,4,6,'#e3d8af');dot(team.control.x,team.control.z,5,'#ffdf52');}
- if(r.bridge)box(0,95.5,6,7,'#f7cf72');
- g.textAlign='center';g.font='bold 25px sans-serif';g.fillStyle='#ffeb94';g.fillText('★',X(0),Z(team.goal)+8);
- for(const s of states.slice(1))dot(s.x,s.z,8,'#9bffe3');
- g.save();g.translate(X(p.x),Z(p.z));g.rotate(-cameraYaw);g.beginPath();g.moveTo(0,-18);g.lineTo(10,11);g.lineTo(0,7);g.lineTo(-10,11);g.closePath();g.lineWidth=4;g.strokeStyle='#152c36';g.stroke();g.fillStyle='#fff';g.fill();g.restore();
- $('#atlasRegion').textContent=large?'白 自分　緑 仲間　★ ゴール':inside?(r.bridge?'最奥の間':r.gate?'反発の間':'遺跡内部'):p.x< -79?(p.z<team.gaps[0].z?'出発の野原':'対岸の丘'):p.x< -65?'渓流':p.z<team.gaps[1].z?'断崖の道':'遺跡外周';
-}
 function setupTeam(){
- team=makeTeamCourse(teamIndex);team.safe={x:-145,z:-59};team.nextMap=0;team.soak=0;
+ team=makeTeamCourse(teamIndex);team.safe={x:-145,z:-59};team.soak=0;
  for(const b of team.levers){b.f.active=false;b.f.g.position.y=-4;for(const lamp of b.lamps)lamp.material=b.idle;}
 
  for(const c of courseCache.values())c.root.visible=c===team;
@@ -2815,7 +2891,7 @@ function setupTeam(){
  for(const f of team.movers){f[f.axis]=f.home+Math.sin(f.phase)*f.range;f.g.position[f.axis]=f[f.axis];}
  {
   const color=[0,0xbcdac0,0x88b3c8,0x65584f,0xf2dcb6,0x373259][teamIndex];
-  scene.background.setHex(color);sky.material.color.setHex(color);scene.fog.color.setHex(color);scene.fog.near=64;scene.fog.far=288;groundPlane.visible=false;
+  scene.background.setHex(color);sky.material.color.setHex(color);scene.fog.color.setHex(color);scene.fog.near=82;scene.fog.far=324;groundPlane.visible=false;
  }
 }
 function teamFloor(x,z){
@@ -2825,7 +2901,12 @@ function teamMove(axis,step){
  const p=player.pos,old=step;
  for(const w of team.walls)if(p.y<w.h)step=clipAxis(p,axis,step,w,w.w/2+.43,w.d/2+.43);
  if(!room.gate||team.door.position.y<5.2)step=clipAxis(p,axis,step,{x:0,z:team.gateZ},5.43,.85);
- const before=rampAt(p.x,p.z),after=rampAt(p.x+(axis==='x'?step:0),p.z+(axis==='z'?step:0));
+ const x=p.x+(axis==='x'?step:0),z=p.z+(axis==='z'?step:0);
+ const ground=relief(p.x,p.z),target=relief(x,z);
+ if(target>p.y+.42&&target>ground)step=0;
+ else if(player.ground&&Math.abs(ground-p.y)<.06&&Math.abs(target-ground)<=.42&&(ground||target))p.y=target;
+ else if(!player.ground&&target>p.y+.025&&target>ground)step=0;
+ const before=rampAt(p.x,p.z),after=rampAt(x,z);
  if(after>p.y+.06&&(!before||!player.ground)&&after>before+.001)step=0;
  else if(player.ground&&after>0&&Math.abs(p.y-before)<.06)p.y=after;
  p[axis]=clamp(p[axis]+step,axis==='x'?-158.5:-67.5,axis==='x'?48.5:139.5);
@@ -2854,20 +2935,13 @@ function teamAdvance(dt){
   }
  }
  if(player.ground&&!teamFlight&&team.floors.some(f=>f.safe&&f.w>=25&&f.d>=18&&Math.abs(p.x-f.x)<f.w/2-1.8&&Math.abs(p.z-f.z)<f.d/2-1.8)){
-  team.safe={x:p.x,z:p.z};
+  team.safe={x:p.x,z:p.z,y:relief(p.x,p.z)};
  }
  if(team.soak>0||(p.y<-.55&&withinBox(p.x,p.z,team.water))){
   p.x=clamp(p.x,-78.8,-65.2);
   p.y=-.58;player.vel.y=0;p.z=Math.max(-67.4,p.z-dt*4);team.soak+=dt;
   if(team.soak>.85){coopRespawn();return;}
  }else team.soak=0;
- const power=r.admin?player.mag:states.slice(1).some(s=>s.mag&&teamNear(s,team.control,1.65));
- team.signal.emissiveIntensity=power||teamFlight?1.35+.35*Math.sin(teamClock*12):.27;
- if(!r.bridge&&power&&player.ground&&rampAt(p.x,p.z)>0&&!teamFlight){
-  const distance=team.lip-p.z;
-  teamFlight={time:0,x:p.x,z:p.z,run:distance/7.35};
-  coopVX=coopVZ=knockX=knockZ=0;mmAudio.fx('pad');
- }
  for(const f of team.movers){
   const riding=player.ground&&withinBox(p.x,p.z,f)&&!team.floors.some(o=>o!==f&&!o.axis&&withinBox(p.x,p.z,o));
   const old=f[f.axis];f[f.axis]=f.home+Math.sin(teamClock*f.rate+f.phase)*f.range;
@@ -2898,11 +2972,17 @@ function rideRamp(dt){
  player.ground=u>=1;
  if(player.ground)teamFlight=null;
 }
+function tryRampRepulsion(fx,fz){
+ const p=player.pos;
+ if(room.bridge||!room.gate||!player.ground||teamFlight||fz<=0||fz<Math.abs(fx)*.8||Math.abs(p.x)>rampHalf||p.z<team.start-1.45||p.z>team.lip)return false;
+ const distance=team.lip-p.z;
+ teamFlight={time:0,x:p.x,z:p.z,run:distance/7.35};
+ coopVX=coopVZ=knockX=knockZ=0;coopBoost=.95;
+ burst(p.x,p.y+.64,p.z,colorByPol(player.pol));mmAudio.fx('magOn');return true;
+}
 function teamKick(dt){
  if(teamFlight)return;
- if(!room.bridge&&(rampAt(player.pos.x,player.pos.z)>0||Math.hypot(player.pos.x-team.control.x,player.pos.z-team.control.z)<1.8)){
-  coopVX=coopVZ=0;return;
- }
+ if(room.admin&&player.mag&&rampAt(player.pos.x,player.pos.z)>0&&tryRampRepulsion(0,1))return;
  coopForce(dt);
 }
 function adminStart(i){
@@ -2913,7 +2993,7 @@ function adminStart(i){
 }
 function adminMenu(){
  coopLeave();level='practice';runDifficulty=null;resetGame();
- showPanel('admin','<h2>管理者モード</h2><p>1人で協力ステージを確認。記録は残りません。<br>地図の★が遺跡のゴール。橙の装置は磁力ONで橋が上がります。黄色の台は順に踏み、反り上がった岩場では自分の磁力をON。</p>'+teamNames.slice(1).map((name,k)=>'<button id="testTeam'+(k+1)+'">0'+(k+1)+'　'+name+'</button>').join('')+'<button class="secondary" id="adminBack">戻る</button>');
+ showPanel('admin','<h2>管理者モード</h2><p>1人で協力ステージを確認。記録は残りません。<br>金色の光が浮かぶ遺跡へ。橙の装置は磁力ONで橋が上がります。黄色の台は順に踏み、反り上がった岩場では自分の磁力をON。</p>'+teamNames.slice(1).map((name,k)=>'<button id="testTeam'+(k+1)+'">0'+(k+1)+'　'+name+'</button>').join('')+'<button class="secondary" id="adminBack">戻る</button>');
  for(let i=1;i<=5;i++)$('#testTeam'+i).onclick=()=>adminStart(i);
  $('#adminBack').onclick=showModes;
 }
@@ -2926,7 +3006,7 @@ function coopRemovePeers(){for(const p of coopPeers.values())coopDispose(p.root)
 function coopLeave(send=true){const old=room;room=null;roomEpoch++;clearInterval(roomInterval);roomInterval=0;coopRemovePeers();if(old?.channel){if(send&&old.ready)old.channel.send({type:'broadcast',event:'mm',payload:{kind:old.host?'closed':'leave',from:coopId,host:old.hostId}}).catch(()=>{}).finally(()=>coopClient?.removeChannel(old.channel));else coopClient?.removeChannel(old.channel);}}
 function coopSend(kind,data={}){if(!room?.ready)return;room.channel.send({type:'broadcast',event:'mm',payload:{kind,from:coopId,host:room.hostId,...data}}).catch(()=>{});}
 function coopState(){return {name:nickname,pol:player.pol,skin:selectedSkin(player.pol),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.moveYaw,mag:magCores>0&&player.mag,walk:player.walk,ground:magCores>0&&player.ground,hp:magCores,inv:invulnerable};}
-function coopCleanState(s){if(!s||![s.x,s.y,s.z,s.yaw,s.walk].every(Number.isFinite))return null;const pol=s.pol===1?1:-1;return {name:String(s.name||'プレイヤー').slice(0,24),pol,skin:skinCatalog[labelByPol(pol)].some(a=>a.id===s.skin)?s.skin:'mag',x:clamp(s.x,-159,49),y:clamp(s.y,-12,12),z:clamp(s.z,-68,140),yaw:s.yaw,mag:!!s.mag,walk:s.walk,ground:!!s.ground,hp:clamp(Number(s.hp)||0,0,3),inv:clamp(Number(s.inv)||0,0,1.5)};}
+function coopCleanState(s){if(!s||![s.x,s.y,s.z,s.yaw,s.walk].every(Number.isFinite))return null;const pol=s.pol===1?1:-1;return {name:String(s.name||'プレイヤー').slice(0,24),pol,skin:skinCatalog[labelByPol(pol)].some(a=>a.id===s.skin)?s.skin:'mag',x:clamp(s.x,-159,49),y:clamp(s.y,-12,38),z:clamp(s.z,-68,140),yaw:s.yaw,mag:!!s.mag,walk:s.walk,ground:!!s.ground,hp:clamp(Number(s.hp)||0,0,3),inv:clamp(Number(s.inv)||0,0,1.5)};}
 function coopSpawn(slot){return {x:-145+(slot-1.5)*2.1,y:0,z:-59,yaw:0,pol:slot%2===0?1:-1,mag:false,walk:0,ground:true,hp:3,inv:0};}
 function coopMember(name,slot){return {name:String(name||'プレイヤー').slice(0,24),slot,seen:Date.now(),state:{...coopSpawn(slot),name,skin:'mag'}};}
 function coopStatus(msg){const n=$('#roomStatus');if(n)n.textContent=msg;}
@@ -2937,7 +3017,7 @@ function coopFail(msg){coopLeave(false);level='practice';resetGame();showCoop();
 function coopSnapshot(){if(!room?.host)return;coopSend('snapshot',{stage:teamIndex,lifts:room.lifts||0,clock:teamClock,ages:team?.tiles?.map(f=>f.age)||[],started:room.started,gate:room.gate,bridge:room.bridge,done:room.done,members:[...room.members].map(([id,m])=>({id,slot:m.slot,name:m.name,state:m.state}))});}
 async function openCoopRoom(host,code){if(!teamReady(teamIndex))return;coopLeave();const epoch=roomEpoch;code=host?String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000):code;room={code,host,hostId:host?coopId:null,ready:false,started:false,gate:false,bridge:false,done:false,members:new Map(),lastHost:Date.now(),created:Date.now(),channel:null};if(host)room.members.set(coopId,coopMember(nickname,0));roomLobby();try{
  if(!coopClient){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.91.0');if(epoch!==roomEpoch)return;coopClient=createClient('https://ucsvrqldsmgcquojrwyy.supabase.co','sb_publishable_vnzu_qU7YlEAdiOKYSdO3w_S9F9-N5E',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});}
- if(epoch!==roomEpoch)return;const ch=coopClient.channel('magnet-mates-room-v083-'+code,{config:{broadcast:{self:false,ack:false},presence:{key:coopId}}});room.channel=ch;
+ if(epoch!==roomEpoch)return;const ch=coopClient.channel('magnet-mates-room-v085-'+code,{config:{broadcast:{self:false,ack:false},presence:{key:coopId}}});room.channel=ch;
  ch.on('presence',{event:'sync'},()=>{if(epoch!==roomEpoch)return;const present=ch.presenceState();if(host&&Object.entries(present).some(([id,arr])=>id!==coopId&&arr.some(p=>p.role==='host'))){coopFail('部屋番号が重複しました。もう一度作成してください。');}});
  ch.on('broadcast',{event:'mm'},({payload:p})=>{if(epoch===roomEpoch)coopReceive(p);});
  ch.subscribe(async status=>{if(epoch!==roomEpoch)return;if(status==='SUBSCRIBED'){room.ready=true;await ch.track({role:host?'host':'guest'}).catch(()=>{});if(epoch!==roomEpoch)return;renderRoom();if(!host)coopSend('join',{name:nickname,stage:teamIndex});else coopSnapshot();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')coopFail('通信に接続できませんでした。接続設定・通信環境を確認してね。');});
@@ -2972,17 +3052,17 @@ function coopFinish(){
  showPanel('coopclear','<div class="logo"><span>STAGE</span> <span>CLEAR!</span></div><h2>協力 0'+teamIndex+'　'+teamNames[teamIndex]+'</h2><p>'+(admin?'管理者モード・記録なし':'全員ゴール！')+'</p><button id="coopEnd">'+(admin?'管理者メニューへ':'ステージ選択へ')+'</button>',false);
  $('#coopEnd').onclick=()=>{if(admin)return adminMenu();coopLeave();level='practice';resetGame();showStages('coop');};
 }
-function coopRespawn(){teamFlight=null;team.soak=0;mmAudio.reset();const own=room?.members.get(coopId),p=coopSpawn(own?.slot??0);player.pos.set(team.safe.x,0,team.safe.z);cameraReady=false;player.vel.set(0,0,0);player.ground=true;player.falling=false;player.mag=false;player.canLaunch=true;coopVX=coopVZ=coopBoost=knockX=knockZ=0;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';if(magCores===0){magCores=maxMagCores();player.pos.set(p.x,0,p.z);team.safe={x:p.x,z:p.z};downTime=0;invulnerable=1.5;cameraReady=false;$('#downMessage').hidden=true;updateCoreHUD();}playerMesh.position.copy(player.pos);}
+function coopRespawn(){teamFlight=null;team.soak=0;mmAudio.reset();const own=room?.members.get(coopId),p=coopSpawn(own?.slot??0);player.pos.set(team.safe.x,team.safe.y||0,team.safe.z);cameraReady=false;player.vel.set(0,0,0);player.ground=true;player.falling=false;player.mag=false;player.canLaunch=true;coopVX=coopVZ=coopBoost=knockX=knockZ=0;$('#mag').classList.remove('active');$('#mag small').textContent='OFF';if(magCores===0){magCores=maxMagCores();player.pos.set(p.x,0,p.z);team.safe={x:p.x,z:p.z,y:relief(p.x,p.z)};downTime=0;invulnerable=1.5;cameraReady=false;$('#downMessage').hidden=true;updateCoreHUD();}playerMesh.position.copy(player.pos);}
 function coopVisual(dt){if(!coopLevel()||!room)return;const r=room;team.door.position.y+=((r.gate?12:3.8)-team.door.position.y)*Math.min(1,dt*4);team.bridge.visible=r.bridge;team.gem.rotation.y+=dt*.65;
- const states=[coopState(),...[...r.members].filter(([id])=>id!==coopId).map(([,m])=>m.state)];if(teamClock>=team.nextMap||team.nextMap-teamClock>.2){team.nextMap=teamClock+.075;updateAtlas(r,states);}
+ const states=[coopState(),...[...r.members].filter(([id])=>id!==coopId).map(([,m])=>m.state)];
  team.pads.forEach((p,i)=>setPadActive(p,(i<2?r.gate||r.marks?.[i]:r.bridge)||states.some(s=>s.hp>0&&s.ground&&Math.abs(s.y)<.2&&Math.hypot(s.x-p.x,s.z-p.z)<1.35)));
  team.lock.forEach((l,j)=>{l.visible=!r.gate;l.material=team.pads[j].audioActive?templeGlow:teamGold;});
  for(const [id,m] of r.members){if(id===coopId)continue;const s=m.state;if(!s)continue;let p=coopPeers.get(id);if(!p){const root=buildPlayerMesh(s.pol,coopRoot);const ring=makePlayerMagnetRing(s.pol,1.05);root.add(ring);ring.position.y=.07;const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(s.name),transparent:true,depthWrite:false}));tag.position.y=2.8;tag.scale.set(2.7,.76,1);root.add(tag);root.position.set(s.x,s.y,s.z);p={root,ring,tag,skin:null,pol:null,name:s.name};coopPeers.set(id,p);}if(p.pol!==s.pol||p.skin!==s.skin){applySkin(p.root,s.pol,s.skin);p.pol=s.pol;p.skin=s.skin;}if(p.name!==s.name){p.tag.material.map?.dispose();p.tag.material.map=signTexture(s.name);p.name=s.name;}
  const target=new THREE.Vector3(s.x,s.y,s.z);if(p.root.position.distanceTo(target)>10)p.root.position.copy(target);else p.root.position.lerp(target,1-Math.exp(-dt*12));const turn=s.yaw-p.root.rotation.y;p.root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*12);p.root.visible=s.inv<=0||Math.floor(s.inv*12)%2===0;updatePlayerMagnetRing(p.ring,s.pol,p.root.userData.appliedSkin,s.mag);p.root.userData.limbs.forEach((l,i)=>l.rotation.x=Math.sin(s.walk)*(i%2?-.45:.45));animateRewardCostume(p.root,performance.now()*.001,s.mag,true);}
  for(const [id,p] of coopPeers)if(!r.members.has(id)){coopDispose(p.root);coopPeers.delete(id);}
 }
-function coopForce(dt){if(!room?.started)return;coopBoost=Math.max(0,coopBoost-dt);let fx=0,fz=0;for(const [id,m] of room.members){if(id===coopId)continue;const s=m.state;if(!room.bridge&&teamNear(s,team.control,1.65))continue;if(!s?.mag||s.hp<=0||Math.abs(s.y-player.pos.y)>2.8)continue;const dx=player.pos.x-s.x,dz=player.pos.z-s.z,d=Math.hypot(dx,dz);if(d<.1||d>5.2)continue;const same=s.pol===player.pol;if(same){fx+=dx/d;fz+=dz/d;}else{coopVX-=dx/d*dt*13;coopVZ-=dz/d*dt*13;}}
- const f=Math.hypot(fx,fz);if(f>.1&&coopBoost<=0){const air=!player.ground;const v=(air?24:18)*Math.min(1.45,1+(f-1)*.22);coopVX=fx/f*v;coopVZ=fz/f*v;player.vel.y=Math.max(player.vel.y,air?6.5:5.7);player.ground=false;coopBoost=.95;mmAudio.fx('launch');burst(player.pos.x,player.pos.y+.7,player.pos.z,colorByPol(player.pol));}const decay=Math.exp(-dt*(player.ground?3.2:1.25));coopVX*=decay;coopVZ*=decay;}
+function coopForce(dt){if(!room?.started)return;coopBoost=Math.max(0,coopBoost-dt);let fx=0,fz=0;for(const [id,m] of room.members){if(id===coopId)continue;const s=m.state;if(!s?.mag||s.hp<=0||Math.abs(s.y-player.pos.y)>2.8)continue;const dx=player.pos.x-s.x,dz=player.pos.z-s.z,d=Math.hypot(dx,dz);if(d<.1||d>5.2)continue;const same=s.pol===player.pol;if(same){fx+=dx/d;fz+=dz/d;}else{coopVX-=dx/d*dt*13;coopVZ-=dz/d*dt*13;}}
+ const f=Math.hypot(fx,fz);if(f>.1&&coopBoost<=0){if(tryRampRepulsion(fx,fz))return;const air=!player.ground;const v=(air?24:18)*Math.min(1.45,1+(f-1)*.22);coopVX=fx/f*v;coopVZ=fz/f*v;player.vel.y=Math.max(player.vel.y,air?6.5:5.7);player.ground=false;coopBoost=.95;mmAudio.fx('launch');burst(player.pos.x,player.pos.y+.7,player.pos.z,colorByPol(player.pol));}const decay=Math.exp(-dt*(player.ground?3.2:1.25));coopVX*=decay;coopVZ*=decay;}
 
 
 // STAGE 02: separate floating-island adventure, heights in world coordinates.
