@@ -221,7 +221,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
     <div id="waterTime"  hidden style="position:absolute;top:19%;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:16px;background:#153139e6;font-size:13px;font-weight:800"></div>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.96</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.97</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -904,39 +904,60 @@ function buildSkinDetails(root){
     const ball=(...args)=>sphere(g,...args);
     u.poleAccent=[];u.ears=[];u.paws=[];
     u.spirit=makeSpirit(id,g);
-    // A soft hood framing the original Mag face. Only the two real eyes blink.
-    ball(ivory,0,1.595,.37,.347,.235,.138);
+    // One pair of eyes, shared by the resting and victory poses.
+    const coat=red?0x512f2a:panda?ivory:fur;
+    ball(fur,0,1.646,0,fox?.485:bird?.437:.508,bird?.455:.427,.438);
+    ball(coat,0,.925,0,.399,.455,.368);
+    if(panda)ball(ink,0,1.114,0,.413,.188,.37);
+    if(!panda)ball(ivory,0,.9,.165,bird?.321:.244,bird?.393:.31,.227);
     for(const s of [-1,1]){
-      ball(ink,s*.116,1.605,.505,.037,.049,.022).userData.isSkinEye=true;
-      ball(0xffac99,s*.209,1.554,.479,.047,.021,.014);
       if(!bird){
         const ear=new THREE.Group();g.add(ear);u.ears.push(ear);
-        ear.position.set(s*(fox?.289:.34),fox?1.946:1.929,-.018);
-        ear.rotation.z=-s*(fox?.38:.57);
+        ear.position.set(s*(fox?.285:.345),fox?1.919:1.938,-.04);
+        ear.rotation.z=-s*(fox?.36:.58);
         if(fox){
-          for(const [c,r,h,y,z] of [[ink,.154,.315,.068,0],[fur,.16,.245,.035,.008],[ivory,.097,.16,.035,.075]]){
-            const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,8),mat(c));m.position.set(0,y,z);ear.add(m);
+          for(const [c,r,h,y,z] of [[0x4e302b,.174,.389,.102,0],[fur,.18,.302,.067,.012],[ivory,.112,.21,.068,.093]]){
+            const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mat(c));m.position.set(0,y,z);ear.add(m);
           }
-          ball(ivory,s*.309,1.568,.284,.117,.051,.079).rotation.z=s*.45;
         }else{
-          sphere(ear,red?ivory:ink,0,.036,0,.146,.14,.094);
-          sphere(ear,red?0x813f2d:0x564459,0,.046,.067,.092,.086,.042);
+          sphere(ear,red?ivory:ink,0,.028,0,.152,.151,.104);
+          sphere(ear,red?0x74372a:0x574556,0,.035,.065,.101,.103,.052);
         }
       }
-      if(panda||red)ball(trim,s*.165,1.878,.351,.085,.095,.045).rotation.z=s*.47;
-      if(red)ball(ivory,s*.232,1.937,.267,.069,.032,.054).rotation.z=-s*.52;
-      if(bird)ball(ivory,s*.137,1.862,.352,.125,.103,.055);
-      if(fox)ball(ivory,s*.164,1.936,.288,.062,.032,.049).rotation.z=-s*.34;
-      ball(panda||red?ivory:ink,s*.149,1.873,.403,.026,.032,.018);
+      if(fox){
+        ball(ivory,s*.217,1.53,.305,.223,.112,.105).rotation.z=s*.34;
+        ball(ivory,s*.187,1.82,.356,.071,.027,.03).rotation.z=-s*.26;
+      }
+      if(red){
+        ball(ivory,s*.306,1.576,.28,.153,.108,.097).rotation.z=s*.53;
+        ball(trim,s*.188,1.627,.381,.119,.119,.058).rotation.z=s*.45;
+        ball(ivory,s*.2,1.821,.358,.092,.041,.038).rotation.z=-s*.32;
+        ball(ivory,s*.134,1.528,.391,.119,.064,.049).rotation.z=s*.3;
+      }
+      if(panda)ball(ink,s*.194,1.65,.382,.128,.153,.067).rotation.z=-s*.51;
+      if(bird){
+        ball(ivory,s*.135,1.604,.289,.213,.246,.16).rotation.z=-s*.3;
+        ball(fur,s*.042,2.056,-.045,.053,.123,.049).rotation.z=-s*.55;
+      }
+      const eye=ball(panda||red?0xfff4cc:0x211f2c,s*(bird?.135:.181),1.656,panda?.447:red?.437:bird?.445:.408,.039,.055,.024);
+      eye.userData.isSkinEye=true;
+      if(fox||bird)ball(0xff9e83,s*.235,1.572,bird?.427:.411,.045,.021,.016);
     }
-    ball(bird?0xffab35:trim,0,1.821,.449,bird?.09:.046,bird?.042:.033,bird?.074:.036);
-    if(bird)ball(fur,0,2.087,0,.057,.104,.048).rotation.z=-.66;
-    // Short capelet in the player's polarity, with a gold clasp.
-    u.poleAccent.push(ball(RED,0,1.266,0,.408,.075,.41),ball(RED,-.269,1.161,-.3,.084,.168,.058));
-    ball(0xffce68,0,1.254,.418,.046,.046,.03);
+    if(bird){
+      ball(0xf48932,0,1.534,.458,.081,.035,.07);
+      ball(0xffbd42,0,1.57,.461,.104,.046,.093);
+    }else{
+      ball(ivory,0,1.52,.398,.157,.096,fox?.132:.091);
+      ball(0x2f2430,0,1.567,fox?.522:.484,.057,.038,.035);
+    }
+    // Keep the polarity visible on both sides, without covering the animal's markings.
+    u.poleAccent.push(ball(RED,0,1.251,0,.398,.079,.385),ball(RED,-.29,1.126,-.254,.095,.202,.059));
+    ball(0xf7ca6c,-.32,1.232,-.249,.053,.055,.048);
     for(let i=0;i<4;i++){
-      const arm=i%2,rig=new THREE.Group();g.add(rig);u.paws.push(rig);
-      sphere(rig,bird&&!arm?0xffb43f:panda||red?trim:fox?0x723d2b:fur,0,arm?-.16:-.18,arm?0:.034,.109,.11,arm?.113:.138);
+      const arm=i%2,rig=new THREE.Group(),side=i<2?-1:1;g.add(rig);u.paws.push(rig);
+      const limb=fox?fur:bird?fur:trim;
+      sphere(rig,limb,0,arm?-.006:.045,0,arm&&bird?.097:.116,arm?(bird?.317:.248):.265,.121).rotation.z=arm?side*(bird?.46:.19):0;
+      if(!bird||!arm)sphere(rig,bird?0xffb538:fox?0x653932:trim,arm?side*.034:0,arm?-.163:-.155,arm?.025:.056,arm?.119:.127,arm?.12:.105,arm?.126:.165);
     }
     if(fox||red){
       const tail=u.brush=new THREE.Group();tail.position.set(.175,.757,-.232);g.add(tail);
@@ -1178,8 +1199,11 @@ function applySkin(mesh,pol,skinOverride){
   const animal=animals[selected];
   d.limbs.forEach(l=>l.material.color.setHex(costumeColors[selected]??col));
   if(animal){
-    d.headMat.color.setHex(animal.fur);
-    d.face.visible=false;
+    d.head.visible=d.body.visible=d.face.visible=false;
+    d.limbs.forEach(l=>l.visible=false);
+    d.badge.position.set(0,1.1,.405);
+    d.badge.scale.setScalar(.31);d.backBadge.scale.setScalar(.34);
+    d.backBadge.position.z=-.398;
     animateRewardCostume(mesh,0,false);
   }
 }
@@ -1847,8 +1871,8 @@ function skinPreview(id,pole){
   if(Object.hasOwn(animals,id)){
     if(!skinUnlocked(id))return '<svg viewBox="0 0 90 94"><path fill="#27363b" d="M30 40V26L40 31Q45 29 50 31L60 26V40Q64 49 56 55L58 69H32L34 55Q26 49 30 40"/></svg>';
     const fur='#'+animals[id].fur.toString(16),bird=id==='penguin',fox=id==='fox',mask=id==='redpanda'||id==='panda';
-    const half=`<g>${fox?'<path d="M17 32L14 3L40 22" fill="#492b26"/><path d="M21 31L18 11L37 23" fill="#ffab73"/>':bird?'<ellipse cx="35" cy="39" rx="13" ry="15" fill="ivory"/>':'<circle cx="23" cy="17" r="11" fill="'+(id==='panda'?'#232633':'#fff1d2')+'"/>'}${mask?'<ellipse cx="34" cy="36" rx="8" ry="9" fill="#31242a"/>':''}<circle cx="34" cy="36" r="3" fill="${mask?'ivory':'#202433'}"/></g>`;
-    return `<svg viewBox="0 0 90 94"><g transform="translate(23 27) scale(.49)"><path d="M34 72V88M56 72V88M22 53V69M68 53V69" stroke="${c}" stroke-width="9" stroke-linecap="round"/><circle cx="45" cy="62" r="21" fill="${c}"/><rect x="17" y="12" width="56" height="45" rx="22" fill="${fur}"/><g transform="translate(0 -3)">${half}<g transform="translate(90 0) scale(-1 1)">${half}</g></g><ellipse cx="45" cy="45" rx="19" ry="10" fill="#fff8eb"/><ellipse cx="45" cy="35" rx="4" ry="2" fill="${bird?'orange':'#29242a'}"/><circle cx="38" cy="45" r="2.5"/><circle cx="52" cy="45" r="2.5"/><text x="45" y="73" font-size="15" fill="white" text-anchor="middle">${pole}</text></g></svg>`;
+    const half=`<g>${fox?'<path d="M18 31L17 1L40 19" fill="#e78438"/>':bird?'<ellipse cx="35" cy="35" rx="13" ry="15" fill="ivory"/>':'<circle cx="24" cy="16" r="10" fill="'+(id==='panda'?'#232633':'#fff1d2')+'"/>'}${mask?'<ellipse cx="34" cy="33" rx="8" ry="9" fill="#31242a"/>':''}<circle cx="34" cy="33" r="3" fill="${mask?'ivory':'#202433'}"/></g>`;
+    return `<svg viewBox="0 0 90 94"><g transform="translate(23 27) scale(.49)"><path d="M34 72V88M56 72V88M22 53L18 69M68 53L72 69" stroke="${mask?'#302733':fur}" stroke-width="11" stroke-linecap="round"/><circle cx="45" cy="62" r="21" fill="${fur}"/><ellipse cx="45" cy="32" rx="28" ry="23" fill="${fur}"/>${half}<g transform="translate(90 0) scale(-1 1)">${half}</g><ellipse cx="45" cy="42" rx="10" ry="6" fill="#fff8eb"/><ellipse cx="45" cy="40" rx="5" ry="3" fill="${bird?'orange':'#29242a'}"/><rect x="23" y="51" width="44" height="7" rx="3" fill="${c}"/></g></svg>`;
   }
   if(fxStyles[id]){
     const accent='#'+fxStyles[id].color.toString(16).padStart(6,'0');
@@ -2139,7 +2163,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.96';
+  $('#levelLabel').textContent=levelName()+' / v0.97';
   camera.far=coopLevel()?350:100;camera.updateProjectionMatrix();sky.scale.setScalar(coopLevel()?3.7:1);coopRoot.visible=coopLevel();if(coopLevel()){setupTeam();temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
