@@ -221,7 +221,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
     <div id="waterTime"  hidden style="position:absolute;top:19%;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:16px;background:#153139e6;font-size:13px;font-weight:800"></div>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.94</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.95</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -822,59 +822,57 @@ function buildSkinDetails(root){
   // v0.70: lazily build real, theme-specific reward models; all physics stay on the original player root.
   function buildAnimal(id){
     const g=group(id),u=g.userData,fox=id==='fox',red=id==='redpanda',bird=id==='penguin',panda=id==='panda';
-    const fur=animals[id].fur,ink=0x242335,cream=0xfff4da,dark=red?0x48282a:ink;
-    u.poleAccent=[];u.ears=[];
+    const fur=animals[id].fur,ink=0x283042,ivory=0xfff6df,trim=red?0x60322b:ink;
     const ball=(...args)=>sphere(g,...args);
-    const cloth=(...args)=>u.poleAccent.push(ball(RED,...args));
-    // Short scarf and knot leave both magnetic badges visible.
-    cloth(0,1.28,0,.487,.105,.485);
-    cloth(-.365,1.22,-.25,.125,.118,.12);
-    ball(cream,0,.94,.281,.33,.325,.19);
+    u.poleAccent=[];u.ears=[];u.paws=[];
+    // A soft hood framing the original Mag face. Only the two real eyes blink.
+    ball(ivory,0,1.595,.37,.347,.235,.138);
     for(const s of [-1,1]){
+      ball(ink,s*.116,1.605,.505,.037,.049,.022).userData.isSkinEye=true;
+      ball(0xffac99,s*.209,1.554,.479,.047,.021,.014);
       if(!bird){
         const ear=new THREE.Group();g.add(ear);u.ears.push(ear);
-        ear.position.set(s*(fox?.305:.365),fox?1.96:1.95,0);
-        ear.rotation.z=-s*(fox?.34:.55);
+        ear.position.set(s*(fox?.289:.34),fox?1.946:1.929,-.018);
+        ear.rotation.z=-s*(fox?.38:.57);
         if(fox){
-          for(const [col,r,h,y,z] of [[dark,.195,.46,.14,0],[fur,.205,.35,.085,0],[0xffb491,.122,.244,.086,.082]]){
-            const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,8),mat(col));m.position.set(0,y,z);ear.add(m);
+          for(const [c,r,h,y,z] of [[ink,.154,.315,.068,0],[fur,.16,.245,.035,.008],[ivory,.097,.16,.035,.075]]){
+            const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,8),mat(c));m.position.set(0,y,z);ear.add(m);
           }
+          ball(ivory,s*.309,1.568,.284,.117,.051,.079).rotation.z=s*.45;
         }else{
-          sphere(ear,red?cream:ink,0,.04,0,.19,.19,.123);
-          sphere(ear,red?0x773934:0x544055,0,.051,.069,.125,.127,.062);
+          sphere(ear,red?ivory:ink,0,.036,0,.146,.14,.094);
+          sphere(ear,red?0x813f2d:0x564459,0,.046,.067,.092,.086,.042);
         }
       }
-      if(bird)ball(cream,s*.14,1.62,.345,.218,.256,.137).rotation.z=-s*.24;
-      if(panda||red)ball(dark,s*.178,1.666,.425,.107,.134,.051).rotation.z=s*.49;
-      if(fox||red){
-        ball(cream,s*.202,1.542,.354,.192,.111,.105).rotation.z=s*.37;
-        ball(cream,s*.194,1.815,.398,.083,.038,.037).rotation.z=-s*.25;
-      }
-      if(red)ball(cream,s*.296,1.664,.34,.044,.146,.045).rotation.z=-s*.45;
-      if(bird||fox)ball(0xff9982,s*.25,1.59,.445,.049,.026,.019);
-      const eye=ball(panda||red?0xffefd1:ink,s*.164,1.686,.48,.04,.055,.027);
-      eye.userData.isSkinEye=true;
-      if(bird)(u.feet ||= []).push(ball(0xffba42,s*.18,.13,.065,.135,.08,.184));
+      if(panda||red)ball(trim,s*.165,1.878,.351,.085,.095,.045).rotation.z=s*.47;
+      if(red)ball(ivory,s*.232,1.937,.267,.069,.032,.054).rotation.z=-s*.52;
+      if(bird)ball(ivory,s*.137,1.862,.352,.125,.103,.055);
+      if(fox)ball(ivory,s*.164,1.936,.288,.062,.032,.049).rotation.z=-s*.34;
+      ball(panda||red?ivory:ink,s*.149,1.873,.403,.026,.032,.018);
     }
-    if(bird){
-      ball(0xffaf30,0,1.582,.495,.107,.059,.106);
-      for(const s of [-1,1])ball(fur,s*.055,2.08,-.03,.055,.135,.061).rotation.z=-s*.5;
-      ball(fur,0,.743,-.35,.187,.104,.178);
-    }else{
-      ball(cream,0,1.54,.437,.177,.108,.105);
-      ball(ink,0,1.58,.531,.062,.041,.033);
-      if(panda)ball(cream,0,.692,-.355,.134,.134,.128);
-      else{
-        const tail=u.brush=new THREE.Group();g.add(tail);tail.position.set(.16,.723,-.28);
-        if(fox){
-          sphere(tail,fur,.229,.058,-.26,.174,.197,.357).rotation.y=-.73;
-          sphere(tail,cream,.46,.121,-.509,.139,.145,.204).rotation.y=-.73;
-        }else for(let j=0;j<7;j++){
-          const r=.124+.021*Math.sin(j*.55);
-          sphere(tail,j%2?0xffab59:0x8a3924,.098*j,.03*j*j-.11*j,-.118*j,r,r,r);
-        }
-      }
+    ball(bird?0xffab35:trim,0,1.821,.449,bird?.09:.046,bird?.042:.033,bird?.074:.036);
+    if(bird)ball(fur,0,2.087,0,.057,.104,.048).rotation.z=-.66;
+    // Short capelet in the player's polarity, with a gold clasp.
+    u.poleAccent.push(ball(RED,0,1.266,0,.408,.075,.41),ball(RED,-.269,1.161,-.3,.084,.168,.058));
+    ball(0xffce68,0,1.254,.418,.046,.046,.03);
+    for(let i=0;i<4;i++){
+      const arm=i%2,rig=new THREE.Group();g.add(rig);u.paws.push(rig);
+      sphere(rig,bird&&!arm?0xffb43f:panda||red?trim:fox?0x723d2b:fur,0,arm?-.16:-.18,arm?0:.034,.109,.11,arm?.113:.138);
     }
+    if(fox||red){
+      const tail=u.brush=new THREE.Group();tail.position.set(.175,.757,-.232);g.add(tail);
+      const points=[[0,0,0],[.14,-.06,-.15],[.28,-.034,-.27],[.398,.047,-.345],[.477,.154,-.38],[.513,.25,-.38],[.528,.317,-.36]];
+      const radii=fox?[.058,.105,.132,.129,.103,.063,.008]:[.071,.092,.104,.107,.098,.083,.048];
+      for(let j=0;j<6;j++){
+        const a=new THREE.Vector3(...points[j]),b=new THREE.Vector3(...points[j+1]),dir=b.clone().sub(a);
+        const c=fox?(j<4?fur:ivory):(j%2?0xffac63:0x913522);
+        const link=new THREE.Mesh(new THREE.CylinderGeometry(radii[j+1],radii[j],dir.length()+.014,12),mat(c));
+        link.position.copy(a).add(b).multiplyScalar(.5);
+        link.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());tail.add(link);
+        const r=radii[j+1];sphere(tail,c,b.x,b.y,b.z,r,r,r);
+      }
+    }else if(panda)ball(ivory,0,.72,-.352,.097,.097,.097);
+    else ball(fur,0,.715,-.303,.124,.084,.148);
   }
   function ensureReward(id){
     if(Object.hasOwn(animals,id)){if(!variants[id])buildAnimal(id);return;}
@@ -1027,6 +1025,7 @@ const fxPulse=new THREE.Mesh(new THREE.TorusGeometry(1,.036,6,48),new THREE.Mesh
 let fxTime=0,fxKick=0,fxLastMag=false,fxLastSkin='';
 function updateSkinFX(dt){
  const id=playerMesh.userData.appliedSkin||selectedSkin(player.pol),style=fxStyles[id],active=running&&!player.falling&&player.pos.y>-.1;
+ if(Object.hasOwn(animals,id))animateRewardCostume(playerMesh,performance.now()*.001,player.mag,Math.hypot(player.vel.x,player.vel.z)>.15);
  fxRoot.visible=!!style&&active;if(!fxRoot.visible){fxLastMag=false;fxKick=0;playerMesh.position.y=player.pos.y;playerMesh.rotation.x=0;return;}
  fxTime+=dt;const mag=player.mag;
  if(mag&&(!fxLastMag||fxLastSkin!==id))fxKick=.52;
@@ -1056,7 +1055,7 @@ function animateRewardCostume(mesh,t,mag,moving=false){
  const a=mesh.userData.details[mesh.userData.appliedSkin]?.userData;
  if(a?.ears){
    const p=t*(moving?8:2.8);
-   a.feet?.forEach((f,j)=>{const r=mesh.userData.limbs[j*2].rotation.x;f.position.z=.065*Math.cos(r)-.22*Math.sin(r);f.position.y=.35-.22*Math.cos(r)-.065*Math.sin(r);f.rotation.x=r;});
+   a.paws.forEach((r,j)=>{const l=mesh.userData.limbs[j];r.position.copy(l.position);r.rotation.copy(l.rotation);});
    if(a.brush){a.brush.rotation.y=Math.sin(p)*(moving?.39:.16);a.brush.rotation.x=.105*Math.cos(p);}
    a.ears.forEach((e,j)=>e.rotation.x=.11*Math.sin(p+j*.62));
    return;
@@ -1097,13 +1096,11 @@ function applySkin(mesh,pol,skinOverride){
   mesh.rotation.x=0;
   d.limbs.forEach(l=>l.rotation.z=0);
   const animal=animals[selected];
-  d.backBadge.position.y=animal?1.055:1;
-  d.limbs.forEach(l=>l.material.color.setHex(animal?0x292434:(costumeColors[selected]??col)));
+  d.limbs.forEach(l=>l.material.color.setHex(costumeColors[selected]??col));
   if(animal){
-    d.bodyMat.color.setHex(selected==='panda'?0x292434:animal.fur);
-    d.headMat.color.setHex(animal.fur);d.face.visible=false;
-    d.badge.position.set(0,.968,.49);d.badge.scale.setScalar(.32);
-    d.backBadge.scale.setScalar(.33);
+    d.headMat.color.setHex(animal.fur);
+    d.face.visible=false;
+    animateRewardCostume(mesh,0,false);
   }
 }
 function setPlayerColors(){
@@ -1743,7 +1740,7 @@ function realSkinThumb(id,pole,locked=false){
  try{
   if(!thumbScene){thumbScene=new THREE.Scene();thumbScene.background=new THREE.Color(0xe7eee7);thumbScene.add(new THREE.HemisphereLight(0xffffff,0x929d9f,2));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(3,5,4);thumbScene.add(light);thumbRoot=buildPlayerMesh(1,thumbScene);thumbCam=new THREE.PerspectiveCamera(38,1,.1,30);}
   const pol=pole==='N'?1:-1;applySkin(thumbRoot,pol,id);if(thumbRoot.userData.appliedSkin!==id)return '';
-  if(animals[id]){thumbCam.position.set(1.65,1.99,4.15);thumbCam.lookAt(0,1.19,0);}else{thumbCam.position.set(3.7,2.9,7.1);thumbCam.lookAt(0,1.38,0);}
+  thumbCam.position.set(3.7,2.9,7.1);thumbCam.lookAt(0,1.38,0);
   if(locked){silhouette=new THREE.MeshBasicMaterial({color:0x27363b,side:THREE.DoubleSide});thumbScene.overrideMaterial=silhouette;thumbRoot.traverse(o=>{if(o.isSprite&&o.visible){hidden.push(o);o.visible=false;}});}
   thumbRoot.position.set(0,0,0);thumbRoot.rotation.set(0,.12,0);renderer.shadowMap.enabled=false;renderer.setPixelRatio(1);renderer.setSize(144,144,false);renderer.render(thumbScene,thumbCam);url=renderer.domElement.toDataURL('image/png');
  }catch(e){console.warn('Skin preview failed:',id,e);}finally{
@@ -1770,7 +1767,7 @@ function skinPreview(id,pole){
   if(Object.hasOwn(animals,id)){
     const fur='#'+animals[id].fur.toString(16),bird=id==='penguin',fox=id==='fox',mask=id==='redpanda'||id==='panda';
     const half=`<g>${fox?'<path d="M17 32L14 3L40 22" fill="#492b26"/><path d="M21 31L18 11L37 23" fill="#ffab73"/>':bird?'<ellipse cx="35" cy="39" rx="13" ry="15" fill="ivory"/>':'<circle cx="23" cy="17" r="11" fill="'+(id==='panda'?'#232633':'#fff1d2')+'"/>'}${mask?'<ellipse cx="34" cy="36" rx="8" ry="9" fill="#31242a"/>':''}<circle cx="34" cy="36" r="3" fill="${mask?'ivory':'#202433'}"/></g>`;
-    return `<svg viewBox="0 0 90 94"><rect x="25" y="45" width="40" height="41" rx="17" fill="${fur}"/><rect x="17" y="12" width="56" height="45" rx="22" fill="${fur}"/>${half}<g transform="translate(90 0) scale(-1 1)">${half}</g><ellipse cx="45" cy="45" rx="6" ry="3.5" fill="${bird?'orange':'#29242a'}"/><rect x="21" y="53" width="48" height="9" rx="4" fill="${c}"/><text x="45" y="78" font-size="15" fill="white" text-anchor="middle">${pole}</text></svg>`;
+    return `<svg viewBox="0 0 90 94"><g transform="translate(23 27) scale(.49)"><path d="M34 72V88M56 72V88M22 53V69M68 53V69" stroke="${c}" stroke-width="9" stroke-linecap="round"/><circle cx="45" cy="62" r="21" fill="${c}"/><rect x="17" y="12" width="56" height="45" rx="22" fill="${fur}"/><g transform="translate(0 -3)">${half}<g transform="translate(90 0) scale(-1 1)">${half}</g></g><ellipse cx="45" cy="45" rx="19" ry="10" fill="#fff8eb"/><ellipse cx="45" cy="35" rx="4" ry="2" fill="${bird?'orange':'#29242a'}"/><circle cx="38" cy="45" r="2.5"/><circle cx="52" cy="45" r="2.5"/><text x="45" y="73" font-size="15" fill="white" text-anchor="middle">${pole}</text></g></svg>`;
   }
   if(fxStyles[id]){
     const accent='#'+fxStyles[id].color.toString(16).padStart(6,'0');
@@ -1786,7 +1783,7 @@ function skinPreview(id,pole){
 function showSkins(){return mmTransition('スキン一覧を準備しています',showSkinsNow);}
 function showSkinsNow(){
   const side=k=>`<section class="skin-side" style="--pole:${k==='N'?'#dd5b60':'#438bdb'}"><h3 style="color:var(--pole)">${k}極スキン</h3><div class="skin-options">${skinCatalog[k].map(a=>`<button class="skin-option" data-pole="${k}" data-skin="${a.id}" aria-pressed="${skins[k]===a.id}" ${skinUnlocked(a.id)?'':'disabled'}>${skinIsNew(k,a.id)?'<span class="skin-notice">NEW</span>':''}${skinPreview(a.id,k)}<span>${a.reward&&!skinUnlocked(a.id)?'？？？':a.name}</span>${a.reward?`<small class="reward-condition">${skinUnlocked(a.id)?'獲得済み':'🔒 STAGE '+String(SOLO_STAGES.indexOf(a.stage)+1).padStart(2,'0')+' '+a.d+'<br>'+formatRunTime(rewardTarget(a.stage,a.d))+'以内にクリア'}</small>`:''}${a.reward?'<small class="fx-label">限定・特殊演出</small>':a.fx?`<small class="fx-label">${a.fx}・特殊演出</small>${skinUnlocked(a.id)?'':'<small class="reward-condition">🔒 STAGE 01 EXPERT クリア</small>'}`:'<small class="fx-label basic-label">通常</small>'}</button>`).join('')}</div></section>`;
-  showPanel('skins',`<h2>スキン設定</h2><p>N極・S極を別々に選択。通常6種＋特殊演出10種＋タイムアタック報酬。性能差なし。</p><div class="skin-columns">${side('N')}${side('S')}</div><div class="skin-summary" id="skinSummary"></div><button class="secondary" id="skinBack">決定・タイトルへ</button>`);
+  showPanel('skins',`<h2>スキン設定</h2><p>N極・S極を別々に選択。各極で通常7種・特殊演出5種・タイムアタック報酬を選べます。性能差なし。</p><div class="skin-columns">${side('N')}${side('S')}</div><div class="skin-summary" id="skinSummary"></div><button class="secondary" id="skinBack">決定・タイトルへ</button>`);
   const summary=()=>{$('#skinSummary').textContent='N：'+skinCatalog.N.find(a=>a.id===skins.N).name+' ／ S：'+skinCatalog.S.find(a=>a.id===skins.S).name;};
   const buttons=[...document.querySelectorAll('.skin-option')];
   buttons.forEach(b=>b.onclick=()=>{const k=b.dataset.pole;if(!skinUnlocked(b.dataset.skin))return;skins[k]=b.dataset.skin;markSkinUsed(k,b.dataset.skin);b.querySelector('.skin-notice')?.remove();saveSkins();buttons.forEach(el=>el.setAttribute('aria-pressed',String(skins[el.dataset.pole]===el.dataset.skin)));summary();});
@@ -2061,7 +2058,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.94';
+  $('#levelLabel').textContent=levelName()+' / v0.95';
   camera.far=coopLevel()?350:100;camera.updateProjectionMatrix();sky.scale.setScalar(coopLevel()?3.7:1);coopRoot.visible=coopLevel();if(coopLevel()){setupTeam();temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -2467,6 +2464,7 @@ function drawVictory(dt){
   limb.rotation.set(arm?-.14:.26*bounce,0,side*(arm?.18+(v.rig?1.48:.85)*bounce:.14*bounce));
   if(arm&&!v.rig){limb.position.x=pos.x+side*.20*bounce;limb.position.y=pos.y+.38*bounce;}
  });
+ if(playerMesh.userData.details[playerMesh.userData.appliedSkin]?.userData.paws)animateRewardCostume(playerMesh,v.time,false,true);
  const look=origin.clone();look.y+=1.59;
  cam.position.copy(look).addScaledVector(direction,7.6);cam.position.y+=.64;cam.lookAt(look);
  const w=innerWidth,h=innerHeight;
