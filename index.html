@@ -221,7 +221,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
     <div id="waterTime"  hidden style="position:absolute;top:19%;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:16px;background:#153139e6;font-size:13px;font-weight:800"></div>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.97</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.98</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -2163,7 +2163,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.97';
+  $('#levelLabel').textContent=levelName()+' / v0.98';
   camera.far=coopLevel()?350:100;camera.updateProjectionMatrix();sky.scale.setScalar(coopLevel()?3.7:1);coopRoot.visible=coopLevel();if(coopLevel()){setupTeam();temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -2521,6 +2521,7 @@ function stopVictory(){
  for(const m of v.eyes)m.visible=true;
  for(const m of v.arcs)m.visible=false;
  for(const [l,rot,pos] of v.pose){l.rotation.copy(rot);l.position.copy(pos);}
+ if(v.paws)v.paws.forEach((r,j)=>{const l=v.pose[j][0];r.position.copy(l.position);r.rotation.copy(l.rotation);});
  for(const [o,mask] of v.layers)o.layers.mask=mask;
  playerMesh.position.copy(player.pos);playerMesh.rotation.copy(v.rotation);
  victory=null;
@@ -2553,7 +2554,7 @@ function startVictory(){
  // Keep the stage behind the player, even at a portal or inside a group of teammates.
  function include(o){layers.push([o,o.layers.mask]);o.layers.enable(2);}
  playerMesh.traverse(include);scene.traverse(o=>{if(o.isLight===true)include(o);});
- victory={cam,origin,direction,yaw,rotation:playerMesh.rotation.clone(),pose,eyes,arcs,layers,time:0,rig:!!skin.userData.limbRigs};
+ victory={cam,origin,direction,yaw,rotation:playerMesh.rotation.clone(),pose,eyes,arcs,layers,time:0,paws:skin.userData.paws,rig:!!skin.userData.limbRigs};
  magnetRing.visible=sparkGroup.visible=fxRoot.visible=false;playerMesh.visible=true;
 }
 function drawVictory(dt){
@@ -2566,8 +2567,17 @@ function drawVictory(dt){
  playerMesh.rotation.set(0,v.yaw,0);
  v.pose.forEach(([limb,rot,pos],i)=>{
   const side=i<2?-1:1,arm=i%2===1;
-  limb.rotation.set(arm?-.14:.26*bounce,0,side*(arm?.18+(v.rig?1.48:.85)*bounce:.14*bounce));
-  if(arm&&!v.rig){limb.position.x=pos.x+side*.20*bounce;limb.position.y=pos.y+.38*bounce;}
+  if(!arm){limb.rotation.set(.26*bounce,0,side*.14*bounce);return;}
+  // Rotate about the shoulder. The arm meshes are centred along the limb.
+  const flipper=v.paws && playerMesh.userData.appliedSkin==='penguin';
+  const tilt=v.paws?(flipper?.46:.19):0;
+  const raise=.2+(v.rig?1.91:2.06)*bounce;
+  const pitch=-.14,reach=v.rig?.12:flipper?.205:.16;
+  const shoulderX=v.rig?.413:v.paws?.336:.372;
+  const shoulderY=v.rig?1.123:v.paws?1.106:1.148;
+  const dy=reach*Math.cos(raise);
+  limb.rotation.set(pitch,0,side*(raise-tilt));
+  limb.position.set(side*(shoulderX+reach*Math.sin(raise)),shoulderY-dy*Math.cos(pitch),-dy*Math.sin(pitch));
  });
  if(playerMesh.userData.details[playerMesh.userData.appliedSkin]?.userData.paws)animateRewardCostume(playerMesh,v.time,bounce>.1,false);
  const look=origin.clone();look.y+=1.59;
