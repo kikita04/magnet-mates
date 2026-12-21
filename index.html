@@ -37,6 +37,8 @@ button{font:inherit;border:0;cursor:pointer}
 #controls button{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:950;border:2px solid rgba(255,255,255,.92);box-shadow:0 4px 0 rgba(36,58,75,.18),0 5px 15px rgba(35,59,74,.18)}
 #switch{grid-column:2;width:84px;height:46px;border-radius:15px;background:#7e97a2;opacity:.46}
 #switch.ready{background:#ea9f3e;opacity:1}
+#jump.extraLeap{box-shadow:0 0 0 3px #d0adff,0 0 16px #a756ff;background:#6736a2;position:relative}
+#jump.extraLeap::after{content:"+1";position:absolute;right:-5px;top:-5px;background:#fff;border:2px solid #a268ee;border-radius:50%;font:bold 14px/23px system-ui;color:#6923ba;width:23px;height:23px}
 #jump{grid-row:2;grid-column:1;width:60px;height:60px;border-radius:50%;background:#577284;font-size:22px}
 #mag{grid-row:2;grid-column:2;width:78px;height:78px;border-radius:50%;background:#466579;font-size:19px}
 #mag.active{background:#e0a03d;box-shadow:0 0 0 5px rgba(255,214,119,.35),0 4px 0 #af7a31,0 5px 15px rgba(35,59,74,.18)}
@@ -221,7 +223,7 @@ html:has(#overlay.stage-screen:not([hidden])),body:has(#overlay.stage-screen:not
     <div id="waterTime"  hidden style="position:absolute;top:19%;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:16px;background:#153139e6;font-size:13px;font-weight:800"></div>
     <div id="playerNameTag" hidden></div>
     <div id="top">
-      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.98</div></div>
+      <div class="pill"><div class="brand">MAGNET MATES</div><div class="small" id="levelLabel">練習モード / v0.100</div></div>
       <div class="pill mission"><strong id="objective">青い箱を引き寄せよう</strong><div class="small" id="detail">赤のN極に切り替える</div><div class="steps"><i class="on"></i><i></i><i></i></div></div>
       <div id="runClock" class="run-clock" hidden><small id="runDifficultyLabel">NORMAL</small><b id="runTimeLabel">00:00</b></div>
       <div class="hud-actions"><button id="help" aria-label="ヘルプ">？ ヘルプ</button><button id="reset">↻</button><button id="menu">メニュー</button></div>
@@ -380,7 +382,7 @@ function soloReady(id){
  return i>=0&&progress.practice&&SOLO_STAGES.slice(0,i).every(soloPassed);
 }
 const teamNames=['','緑に眠る遺跡','赤砂の双峰','白銀の滑走谷','汽笛の歯車港','星巡りの双城'];
-const courseTip=['','川岸の花で磁力ON。蓮の橋は7秒間。塔では磁力で滑空。光の波を跳び越えて黄色い台を同時に踏み、反り岩で同極の仲間が後ろから磁力ON。対岸の台で橋を開こう。','左右の結晶と同じ色で磁力ON。磁力で琥珀を3個集めると盾が出現。噴気孔で谷を越えよう。車輪で落石を止めるか、同極の磁力で防ごう。全員で山頂へ。','左右の雪門を同じ色で磁力ONのまま通過。緑の輪で加速。光のラインから跳び、金の輪をくぐるとコア回復。中腹で極性を替え、氷湖に集合。登りは金の輪でリフトを待とう。','両岸の結晶で同じ色の磁力を同時にON。磁力ONでオールから小舟に乗り、車輪で吊り荷を上げよう。船の左右の舵に同時に乗り、全員で沖へ。','左右の結晶を灯すと中央の島から3連ターザンで対岸へ。紫の星で二段ジャンプを補充。金の輪で公転を止め、対岸で互いの橋と支点を点灯。中継島から外周か中央を通って双城へ。全員が赤か青の輪の中で同色の磁力を同時にON。'];
+const courseTip=['','川岸の花で磁力ON。蓮の橋は7秒間。塔では磁力で滑空。光の波を跳び越えて黄色い台を同時に踏み、反り岩で同極の仲間が後ろから磁力ON。対岸の台で橋を開こう。','左右の結晶と同じ色で磁力ON。磁力で琥珀を3個集めると盾が出現。噴気孔で谷を越えよう。車輪で落石を止めるか、同極の磁力で防ごう。全員で山頂へ。','山頂のラックで磁力ON。反対色のスノーボードを引き寄せて装着。左右の雪門を同じ色で磁力ONのまま通過。緑の輪で加速。光のラインから跳び、金の輪をくぐるとコア回復。中腹で極性を替え、氷湖に集合。登りはリフトに乗ろう。','両岸の結晶で同じ色の磁力を同時にON。磁力ONでオールから小舟に乗り、車輪で吊り荷を上げよう。船の左右の舵に同時に乗り、全員で沖へ。','装置は反対色で磁力ON。羽根の＋1は空中ジャンプ、緑のバネ台はジャンプで対岸へ。左右の結晶を灯して谷を渡り、鎖の輪を引き寄せながら後ろへ歩くと反対側が開門。双城の柵は左右それぞれ３連ターザンで開く。全員が赤か青の輪の中で同色の磁力を同時にON。'];
 const teamKey=i=>i===1?'coop':'coop'+i;
 try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'{}');for(let i=2;i<=5;i++)progress[teamKey(i)]=!!progress[teamKey(i-1)]&&saved[teamKey(i)]===true;}catch(e){}
 const teamReady=i=>progress.practice&&Number.isInteger(i)&&i>=1&&i<=5&&(i===1||!!progress[teamKey(i-1)]);
@@ -2149,6 +2151,7 @@ function initialBox(i){return factory()?(i===0?[2.5,10]:[2.5,24]):(i===0?[0,10.2
 function resetOneBox(i){const [x,z]=initialBox(i);boxes[i].pos.set(x,0,z);boxes[i].vel.set(0,0,0);}
 function resetBoxPositions(){boxes.forEach((b,i)=>{if(!b.locked)resetOneBox(i);});}
 function configureLevel(){
+ $('#jump').classList.remove('extraLeap');
  $('#teamHint').hidden=!(coopLevel()&&teamIndex>1);
   const f=factory();
   configureFactoryDifficulty();
@@ -2163,7 +2166,7 @@ function configureLevel(){
   boxes.forEach(b=>b.mesh.visible=!f);factoryBoxes.forEach(b=>b.mesh.visible=f);factorySpans.forEach(a=>a.mesh.visible=false);
   gate.position.z=f?145:48.5;gate.userData.bars.visible=!f;
   $('.steps').innerHTML=Array.from({length:f?5:3},()=>'<i></i>').join('');
-  $('#levelLabel').textContent=levelName()+' / v0.98';
+  $('#levelLabel').textContent=levelName()+' / v0.100';
   camera.far=coopLevel()?350:100;camera.updateProjectionMatrix();sky.scale.setScalar(coopLevel()?3.7:1);coopRoot.visible=coopLevel();if(coopLevel()){setupTeam();temple.visible=false;ruinsGroups.forEach(g=>g.visible=false);platformMeshes.forEach(m=>m.visible=false);stations.forEach(a=>a.mesh.visible=false);targetPads.forEach(p=>p.mesh.visible=false);boxes.forEach(b=>b.mesh.visible=false);launchMesh.visible=anchor.visible=gate.visible=false;$('#hud').classList.add('exploration');}else gate.visible=true;
   configureSkyDifficulty();
   for(const b of engineBridges)b.g.scale.z=engineLevel()?[1,.80,.64][difficultyTier()]:1;
@@ -2177,7 +2180,7 @@ function configureLevel(){
 function resetFactoryBox(i){const a=factoryCrateSpecs[i],b=factoryBoxes[i];b.pos.set(a.x,0,a.z);b.vel.set(0,0,0);b.locked=false;b.glow.visible=false;b.mesh.position.copy(b.pos);}
 
 function resetGame(){
-  stopVictory();
+  stopVictory();if(playerMesh.userData.rideBoard)playerMesh.userData.rideBoard.visible=false;
   $('#waterTime').hidden=true;mmAudio.reset();resetTrampoline();
   resetRunClock();configureLevel();resetCannons();
   resetTemple();templeCamScale=1;resetCombat();coopVX=coopVZ=coopBoost=0;
@@ -2273,6 +2276,10 @@ function switchPol(){
 
 function jump(){
   if(coopLevel()&&(teamFlight||team.cabin||team.trip||team.swing))return;
+  if(coopLevel()&&teamIndex===5&&running&&!portraitMedia.matches&&player.ground&&downTime<=0&&magCores>0){
+   const spring=team.springs.find(a=>Math.hypot(a.x-player.pos.x,a.z-player.pos.z)<2.08);
+   if(spring){departRoute({x:player.pos.x,y:0,z:player.pos.z,tx:spring.x,tz:spring.tz},1.62,8.6);return;}
+  }
   if(coopLevel()&&teamIndex===5&&team.power&&running&&!portraitMedia.matches&&!player.ground&&player.pos.y>-.95&&player.vel.y<5.6&&downTime<=0&&magCores>0){
    team.power=false;team.crown.visible=false;player.vel.y=6.65;mmAudio.fx('launch');burst(player.pos.x,player.pos.y,player.pos.z,0xc7baff);return;
   }
@@ -2302,8 +2309,8 @@ function step(dt){
     player.moveYaw = Math.atan2(moveDir.x, moveDir.z);
   }
 
-  const slope=coopLevel()&&teamIndex===3&&!team.cabin&&team.floors.some(f=>f.piste&&withinBox(player.pos.x,player.pos.z,f));
-  const skiing=coopLevel()&&teamIndex===3&&player.ground&&(player.pos.z>=94||slope);
+  const slope=coopLevel()&&teamIndex===3&&team.snowKit.pol&&!team.cabin&&team.floors.some(f=>f.piste&&withinBox(player.pos.x,player.pos.z,f));
+  const skiing=coopLevel()&&teamIndex===3&&team.snowKit.pol&&player.ground&&(player.pos.z>=94||slope);
   let speed = skiing?(moveDir.z>.1?10.8:6):player.ground ? 5.2 : 4.0;
 
   const targetVX = inputLen > 0.08 ? moveDir.x * speed : 0;
@@ -2452,7 +2459,9 @@ function step(dt){
   // visual updates
   playerMesh.position.copy(player.pos);
   updatePlayerMagnetRing(magnetRing,player.pol,playerMesh.userData.appliedSkin,player.mag); magnetRing.position.set(player.pos.x,player.pos.y+.06,player.pos.z);
-  const turn=player.moveYaw-playerMesh.rotation.y;
+  const boarding=coopLevel()&&teamIndex===3&&team.snowKit.pol;
+  const boardYaw=boarding?Math.atan2(player.vel.x,Math.max(.8,player.vel.z))-Math.PI/2:player.moveYaw;
+  const turn=boardYaw-playerMesh.rotation.y;
   playerMesh.rotation.y += Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*10);
   const swing = Math.sin(player.walk) * (Math.hypot(player.vel.x,player.vel.z) > 0.15 ? 1 : 0);
   const limbs = playerMesh.userData.limbs;
@@ -2615,6 +2624,7 @@ function animate(t){
   animateTemple(dt);animateAdventureGoal(dt);
   updateSparks(dt);
   updateSkinFX(dt);
+  if(coopLevel()&&teamIndex===3)boardPose(playerMesh,player.pos.z,player.vel.x,player.ground);
   if(reverseLevel())revVisual();if(newStageLevel()&&proto&&!running)protoVisual(0);
   if(aquaLevel()&&aqSwim&&running)playerMesh.rotation.x=.38;
   combatVisual();
@@ -2830,7 +2840,8 @@ function buildSwingRoutes(c){
   if(!chain){
    a.pad=hoop(x,y+.11,z,1.94,m);
    const rim=hoop(x,y+.1,z,2.29,amber);
-   if(c.i===3){a.pad.rotation.x+=Math.atan(12/(z<0?58:53));rim.rotation.x=a.pad.rotation.x;}
+   a.pad.visible=false;rim.visible=false;
+   for(const t of [-1,1])cb(x+t*dz*1.7,y+.062,z-t*dx*1.7,.24,.088,2.4,m,root).rotation.y=Math.atan2(dx,dz);
    for(const t of [-1,1]){
     const px=x+dz*t*2.22,pz=z-dx*t*2.22;
     cb(px,y+.55,pz,.24,1.1,.24,metal,root);
@@ -2853,7 +2864,7 @@ function buildSwingRoutes(c){
    for(const t of [-1,1])cb(-55+t*.66,15.34,97,.28,.54,29,amber,root);
    for(let j=0;j<13;j++)cb(-55,15.45,84+2.14*j,1.55,.2,.22,metal,root);
    cb(0,15.28-H,0,2,.72,1.8,metal,g);cb(0,1.72,0,.22,2,.22,amber,g);
-   c.control=hoop(-62,.14,84,1.68,amber);
+   c.control=mesh(new THREE.OctahedronGeometry(.22),amber,-62,1.44,84);
    const wheel=mesh(new THREE.TorusGeometry(.88,.11,7,24),amber,-62,1.44,84);
    for(let j=0;j<3;j++)cb(0,0,0,.1,1.75,.1,metal,wheel).rotation.z=j*Math.PI/3;
    c.controlWheel=wheel;
@@ -2893,6 +2904,16 @@ function buildSwingRoutes(c){
     const begin=root.children.length;
     anchor(x+j*spacing*dx,z+j*spacing*dz,dx,dz,pol,k,j!==0);
     const a=c.hooks.at(-1);
+    if(z===192)a.seal=x< -55?1:2;
+    if(!a.chain){
+     const guide=new THREE.Group();root.add(guide);a.guide=guide;
+     const start=new THREE.Vector3(x,.34,z),end=new THREE.Vector3(a.X,a.H-.84,a.Z);
+     const line=end.clone().sub(start);
+     const cord=mesh(new THREE.CylinderGeometry(.048,.07,line.length(),6),amber,0,0,0,guide);
+     cord.position.copy(start).addScaledVector(line,.5);cord.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),line.clone().normalize());
+     a.trace=mesh(new THREE.OctahedronGeometry(.29),a.m,0,0,0,guide);
+     mesh(new THREE.TorusGeometry(.51,.117,6,20),amber,x+dx*1.3,1.58,z+dz*1.3,guide).rotation.y=Math.atan2(dx,dz);
+    }
     Object.assign(a,{part:j+1,count,lock,route:group});
     for(const obj of root.children.slice(begin))group.add(obj);
     // Stars beneath each core show the number of remaining swings.
@@ -2960,11 +2981,18 @@ function swingInput(dt,states){
   if(a.route){
    a.route.visible=!a.lock||(a.lock===-1?r.gate:!!(r.gate&&(r.lifts&a.lock)));
    const selected=team.swing?.a===a||(a.chain&&team.glide&&team.lastHook===a.id-1);
+   if(a.guide){
+    const near=Math.hypot(p.x-a.x,p.z-a.z);
+    a.guide.visible=near<17&&!team.swing&&!team.glide;
+    if(a.guide.visible){const q=(teamClock*.72)%1;a.trace.position.set(a.x+(a.X-a.x)*q,.34+(a.H-1.18)*q,a.z+(a.Z-a.z)*q);}
+   }
+   a.g.visible=selected||Math.hypot(p.x-a.X,p.z-a.Z)<(a.chain?33:42);
    a.halo.material=selected?templeGlow:a.m;
    a.halo.scale.setScalar(selected?1.22+.13*Math.sin(teamClock*10):1);
   }
   a.core.rotation.y+=dt*1.8;a.halo.rotation.z=.28*Math.sin(teamClock*2+a.id);
  }
+ if(teamIndex===3&&!team.snowKit.pol)return;
  if(team.swing||team.trip||teamFlight||team.cabin||downTime>0||magCores<=0)return;
  for(const a of team.hooks){
   if(a.route&&!a.route.visible)continue;
@@ -2972,8 +3000,8 @@ function swingInput(dt,states){
   if(a.chain&&(!team.glide||team.lastHook!==a.id-1))continue;
   if(!a.chain&&team.glide)continue;
   if(Math.abs(side)>2.35||u< (a.chain?-4:-2.2)||u>(a.chain?4:3.1)||p.y<a.y-1.7||p.y>a.y+7)continue;
-  if(a.pol===player.pol){team.swingTip=a.pol===1?'青の極性でつかまる':'赤の極性でつかまる';continue;}
-  team.swingTip=(a.count>1?a.part+'/'+a.count+'　':'')+(a.chain?'磁力ONで次の支点へ':'磁力ON ＋ ジャンプ');
+  if(a.pol===player.pol){team.swingTip=(teamIndex===5?'ターザン　':'')+(a.pol===1?'青の極性でつかまる':'赤の極性でつかまる');continue;}
+  team.swingTip=(teamIndex===5?'ターザン　':'')+(a.count>1?a.part+'/'+a.count+'　':'')+(a.chain?'磁力ONで次の支点へ':'磁力ON ＋ ジャンプ');
   if(!player.mag||player.ground)continue;
   const coord=(p.x-a.X)*a.dx+(p.z-a.Z)*a.dz,h=a.H-p.y-1.1;
   if(h<2||coord> -2)continue;
@@ -3035,13 +3063,12 @@ function makeSideActivities(c){
   const green=mat(0x559461),rose=mat(0xf696a1,0x793038);
   c.lotus=[-27,96].map(z=>{
    const ends=[-81,-63].map(x=>{
-    const rim=ring(x,.12,z,1.7,jade);
+    const rim=mesh(new THREE.OctahedronGeometry(.46),pearl,x,.92,z);
     for(let j=0;j<7;j++){
      const a=j*2*Math.PI/7;
      const petal=mesh(new THREE.IcosahedronGeometry(.52,0),rose,x+.62*Math.sin(a),.36,z+.62*Math.cos(a));
      petal.scale.set(.68,.51,1.38);petal.rotation.y=a;
     }
-    mesh(new THREE.OctahedronGeometry(.46),pearl,x,.92,z);
     return {x,z,rim};
    });
    const leaves=[];
@@ -3069,7 +3096,7 @@ function makeSideActivities(c){
     const g=new THREE.Group();root.add(g);g.position.set(X,1.32,z);
     mesh(new THREE.OctahedronGeometry(.78),pearl,0,0,0,g).scale.y=1.42;
     ring(0,0,0,1.08,teamGold,g,false).rotation.y=.6;
-    ring(X,.1,z,.93,teamGold);
+
     c.crystals.push({g,x:X,z});
    }
   }
@@ -3095,7 +3122,7 @@ function makeSideActivities(c){
   c.docks=[];
   for(const s of [-1,1])for(const a of [16,59]){
    const x=-55+s*a,z=10,tx=-55+s*(75-a);
-   ring(x,.13,z,1.68,jade);
+
    const g=new THREE.Group();root.add(g);g.position.set(x,1,z);
    for(const t of [-1,1]){
     cb(0,0,0,.12,1.94,.14,wood,g).rotation.z=t*.68;
@@ -3123,10 +3150,30 @@ function makeSideActivities(c){
  }
  if(i===5){
   c.stars=[];
-  for(const [x,z] of [[-55,-40],[-127,-43],[17,-43],[-64,13],[-46,13],[-93,75],[-17,75],[-93,121],[-17,121],[-163,123],[53,123],[-93,187],[-17,187],[-55,187],[-163,187],[53,187]]){
-   const g=new THREE.Group();g.position.set(x,1.36,z);root.add(g);
-   for(let j=0;j<2;j++)mesh(new THREE.OctahedronGeometry(.89),j?violet:pearl,0,0,0,g).rotation.z=j*Math.PI/4;
-   ring(x,.1,z,1.26,violet);c.stars.push({x,z,g});
+  const plus=new THREE.SpriteMaterial({map:labelTexture('+1',0x8038d8),transparent:true,depthWrite:false});
+  for(const [x,z] of [[-55,-48],[-127,-51],[17,-51],[-63,10],[-47,10],[-99,75],[-11,75],[-93,121],[-17,121],[-163,123],[53,123],[-93,187],[-17,187],[-55,187],[-163,187],[53,187]]){
+   const g=new THREE.Group();g.position.set(x,0,z);root.add(g);
+   const token=new THREE.Group();g.add(token);
+   const tag=new THREE.Sprite(plus);tag.scale.set(1.7,1.7,1);token.add(tag);
+   for(const s of [-1,1])for(let j=0;j<3;j++){
+    const feather=mesh(new THREE.SphereGeometry(1,9,6),j===0?pearl:violet,s*(1.01-j*.102),.24-j*.27,0,token);
+    feather.scale.set(.61-j*.09,.135,.16);feather.rotation.z=s*.57;
+   }
+   mesh(new THREE.CylinderGeometry(1.26,1.42,.18,8),violet,0,.09,0,g);
+   c.stars.push({x,z,g,token});
+  }
+  // A springboard lets players return across the central causeway after the seals light.
+  c.springs=[];
+  for(const [z,tz] of [[-36,0],[0,-36]]){
+   const top=new THREE.Group();root.add(top);top.position.set(-55,.44,z);
+   mesh(new THREE.CylinderGeometry(2.23,2.34,.19,28),night,-55,.09,z);
+   mesh(new THREE.CylinderGeometry(2.05,2.1,.16,28),jade,0,0,0,top);
+   ring(0,.075,0,1.99,pearl,top);ring(0,.075,0,1.18,night,top);
+   for(let j=0;j<3;j++)ring(-55,.21+j*.114,z,1.73,j===1?night:pearl);
+   for(const t of [-1,1])for(let j=0;j<2;j++){
+    cb(t*.36,.11,(j*.66-.34),.91,.065,.18,night,top).rotation.y=t*Math.sign(tz-z)*.64;
+   }
+   c.springs.push({x:-55,z,tz,top});
   }
   c.crown=ring(0,0,0,.64,violet);c.crown.visible=false;
  }
@@ -3138,6 +3185,16 @@ function resetSideActivities(){resetCoopSwing();
  for(const a of team.aerial||[]){a.used=false;a.hoop.visible=true;}
  for(const a of team.skiffs||[])a.visible=false;
  if(team.crown)team.crown.visible=false;
+ if(teamIndex===3){
+  team.snowKit.pol=0;team.snowKit.flight=null;team.snowKit.board.visible=false;
+  for(const b of team.racks)b.g.visible=true;
+  for(const b of team.startBars)b.rotation.z=0;
+ }
+ if(teamIndex===5){
+  for(const a of team.portals){a.open=false;a.g.position.y=0;a.fence.h=a.h;}
+  for(const b of team.relays)b.pull=0;
+  if(room.host){room.pulls=[0,0];room.wings=0;room.lifts=0;}
+ }
  if(team.shield)team.shield.visible=false;
 }
 function independentStep(dt,p,r){
@@ -3202,11 +3259,14 @@ function independentStep(dt,p,r){
   }
  }else if(teamIndex===5){
   for(const a of team.stars){
-   a.g.rotation.y+=dt*2;a.g.visible=!team.power;
+   a.token.rotation.y=cameraYaw;a.token.position.y=1.64+.21*Math.sin(teamClock*3);
+   a.g.visible=!team.power;
+   if(!team.power&&local&&near(a,4.6))team.tip='羽根 ＋1　空中ジャンプを補充';
    if(!team.power&&local&&near(a,1.67)){team.power=true;mmAudio.fx('check');burst(p.x,1,p.z,0xdec5ff);}
   }
+  $('#jump').classList.toggle('extraLeap',!!team.power);
   team.crown.visible=team.power;team.crown.position.set(p.x,p.y+2.48,p.z);
-  if(team.power&&!player.ground)team.tip='空中でもう一度ジャンプ';
+  if(team.power&&!team.trip&&!team.swing&&!team.glide)team.tip=player.ground?'空中ジャンプ ＋1':'空中でもう一度ジャンプ';
  }
 }
 function makeTeamCourse(i){
@@ -3339,7 +3399,7 @@ function makeTeamCourse(i){
   function loop(x,y,z,r,m,parent=root){const a=shape(parent,new THREE.TorusGeometry(r,.13,8,36),m,x,y,z);a.rotation.x=-Math.PI/2;return a;}
   function signal(x,z,pol,y=0){
    const m=runes[pol===1?0:1],bead=shape(root,new THREE.OctahedronGeometry(1.12),m,x,y+2.85,z);
-   const a={x,z,y,pol,bead,ring:loop(x,y+.14,z,2.35,m),lamp:cb(x,y+9,z,.18,9,.18,m,root),mat:m};
+   const a={x,z,y,pol,bead,ring:shape(root,new THREE.OctahedronGeometry(.32),m,x,y+1.53,z),lamp:cb(x,y+9,z,.18,9,.18,m,root),mat:m};
    for(const s of [-1,1]){block(x+s*2.8,y+1.15,z,.56,2.3,.56,side);block(x+s*2.8,y+2.46,z,.62,.34,.62,m);}
    c.nodes.push(a);return a;
   }
@@ -3400,13 +3460,31 @@ function makeTeamCourse(i){
    });
   }
   if(i===3){
+   c.racks=[];c.startBars=[];c.snowKit={pol:0,flight:null,board:alpineBoard(root,1)};c.snowKit.board.visible=false;
+   for(const side of [-1,1]){
+    const x=-55+side*23,z=-49;
+    for(const s of [-1,1]){
+     block(x+s*2.12,25.72,z+.33,.24,3.44,.32,wood);
+     const g=alpineBoard(root,s);
+     g.position.set(x+s*.92,25.45,z);g.rotation.set(-Math.PI*.5,0,Math.PI*.5+s*.11,'ZXY');
+     c.racks.push({g,x:g.position.x,z,pol:s});
+    }
+    for(const h of [.65,1.94,3.25])block(x,24+h,z+.37,4.64,.19,.32,wood);
+    block(x,27.49,z+.31,5.15,.23,1.23,snow);
+    const gateX=-55+side*33;
+    for(const t of [-1,1]){
+     const bar=new THREE.Group();root.add(bar);c.startBars.push(bar);bar.position.set(gateX+t*8,24.87,-38);bar.userData.side=-t;
+     cb(-t*3.97,0,0,7.94,.24,.22,wood,bar);
+     for(let j=1;j<8;j+=2)cb(-t*j,0,0,.7,.26,.24,snow,bar);
+    }
+   }
    c.cars=[];
    for(const sign of [-1,1])for(const [j,z0,z1,y] of [[0,26,-45,12],[1,100,34,0]]){
     const x=-55+sign*13,len=z0-z1;
     const g=new THREE.Group();root.add(g);
     const enamel=j?tileBlue:copper;
     for(const [z,h] of [[z0,y],[z1,y+12]]){
-     loop(x,h+.085,z,2.65,lit);
+
      for(const side of [-1,1]){
       block(x+side*3.25,h+3.3,z,.42,6.6,.53,wood);
       block(x+side*3.25,h+6.65,z,.68,.33,.71,teamGold);
@@ -3434,7 +3512,7 @@ function makeTeamCourse(i){
   if(i===4){
    c.loads=[];c.winchPads=[];
    for(const [x,z] of [[-61,37],[-49,73]]){
-    const rim=loop(x,.12,z,2.1,lit);
+    const rim=shape(root,new THREE.CylinderGeometry(.27,.27,.3,10),lit,x,1.8,z);rim.rotation.x=Math.PI/2;
     const wheel=shape(root,new THREE.TorusGeometry(.94,.16,6,20),teamGold,x,1.8,z);
     for(let k=0;k<3;k++)cb(0,0,0,1.9,.12,.1,copper,wheel).rotation.z=k*Math.PI/3;
     c.winchPads.push({x,z,rim,wheel,lit});
@@ -3571,6 +3649,59 @@ function makeTeamCourse(i){
   }
   if(i===5){
    c.relays=[];
+   c.portals=[];
+   function grille(x,z,width,bit,final){
+    const h=final?4.3:5.6,g=new THREE.Group();root.add(g);g.position.set(x,0,z);
+    const fence={x,z,w:width,d:.64,h};c.walls.push(fence);
+    c.portals.push({g,bit,final,fence,h});
+    const n=Math.ceil(width/.88);
+    for(let j=0;j<=n;j++)cb(width*(j/n-.5),h*.5,0,.16,h,.2,basalt,g);
+    for(const y of [.48,h-.22])cb(0,y,0,width+.4,.24,.28,teamGold,g);
+    for(const sign of [-1,1]){
+     const a=x+sign*(width*.5+.3);
+     block(a,h*.47,z,1.25,h+1.6,1.46,stone);
+     block(a,h+.5,z,1.45,.37,1.65,teamGold);
+     shape(root,new THREE.OctahedronGeometry(.56),lit,a,h+1.32,z);
+    }
+   }
+   function winch(u,s){
+    const m=runes[s===1?1:0],z=85;
+    const ring=shape(root,new THREE.OctahedronGeometry(.36),m,u,2.67,86.6);
+    const handle=new THREE.Group();root.add(handle);handle.position.set(u,1.38,z);
+    const grip=shape(handle,new THREE.TorusGeometry(.76,.19,8,26),m,0,0,0);
+    cb(0,.94,0,.55,.36,.45,teamGold,handle);
+    const chain=[];
+    for(let j=0;j<12;j++){
+     const link=shape(root,new THREE.TorusGeometry(.213,.069,6,12),j%2?teamGold:ivory,u,1.4,z);
+     link.rotation.y=Math.PI/2;link.rotation.x=j%2?.83:-.83;chain.push(link);
+    }
+    for(const t of [-1,1]){
+     block(u+t*1.23,1.14,86.6,.48,2.28,.7,stone);
+     block(u+t*1.23,.08,83.2,.082,.08,4.56,teamGold);
+    }
+    block(u,1.45,86.6,2.35,.41,.46,basalt);
+    const wheel=shape(root,new THREE.CylinderGeometry(.64,.64,1.5,12),copper,u,1.44,86.6);
+    wheel.rotation.z=Math.PI/2;
+    for(let j=0;j<5;j++)block(u,.05,84.4-j*.8,.76,.09,.13,m);
+    c.relays.push({x:u,z,y:0,pol:-s,ring,mat:m,chain,handle,grip,pull:0});
+   }
+   // Broken mountain ridges in the void between the routes.
+   for(const side of [-1,1]){
+    for(const [d,z,h,r] of [[38,-16,28,10],[64,56,35,12],[78,81,29,10],[73,154,39,14],[34,221,33,15],[138,183,36,13]]){
+     const x=-55+side*d;
+     for(let j=-1;j<=1;j++){
+      const height=h-8*Math.abs(j),w=r*(j?.71:1);
+      shape(root,new THREE.ConeGeometry(w,height,7),j?stone:basalt,x+j*r*.7,height*.5-9,z+j*4);
+      shape(root,new THREE.ConeGeometry(w*.27,height*.27,7),plum,x+j*r*.7,height*.865-8.97,z+j*4);
+     }
+    }
+    for(const z of [151,216]){
+     const x=-55+side*(z===151?74:68);
+     spire(x,z,24,9);fort(x,z,26);archway(x,z+5,10,20,stone);
+     shape(root,new THREE.ConeGeometry(4.7,9,8),plum,x,31,z);
+    }
+   }
+
    // An open circuit of sky islands. The last two observatories are separate goals.
    land(-55,-50,44,34);station(-55,-41);
    for(const s of [-1,1]){
@@ -3581,14 +3712,12 @@ function makeTeamCourse(i){
     path(-55+37*s,15,40,true,0,4.2);
     for(const t of [-1,1])fort(x+t*9,-56,9);
     const u=-55+s*38;
-    land(u,79,22,20);station(u,80);
+    land(u,79,22,20);station(u-s*5,79);
     path(-55+s*22,79,10,true,2,4.5);
     const m=runes[s===1?0:1];
-    const prism=shape(root,new THREE.OctahedronGeometry(.78),m,u,1.72,85);
-    c.relays.push({x:u,z:85,y:0,pol:s,ring:loop(u,.12,85,2.04,m),mat:m,prism});
-    const start=c.floors.length;
-    path(u,99,20,false,s<0?1:2,4.2);
-    for(const f of c.floors.slice(start)){f.requires=s<0?2:1;f.active=false;f.g.visible=false;}
+    winch(u,s);
+    deck(u,88,110,7.5,stone);
+    grille(u,97,13,s<0?2:1,false);
     for(const t of [-1,1])block(u+t*2.7,-.28,99,.12,.15,20,runes[s===1?1:0]);
     land(u,121,30,24);station(u,116);
     archway(u,124,14,10,stone);
@@ -3608,7 +3737,7 @@ function makeTeamCourse(i){
     path(mid,187,40,true,0,4.8);
     land(v,187,32,32);station(v+s*7,187);
     sweep(v,181,7.5,-s*1.82);
-    path(v,217,30,false,s<0?2:1,4.8);
+    deck(v,201,234,8,stone);grille(v,234,22,s<0?1:2,true);
     land(v,247,32,30);finishSpot(v,250,0,s);
     archway(v,254,14,14,stone);
     for(const t of [-1,1])fort(v+t*9,252,16);
@@ -3619,7 +3748,7 @@ function makeTeamCourse(i){
     }
    }
    land(-55,187,23,23);station(-55,181);
-   loop(-55,.09,187,7,teamGold);
+
    c.meridian=new THREE.Group();root.add(c.meridian);c.meridian.position.set(-55,11,187);
    shape(c.meridian,new THREE.OctahedronGeometry(2.4),lit,0,0,0);
    for(let j=0;j<3;j++){
@@ -3646,7 +3775,10 @@ function makeTeamCourse(i){
     wheel.rotation.x=.45+k*.85;wheel.rotation.y=k*.65;
     shape(wheel,new THREE.OctahedronGeometry(.68),mint,4+k*.88,0,0);
    }
-   c.dials=[31,72].map(z=>({x:-55,z,rim:loop(-55,.12,z,1.85,lit),lit}));
+   c.dials=[31,72].map((z,j)=>{
+    const m=runes[j];loop(-55,.09,z,2.1,teamGold);
+    return {x:-55,z,pol:j?-1:1,rim:loop(-55,.12,z,1.78,m),lit:m};
+   });
    for(const s of [-1,1]){
     const X=-55+s*108;
     for(const t of [-1,1]){
@@ -3671,7 +3803,7 @@ function makeTeamCourse(i){
       block(X+Math.cos(a)*2.35,.19,Z+Math.sin(a)*2.35,.75,.39,.69,clay,a);
      }
      const rings=[0,1,2].map(j=>loop(0,0,0,1.6-j*.27,lit,g));
-     loop(tx,.11,tz,2.25,teamGold);
+
      c.jets.push({x:X,z:Z,tx,tz,dial,rings,lit,copper});
     }
     // Wind-sculpted rock windows on separate sandstone needles.
@@ -4036,6 +4168,73 @@ function makeTeamCourse(i){
  for(const [m,list] of batch){const inst=new THREE.InstancedMesh(templeBoxGeo,m,list.length);list.forEach((q,k)=>inst.setMatrixAt(k,q));inst.receiveShadow=true;inst.computeBoundingSphere();root.add(inst);}
  makeSideActivities(c);courseCache.set(i,c);return c;
 }
+function alpineBoard(parent,pol){
+ const g=new THREE.Group();parent.add(g);
+ const edge=new THREE.MeshStandardMaterial({color:0x192c45,roughness:.5});
+ const coat=new THREE.MeshStandardMaterial({color:colorByPol(pol),roughness:.39,metalness:.16});
+ const white=new THREE.MeshStandardMaterial({color:0xfff8df});
+ // Rounded nose, narrow waist, raised ends and a dark running edge.
+ function deck(m,y,scale){
+  const vertices=[],indices=[],n=28;
+  for(let k=0;k<=n;k++){
+   const t=Math.cos(Math.PI*k/n),a=Math.abs(t),w=(.236+.027*a)*Math.sqrt(Math.max(.001,1-Math.max(0,(a-.78)/.22)**2));
+   const rise=.165*(Math.max(0,(a-.68)/.32)**2);
+   for(const sign of [-1,1])vertices.push(t*1.27*scale,y+rise,sign*w*scale);
+   const j=k*2;if(k<n)indices.push(j,j+1,j+2,j+1,j+3,j+2);
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
+  m.side=THREE.DoubleSide;const mesh=new THREE.Mesh(geo,m);g.add(mesh);
+ }
+ deck(edge,.025,1.04);deck(coat,.064,1);
+ for(const s of [-1,1]){
+  cb(s*.205,.09,0,.24,.07,.33,edge,g);
+  cb(s*.205,.136,.08,.236,.05,.068,white,g);
+  for(let j=0;j<2;j++)cb(s*(.68+j*.13),.071,0,.064,.014,.422,white,g).rotation.y=s*.36;
+ }
+ g.userData.pol=pol;g.userData.coat=coat;return g;
+}
+function snowboardStep(dt,p){
+ const a=team.snowKit;
+ if(!a.pol&&!a.flight&&player.ground&&player.mag&&!player.falling&&magCores>0){
+  const rack=team.racks.find(b=>b.pol===-player.pol&&Math.hypot(p.x-b.x,p.z-b.z)<5.2&&Math.abs(p.y-24)<.35);
+  if(rack){
+   a.flight={rack,t:0};rack.g.visible=false;
+   a.board.userData.coat.color.setHex(colorByPol(rack.pol));
+   a.board.visible=true;mmAudio.fx('magOn');
+  }
+ }
+ if(a.flight){
+  const f=a.flight,b=f.rack,t=f.t=Math.min(1,f.t+dt/.48),u=t*t*(3-2*t);
+  a.board.position.set(b.x+(p.x-b.x)*u,25.45+(p.y-25.45)*u+.58*Math.sin(t*Math.PI),b.z+(p.z-b.z)*u);
+  a.board.rotation.set(-Math.PI*.5*(1-u),0,b.g.rotation.z*(1-u),'ZXY');
+  if(t===1){a.pol=b.pol;a.flight=null;burst(p.x,p.y+.24,p.z,colorByPol(b.pol));mmAudio.fx('check');}
+ }
+ if(a.pol){
+  a.board.visible=false;
+  if(!playerMesh.userData.rideBoard)playerMesh.userData.rideBoard=alpineBoard(playerMesh,a.pol);
+  const board=playerMesh.userData.rideBoard;
+  if(!board.visible||board.userData.pol!==a.pol)board.userData.coat.color.setHex(colorByPol(a.pol));
+  board.userData.pol=a.pol;board.visible=true;
+  for(const b of team.racks)b.g.visible=false;
+ }
+ for(const b of team.startBars)b.rotation.z+=( (a.pol?b.userData.side*1.53:0)-b.rotation.z)*Math.min(1,dt*10);
+}
+function boardPose(root,z,vx,ground){
+ const board=root.userData.rideBoard;if(!board?.visible)return;
+ const slope=(z>=-37&&z<21)||(z>=41&&z<94);
+ const roll=slope&&ground?-Math.atan(12/(z<21?58:53)):0;
+ const lean=clamp(vx*.034,-.23,.23);
+ board.rotation.z=roll;
+ const limbs=root.userData.limbs;
+ limbs.forEach((l,i)=>{
+  const side=i<2?-1:1;
+  l.rotation.x=i%2?-.23+side*lean:.04;
+  l.rotation.z=i%2?side*(slope?.99:.5)+lean:0;
+ });
+ const u=root.userData.details[root.userData.appliedSkin]?.userData;
+ for(const list of [u?.paws,u?.limbRigs])if(list)list.forEach((r,i)=>r.rotation.copy(limbs[i].rotation));
+}
+
 function moveCabins(dt,p){
  for(const a of team.cars){
   const t=(teamClock+a.offset)%14;
@@ -4079,6 +4278,56 @@ function followRoute(dt){
   team.safe={x:b.tx,y:player.pos.y,z:b.tz};burst(b.tx,player.pos.y+.2,b.tz,GOLD);
  }
 }
+function observatoryStep(dt,r,states,p){
+ const me=player.ground&&!team.trip&&!team.swing;
+ const dist=a=>Math.hypot(p.x-a.x,p.z-a.z);
+ if(r.host){
+  r.pulls??=[0,0];r.wings??=0;
+  if(r.gate)for(const state of states){
+   if(state.hp<=0)continue;
+   const a=team.hooks[state.hook];
+   if(a?.seal&&a.part===3&&(r.lifts&a.lock))r.wings|=a.seal;
+  }
+ }
+ for(const [j,b] of team.relays.entries()){
+  const on=!!(r.lifts&(1<<j));
+  if(r.host&&r.gate&&!on){
+   const old=r.pulls[j],users=states.filter(s=>s.hp>0&&s.ground&&s.mag&&s.pol===-b.pol&&Math.abs(s.x-b.x)<1.85&&s.z<=b.z+1.4&&Math.abs(s.z-(b.z-old*3.5))<2.7);
+   const target=users.length?Math.max(...users.map(s=>clamp((b.z-s.z+.48)/3.5,.15,1))):0;
+   r.pulls[j]=clamp(target,Math.max(0,old-dt*.82),Math.min(1,old+dt*1.65));
+   if(r.pulls[j]>=1)r.lifts=(r.lifts||0)|(1<<j);
+  }
+  const u=b.pull=on?1:r.pulls?.[j]||0;
+  b.handle.position.z=b.z-3.5*u;b.grip.material=b.ring.material=on?templeGlow:b.mat;
+  b.chain.forEach((l,k)=>{l.visible=k<4+Math.round(8*u);l.position.z=b.handle.position.z+.44+.393*k;l.position.y=1.42-.09*Math.sin(k*.71);});
+  if(r.gate&&me&&!on&&dist(b)<5.9)team.tip=player.pol===b.pol?'鎖の輪と反対の極性へ':player.mag&&u>0?'磁力ONのまま後ろへ　'+Math.round(u*100)+'%':'輪に近づいて磁力ON → 後ろへ';
+ }
+ for(const a of team.portals){
+  const open=!!((a.final?r.wings:r.lifts)&a.bit);
+  if(open&&!a.open&&dist(a.fence)<34){mmAudio.fx('bridge');burst(a.fence.x,2,a.fence.z,GOLD);}
+  a.open=open;
+  a.g.position.y=Math.max(-a.h-.4,Math.min(0,a.g.position.y+(open?-1:1)*dt*11));
+  a.fence.h=Math.max(0,a.h+a.g.position.y);
+  if(a.final&&!open&&me&&dist(a.fence)<12)team.tip='手前の金の台から３連ターザンで開門';
+ }
+ for(const b of team.springs){
+  const standing=me&&dist(b)<2.08;
+  b.top.position.y=standing?.21:.47+.079*Math.sin(teamClock*5);
+  if(standing)team.tip='トランポリン　ジャンプで対岸へ';
+ }
+ if(me&&!team.swingTip){
+  let best=15;
+  for(const a of team.hooks){
+   if(a.chain||!a.route.visible)continue;
+   const d=dist(a);if(d>=best)continue;best=d;
+   const angle=Math.atan2(a.x-p.x,a.z-p.z)-cameraYaw;
+   const dir=Math.cos(angle)<-.72?'後ろ':Math.abs(Math.sin(angle))<.36?'正面':Math.sin(angle)>0?'左':'右';
+   team.swingTip=(a.seal?'必須　':'')+'ターザン　'+dir+' '+Math.ceil(d)+'m　'+(a.pol===1?'青':'赤')+'で飛ぶ';
+  }
+  if(team.tip&&team.tip!=='空中ジャンプ ＋1')team.swingTip='';
+ }
+}
+
 function districtMotion(r,dt,p,states){
  const holds=b=>states.some(s=>s.hp>0&&s.ground&&s.mag&&Math.abs(s.y)<.3&&Math.hypot(s.x-b.x,s.z-b.z)<1.96);
  if(teamIndex===1){
@@ -4098,6 +4347,7 @@ function districtMotion(r,dt,p,states){
   team.brake.lamp.material=team.stopped?templeGlow:team.brake.lit;
   if(!team.stopped)team.brake.wheel.rotation.z+=dt*2;
  }else if(teamIndex===3){
+  snowboardStep(dt,p);
   team.rush=Math.max(0,team.rush-dt);
   for(const b of team.speedGates){
    b.halo.rotation.z+=dt*1.6;
@@ -4116,8 +4366,9 @@ function districtMotion(r,dt,p,states){
   team.lenses.forEach((a,j)=>a.rotation.y=teamClock*.72+j*Math.PI);
   team.helms.forEach((a,j)=>a.lamp.material=r.helm&(1<<j)?templeGlow:a.lit);
  }else if(teamIndex===5){
+  observatoryStep(dt,r,states,p);
   // The host owns the orbit angle. Peers interpolate between snapshots.
-  const held=team.dials.some(holds);
+  const held=team.dials.some(a=>states.some(s=>s.hp>0&&s.ground&&s.mag&&s.pol===-a.pol&&Math.abs(s.y)<.3&&Math.hypot(s.x-a.x,s.z-a.z)<1.96));
   for(const a of team.dials)a.rim.material=held?templeGlow:a.lit;
   if(r.gate&&!held)team.angle+=dt*.49;
   if(!r.host&&Number.isFinite(r.angle))team.angle+=(r.angle-team.angle)*Math.min(1,dt*5);
@@ -4168,13 +4419,6 @@ function stageTraps(r,dt,p){
    for(const line of a.cables){line.scale.y=6.5-team.hoist;line.position.y=6.68-team.hoist*.5;}
    if(Math.abs(p.x-x)<2.59&&Math.abs(p.z-a.z)<1.76&&p.y<3.55+team.hoist&&p.y+1.97>.43+team.hoist)loseCore(Math.sign(Math.cos(angle)),.06);
   }
- }else if(teamIndex===5){
-  for(const [j,b] of team.relays.entries()){
-   const on=!!(r.lifts&(1<<j));
-   b.ring.material=on?templeGlow:b.mat;
-   b.prism.material=b.ring.material;b.prism.rotation.y+=dt;
-   b.prism.position.y=on?3.1:1.72;
-  }
  }
 }
 function snowHeight(z){return z<=-37?24:z<21?24-(z+37)*12/58:z<=41?12:z<94?12-(z-41)*12/53:0;}
@@ -4183,14 +4427,13 @@ function raceRules(r,states){
  const tuned=(s,a)=>s.mag&&s.pol===a.pol;
  const enough=states.length>=(r.admin?1:2);
  if(!r.gate){
-  const mask=team.nodes.reduce((m,a,j)=>states.some(s=>near(s,a,teamIndex===3?3:2.4)&&tuned(s,a))?m|(1<<j):m,0);
+  const mask=team.nodes.reduce((m,a,j)=>states.some(s=>(teamIndex!==3||s.board)&&near(s,a,teamIndex===3?3:2.4)&&(teamIndex===5?s.mag&&s.pol===-a.pol:tuned(s,a)))?m|(1<<j):m,0);
   r.seals=teamIndex===4&&!r.admin?mask:(r.seals||0)|mask;
   if(enough&&r.seals===(1<<team.nodes.length)-1)r.gate=true;
  }
  if(!r.gate||!enough)return;
  if(teamIndex===5){
-  team.relays.forEach((b,j)=>{if(states.some(s=>near(s,b,2.14)&&tuned(s,b)))r.lifts=(r.lifts||0)|(1<<j);});
-  if((r.lifts&3)!==3)return;
+  if((r.lifts&3)!==3||(r.wings&3)!==3)return;
  }
  let ok;
  if(teamIndex===4){
@@ -4203,7 +4446,7 @@ function raceRules(r,states){
   const marks=team.finish.reduce((m,a,j)=>states.some(s=>at(s,a))?m|(1<<j):m,0);
   r.endMarks=r.admin?(r.endMarks||0)|marks:marks;
   ok=r.endMarks===3&&states.every(s=>team.finish.some(a=>at(s,a)));
- }else ok=states.every(s=>near(s,team.finish[0],3.85));
+ }else ok=states.every(s=>(teamIndex!==3||s.board)&&near(s,team.finish[0],3.85));
  if(ok&&!r.done){r.done=true;coopFinish();}
 }
 function courseMotion(r,dt,p){
@@ -4232,20 +4475,28 @@ function courseVisual(r,dt){
   msg=r.gate?['','','山頂の金環に集合','氷湖の金環に集合','全員で乗船して沖へ','赤と青の島で磁力ON  '+count(r.endMarks)+'/2'][teamIndex]:
    ['','','両峰','雪門','両岸で同時','双城'][teamIndex]+'  同色で磁力ON  '+count(r.seals)+'/'+team.nodes.length;
  }
+ if(teamIndex===5&&!r.gate)msg='左右の結晶　反対色で磁力ON　'+count(r.seals)+'/2';
+ if(teamIndex===5&&r.gate&&(r.lifts&3)===3&&(r.wings&3)!==3)msg='双城の柵　３連ターザンで開門　'+count(r.wings)+'/2';
  if(teamIndex===5&&r.gate&&(r.lifts&3)===3&&player.pos.z>=109&&player.pos.z<202&&!r.endMarks)msg=player.pos.z<145?'外周か中央を通って双城へ':'外側の島から３連ターザンで双城へ';
- if(teamIndex===5&&r.gate&&(r.lifts&3)!==3)msg='対岸の橋を点灯  同色で磁力ON  '+count(r.lifts)+'/2';
+ if(teamIndex===5&&r.gate&&(r.lifts&3)!==3)msg='反対色で鎖を引く　'+count(r.lifts)+'/2';
  if(teamIndex===4&&r.gate&&team.winchPads.some(b=>Math.hypot(b.x-player.pos.x,b.z-player.pos.z)<6))msg='車輪で磁力ON  吊り荷を持ち上げる';
  if(teamIndex===3){
   const p=player.pos;
   if(team.cabin)msg=team.cabin.a.docked?'まもなく出発':'リフトで上昇中';
-  else if(team.cars.some(a=>Math.hypot(a.x-p.x,a.z0-p.z)<6))msg='登りリフト  金の輪で待機';
+  else if(!team.snowKit.pol)msg=team.snowKit.flight?'ボード装着中':team.racks.some(b=>Math.hypot(p.x-b.x,p.z-b.z)<5.2)?'磁力ONで反対色の板を装着':'左右のラックでスノーボードを装着';
   else if(!r.gate&&p.z>=94)msg='雪門 '+count(r.seals)+'/4  登りはリフトへ';
  }
  if(teamIndex===2&&team.stopped)msg='仲間が落石を止めています';
  if(teamIndex===3&&team.rush)msg='加速中  雪玉と回転棒を突破';
  if(teamIndex===4&&r.gate&&player.pos.z>84)msg=r.readyToSail?'全員で沖へ':'船の左右の舵に乗る  '+count(r.helm)+'/2';
- if(teamIndex===5&&r.gate&&player.pos.z>25&&player.pos.z<74)msg='金の輪で磁力ON  公転を止める';
- if(team.tip)msg=team.tip;if(team.swingTip)msg=team.swingTip;
+ if(teamIndex===5&&r.gate&&player.pos.z>25&&player.pos.z<74)msg='金縁の輪は反対色で磁力ON　公転停止';
+ if(teamIndex===5&&player.ground){
+  const a=team.nodes.find(n=>Math.hypot(player.pos.x-n.x,player.pos.z-n.z)<5);
+  if(a&&!a.on)msg=(a.pol===1?'青':'赤')+'に替えて磁力ON';
+  const d=team.dials.find(n=>Math.hypot(player.pos.x-n.x,player.pos.z-n.z)<3);
+  if(d&&r.gate)msg=(d.pol===1?'青':'赤')+'で磁力ON　公転停止';
+ }
+ if(team.tip&&team.tip!=='空中ジャンプ ＋1')msg=team.tip;if(team.swingTip)msg=team.swingTip;
  const e=$('#teamHint');e.hidden=!msg;if(e.textContent!==msg)e.textContent=msg;
 }
 function relief(x,z){
@@ -4298,6 +4549,7 @@ function teamFloor(x,z){
 }
 function teamMove(axis,step){
  const p=player.pos,old=step;
+ if(teamIndex===3&&axis==='z'&&!team.snowKit.pol&&p.z<=-38.8&&p.z+step>-38.8)step=-38.8-p.z;
  if(teamIndex===3&&axis==='z'&&step<0&&snowHeight(p.z+step)>snowHeight(p.z)){
   // The lip is one-way even when airborne or pushed by a teammate.
   step=p.z>=94?94-p.z:p.z>=21&&p.z<=41?21-p.z:0;
@@ -4414,8 +4666,8 @@ function coopDispose(root){root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if
 function coopRemovePeers(){for(const p of coopPeers.values())coopDispose(p.root);coopPeers.clear();}
 function coopLeave(send=true){const old=room;room=null;roomEpoch++;clearInterval(roomInterval);roomInterval=0;coopRemovePeers();if(old?.channel){if(send&&old.ready)old.channel.send({type:'broadcast',event:'mm',payload:{kind:old.host?'closed':'leave',from:coopId,host:old.hostId}}).catch(()=>{}).finally(()=>coopClient?.removeChannel(old.channel));else coopClient?.removeChannel(old.channel);}}
 function coopSend(kind,data={}){if(!room?.ready)return;room.channel.send({type:'broadcast',event:'mm',payload:{kind,from:coopId,host:room.hostId,...data}}).catch(()=>{});}
-function coopState(){return {hook:team?.swing?.a.id??-1,boat:!!team?.trip?.boat,name:nickname,pol:player.pol,skin:selectedSkin(player.pol),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.moveYaw,mag:magCores>0&&player.mag,walk:player.walk,ground:magCores>0&&player.ground,hp:magCores,inv:invulnerable};}
-function coopCleanState(s){if(!s||![s.x,s.y,s.z,s.yaw,s.walk].every(Number.isFinite))return null;const pol=s.pol===1?1:-1;return {hook:Number.isInteger(s.hook)&&s.hook>=0&&s.hook<(team?.hooks?.length||0)?s.hook:-1,boat:!!s.boat,name:String(s.name||'プレイヤー').slice(0,24),pol,skin:skinCatalog[labelByPol(pol)].some(a=>a.id===s.skin)?s.skin:'mag',x:teamIndex===5?clamp(s.x,-221,111):clamp(s.x,-159,49),y:clamp(s.y,-12,38),z:clamp(s.z,-68,teamIndex===5?264:140),yaw:s.yaw,mag:!!s.mag,walk:s.walk,ground:!!s.ground,hp:clamp(Number(s.hp)||0,0,3),inv:clamp(Number(s.inv)||0,0,1.5)};}
+function coopState(){return {board:teamIndex===3?team?.snowKit?.pol||0:0,hook:team?.swing?.a.id??-1,boat:!!team?.trip?.boat,name:nickname,pol:player.pol,skin:selectedSkin(player.pol),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:teamIndex===3&&team.snowKit.pol?playerMesh.rotation.y:player.moveYaw,mag:magCores>0&&player.mag,walk:player.walk,ground:magCores>0&&player.ground,hp:magCores,inv:invulnerable};}
+function coopCleanState(s){if(!s||![s.x,s.y,s.z,s.yaw,s.walk].every(Number.isFinite))return null;const pol=s.pol===1?1:-1;return {board:teamIndex===3&&Math.abs(s.board)===1?Number(s.board):0,hook:Number.isInteger(s.hook)&&s.hook>=0&&s.hook<(team?.hooks?.length||0)?s.hook:-1,boat:!!s.boat,name:String(s.name||'プレイヤー').slice(0,24),pol,skin:skinCatalog[labelByPol(pol)].some(a=>a.id===s.skin)?s.skin:'mag',x:teamIndex===5?clamp(s.x,-221,111):clamp(s.x,-159,49),y:clamp(s.y,-12,38),z:clamp(s.z,-68,teamIndex===5?264:140),yaw:s.yaw,mag:!!s.mag,walk:s.walk,ground:!!s.ground,hp:clamp(Number(s.hp)||0,0,3),inv:clamp(Number(s.inv)||0,0,1.5)};}
 function coopSpawn(slot){return {x:(teamIndex===1?-145:-55)+(slot-1.5)*2.1,y:teamIndex===3?24:0,z:teamIndex===1?-59:-55,yaw:0,pol:slot%2===0?1:-1,mag:false,walk:0,ground:true,hp:3,inv:0};}
 function coopMember(name,slot){return {name:String(name||'プレイヤー').slice(0,24),slot,seen:Date.now(),state:{...coopSpawn(slot),name,skin:'mag'}};}
 function coopStatus(msg){const n=$('#roomStatus');if(n)n.textContent=msg;}
@@ -4423,10 +4675,10 @@ function showCoop(i=teamIndex){if(room?.admin)return adminMenu();if(!Number.isIn
 function roomLobby(){if(!room)return;showPanel('room','<div class="menu-kicker">CO-OP / STAGE 0'+teamIndex+'</div><h2>待機ルーム</h2><div class="sub">部屋番号</div><div id="roomNumber" style="font-size:30px;font-weight:900;letter-spacing:5px"></div><button class="secondary" id="copyRoom">番号をコピー</button><div id="roomRoster" style="margin:8px 0;text-align:left"></div><div id="roomStatus" class="sub" aria-live="polite"></div><button id="roomStart" hidden>ゲーム開始</button><button class="secondary" id="roomLeave">部屋を退出</button>');$('#roomNumber').textContent=room.code;$('#copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);coopStatus('コピーしました');}catch(e){coopStatus('上の6桁の番号を友達に伝えてね');}};$('#roomLeave').onclick=showCoop;$('#roomStart').onclick=()=>{if(room?.host&&room.ready&&room.members.size>=2&&!room.started){room.started=true;room.gate=false;room.bridge=false;room.done=false;for(const m of room.members.values())m.state={...m.state,...coopSpawn(m.slot)};coopSnapshot();startCoop();}};renderRoom();}
 function renderRoom(){if(screen!=='room'||!room)return;const list=$('#roomRoster');list.replaceChildren();const members=[...room.members.entries()].sort((a,b)=>a[1].slot-b[1].slot);for(let i=0;i<4;i++){const line=document.createElement('div');line.style.cssText='padding:5px 8px;border-bottom:1px solid #d8dfd3;font-size:13px';const pair=members[i];line.textContent=pair?`${i+1}. ${pair[1].name}${pair[0]===room.hostId?'（ホスト）':''}${pair[0]===coopId?'・自分':''}`:`${i+1}. 参加待ち`;list.append(line);}const b=$('#roomStart');b.hidden=!room.host;b.disabled=!room.ready||members.length<2;coopStatus(!room.ready?'接続中…':!room.hostId?'部屋を探しています…':`${members.length} / 4人　${room.host?(members.length>=2?'開始できます':'友達の参加を待っています'):'ホストの開始を待っています'}`);}
 function coopFail(msg){coopLeave(false);level='practice';resetGame();showCoop();coopStatus(msg);}
-function coopSnapshot(){if(!room?.host)return;coopSend('snapshot',{stage:teamIndex,crane:team?.crane||0,bloom:room.bloom||[0,0],angle:team?.angle||0,helm:room.helm||0,readyToSail:!!room.readyToSail,seals:room.seals||0,endMarks:room.endMarks||0,lifts:room.lifts||0,clock:teamClock,ages:team?.tiles?.map(f=>f.age)||[],started:room.started,gate:room.gate,bridge:room.bridge,done:room.done,members:[...room.members].map(([id,m])=>({id,slot:m.slot,name:m.name,state:m.state}))});}
+function coopSnapshot(){if(!room?.host)return;coopSend('snapshot',{stage:teamIndex,crane:team?.crane||0,bloom:room.bloom||[0,0],angle:team?.angle||0,helm:room.helm||0,readyToSail:!!room.readyToSail,seals:room.seals||0,endMarks:room.endMarks||0,lifts:room.lifts||0,pulls:room.pulls,wings:room.wings||0,clock:teamClock,ages:team?.tiles?.map(f=>f.age)||[],started:room.started,gate:room.gate,bridge:room.bridge,done:room.done,members:[...room.members].map(([id,m])=>({id,slot:m.slot,name:m.name,state:m.state}))});}
 async function openCoopRoom(host,code){if(!teamReady(teamIndex))return;coopLeave();const epoch=roomEpoch;code=host?String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000):code;room={code,host,hostId:host?coopId:null,ready:false,started:false,gate:false,bridge:false,done:false,members:new Map(),lastHost:Date.now(),created:Date.now(),channel:null};if(host)room.members.set(coopId,coopMember(nickname,0));roomLobby();try{
  if(!coopClient){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.91.0');if(epoch!==roomEpoch)return;coopClient=createClient('https://ucsvrqldsmgcquojrwyy.supabase.co','sb_publishable_vnzu_qU7YlEAdiOKYSdO3w_S9F9-N5E',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});}
- if(epoch!==roomEpoch)return;const ch=coopClient.channel('magnet-mates-room-v093-'+code,{config:{broadcast:{self:false,ack:false},presence:{key:coopId}}});room.channel=ch;
+ if(epoch!==roomEpoch)return;const ch=coopClient.channel('magnet-mates-room-v0100-'+code,{config:{broadcast:{self:false,ack:false},presence:{key:coopId}}});room.channel=ch;
  ch.on('presence',{event:'sync'},()=>{if(epoch!==roomEpoch)return;const present=ch.presenceState();if(host&&Object.entries(present).some(([id,arr])=>id!==coopId&&arr.some(p=>p.role==='host'))){coopFail('部屋番号が重複しました。もう一度作成してください。');}});
  ch.on('broadcast',{event:'mm'},({payload:p})=>{if(epoch===roomEpoch)coopReceive(p);});
  ch.subscribe(async status=>{if(epoch!==roomEpoch)return;if(status==='SUBSCRIBED'){room.ready=true;await ch.track({role:host?'host':'guest'}).catch(()=>{});if(epoch!==roomEpoch)return;renderRoom();if(!host)coopSend('join',{name:nickname,stage:teamIndex});else coopSnapshot();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')coopFail('通信に接続できませんでした。接続設定・通信環境を確認してね。');});
@@ -4445,7 +4697,7 @@ function coopReceive(p){if(!room||!p||typeof p.from!=='string'||p.from===coopId)
   if(p.kind==='closed'&&p.from===r.hostId&&r.done)return;if(p.kind==='closed'&&p.from===r.hostId){coopFail('ホストが部屋を閉じました');return;}
   if(p.kind!=='snapshot'||p.stage!==teamIndex||p.host!==p.from||!Array.isArray(p.members)||p.members.length>4||r.hostId&&r.hostId!==p.from)return;
   const own=p.members.find(m=>m.id===coopId);if(!own){if(r.hostId)coopFail('部屋から切断されました');return;}
-  r.hostId=p.from;r.lastHost=now;const next=new Map();for(const m of p.members){const s=coopCleanState(m.state);if(s&&typeof m.id==='string'&&Number.isInteger(m.slot)&&m.slot>=0&&m.slot<4)next.set(m.id,{slot:m.slot,name:String(m.name||s.name).slice(0,24),state:s,seen:now});}if(!next.has(coopId))return;r.members=next;r.lifts=p.lifts&3;r.crane=clamp(Number(p.crane)||0,0,1);if(Array.isArray(p.bloom))r.bloom=[0,1].map(j=>clamp(Number(p.bloom[j])||0,0,7));r.seals=p.seals&15;r.helm=p.helm&3;r.readyToSail=!!p.readyToSail;if(Number.isFinite(p.angle))r.angle=p.angle;r.endMarks=p.endMarks&3;r.gate=!!p.gate;r.bridge=!!p.bridge;const start=!r.started&&p.started;r.started=!!p.started;r.done=!!p.done;if(start)startCoop();if(r.started&&team){if(Number.isFinite(p.clock))r.clock=p.clock;if(Array.isArray(p.ages))team.tiles.forEach((f,j)=>{if(Number.isFinite(p.ages[j]))f.age=clamp(p.ages[j],0,4.6);});}if(r.done&&coopLevel()&&screen!=='coopclear')coopFinish();renderRoom();
+  r.hostId=p.from;r.lastHost=now;const next=new Map();for(const m of p.members){const s=coopCleanState(m.state);if(s&&typeof m.id==='string'&&Number.isInteger(m.slot)&&m.slot>=0&&m.slot<4)next.set(m.id,{slot:m.slot,name:String(m.name||s.name).slice(0,24),state:s,seen:now});}if(!next.has(coopId))return;r.members=next;r.lifts=p.lifts&3;r.wings=p.wings&3;if(Array.isArray(p.pulls))r.pulls=[0,1].map(j=>clamp(Number(p.pulls[j])||0,0,1));r.crane=clamp(Number(p.crane)||0,0,1);if(Array.isArray(p.bloom))r.bloom=[0,1].map(j=>clamp(Number(p.bloom[j])||0,0,7));r.seals=p.seals&15;r.helm=p.helm&3;r.readyToSail=!!p.readyToSail;if(Number.isFinite(p.angle))r.angle=p.angle;r.endMarks=p.endMarks&3;r.gate=!!p.gate;r.bridge=!!p.bridge;const start=!r.started&&p.started;r.started=!!p.started;r.done=!!p.done;if(start)startCoop();if(r.started&&team){if(Number.isFinite(p.clock))r.clock=p.clock;if(Array.isArray(p.ages))team.tiles.forEach((f,j)=>{if(Number.isFinite(p.ages[j]))f.age=clamp(p.ages[j],0,4.6);});}if(r.done&&coopLevel()&&screen!=='coopclear')coopFinish();renderRoom();
  }}
 function coopTick(){const r=room;if(!r||(!r.host&&r.done))return;const now=Date.now();if(!r.ready){if(now-r.created>15000)coopFail('接続がタイムアウトしました');return;}
  if(r.host){const own=r.members.get(coopId);if(r.started&&coopLevel())own.state=coopState();for(const [id,m] of r.members)if(id!==coopId&&now-m.seen>12000)r.members.delete(id);
@@ -4467,7 +4719,9 @@ function coopVisual(dt){if(!coopLevel()||!room)return;const r=room;if(teamIndex=
  team.pads.forEach((p,i)=>setPadActive(p,(i<2?r.gate||r.marks?.[i]:r.bridge)||states.some(s=>s.hp>0&&s.ground&&Math.abs(s.y)<.2&&Math.hypot(s.x-p.x,s.z-p.z)<1.35)));
  team.lock.forEach((l,j)=>{l.visible=!r.gate;l.material=team.pads[j].audioActive?templeGlow:teamGold;});}courseVisual(r,dt);drawSwingLines(r);
  for(const [id,m] of r.members){if(id===coopId)continue;const s=m.state;if(!s)continue;let p=coopPeers.get(id);if(!p){const root=buildPlayerMesh(s.pol,coopRoot);const ring=makePlayerMagnetRing(s.pol,1.05);root.add(ring);ring.position.y=.07;const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(s.name),transparent:true,depthWrite:false}));tag.position.y=2.8;tag.scale.set(2.7,.76,1);root.add(tag);root.position.set(s.x,s.y,s.z);p={root,ring,tag,skin:null,pol:null,name:s.name};coopPeers.set(id,p);}if(p.pol!==s.pol||p.skin!==s.skin){applySkin(p.root,s.pol,s.skin);p.pol=s.pol;p.skin=s.skin;}if(p.name!==s.name){p.tag.material.map?.dispose();p.tag.material.map=signTexture(s.name);p.name=s.name;}
- const target=new THREE.Vector3(s.x,s.y,s.z);p.walking=Math.hypot(p.root.position.x-s.x,p.root.position.z-s.z)>.06;if(p.root.position.distanceTo(target)>10)p.root.position.copy(target);else p.root.position.lerp(target,1-Math.exp(-dt*12));const turn=s.yaw-p.root.rotation.y;p.root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*12);p.root.visible=s.inv<=0||Math.floor(s.inv*12)%2===0;updatePlayerMagnetRing(p.ring,s.pol,p.root.userData.appliedSkin,s.mag);p.root.userData.limbs.forEach((l,i)=>l.rotation.x=Math.sin(s.walk)*(i%2?-.45:.45));animateRewardCostume(p.root,performance.now()*.001,s.mag,!!p.walking);}
+ const target=new THREE.Vector3(s.x,s.y,s.z);p.walking=Math.hypot(p.root.position.x-s.x,p.root.position.z-s.z)>.06;if(p.root.position.distanceTo(target)>10)p.root.position.copy(target);else p.root.position.lerp(target,1-Math.exp(-dt*12));if(s.board&&!p.root.userData.rideBoard)p.root.userData.rideBoard=alpineBoard(p.root,s.board);
+ if(p.root.userData.rideBoard)p.root.userData.rideBoard.visible=!!s.board;
+ const turn=s.yaw-p.root.rotation.y;p.root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*12);p.root.visible=s.inv<=0||Math.floor(s.inv*12)%2===0;updatePlayerMagnetRing(p.ring,s.pol,p.root.userData.appliedSkin,s.mag);p.root.userData.limbs.forEach((l,i)=>l.rotation.x=Math.sin(s.walk)*(i%2?-.45:.45));animateRewardCostume(p.root,performance.now()*.001,s.mag,!!p.walking);if(s.board)boardPose(p.root,s.z,0,s.ground);}
  for(const [id,p] of coopPeers)if(!r.members.has(id)){coopDispose(p.root);coopPeers.delete(id);}
 }
 function coopForce(dt){if(!room?.started)return;coopBoost=Math.max(0,coopBoost-dt);let fx=0,fz=0;for(const [id,m] of room.members){if(id===coopId)continue;const s=m.state;if(!s?.mag||s.hook>=0||s.hp<=0||Math.abs(s.y-player.pos.y)>2.8)continue;const dx=player.pos.x-s.x,dz=player.pos.z-s.z,d=Math.hypot(dx,dz);if(d<.1||d>5.2)continue;const same=s.pol===player.pol;if(same){fx+=dx/d;fz+=dz/d;}else{coopVX-=dx/d*dt*13;coopVZ-=dz/d*dt*13;}}
